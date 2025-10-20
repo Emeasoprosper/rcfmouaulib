@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audios | RCFmouauLIB Digital Library</title>
+  <link rel="icon" type="image/png" href="./src/IMG/LOGO.png" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; background-color: #000; }
+    html { scroll-behavior: smooth; }
+    nav { position: fixed; top: 0; left: 0; width: 100%; background-color: #333333cc; backdrop-filter: blur(8px); display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; z-index: 9999;color: white; }
+    .logo { display: flex; align-items: center; gap: 10px; color: white; font-size: 24px; font-weight: bold; text-decoration: none; transition: opacity 0.3s ease, transform 0.3s ease; cursor: pointer; }
+    .logo:hover { opacity: 0.8; transform: translateY(-2px); }
+    .logo:visited { color: white; }
+    .logo:active { transform: translateY(0); }
+    .logo-text { color: white; }
+    .logo-icon { width: 50px; height: 50px; background-image: url("./src/IMG/LOGO.png"); background-size: cover; background-position: center; border-radius: 50%; transition: transform 0.3s ease; }
+    .logo:hover .logo-icon { transform: scale(1.08) rotate(5deg); }
+    .nav-links { display: flex; gap: 40px; list-style: none; }
+    .nav-links a { position: relative; color: white; text-decoration: none; font-size: 18px; transition: color 0.3s ease; padding-bottom: 5px; }
+    .nav-links a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0%; height: 2px; background-color: #00bfff; transition: width 0.3s ease; border-radius: 2px; }
+    .nav-links a:hover, .nav-links a.active { color: #00bfff; }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .menu-toggle { display: none; font-size: 28px; color: white; cursor: pointer; }
+    .header { text-align: center; padding: 120px 20px 40px; background-image: url('./src/IMG/AudioHeader.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; margin-top: 70px; }
+    .header h1 { font-size: 48px; color: #ffffff; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+    main { background: linear-gradient(135deg, #181c2f 0%, #232946 100%); min-height: 100vh; padding: 60px 20px 80px; }
+    .audio-header { text-align: center; margin-bottom: 40px; }
+    .audio-header-icon img { display: inline-block; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.18); }
+    .audio-title { font-size: 3rem; font-weight: 800; color: #fff; margin: 18px 0 8px 0; }
+    .audio-subtitle { color: #bfc8e6; font-size: 1.2rem; margin-bottom: 0; }
+    .audio-controls { display: flex; gap: 15px; max-width: 1000px; margin: 0 auto 30px; align-items: center; flex-wrap: wrap; }
+    .audio-search-wrapper { flex: 1; min-width: 250px; display: flex; gap: 10px; background: #2c3e50; border-radius: 10px; padding: 8px 15px; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+    .audio-search { flex: 1; border: none; background: transparent; color: #fff; font-size: 1rem; outline: none; padding: 8px 0; }
+    .audio-search::placeholder { color: #8a98b8; }
+    .audio-search-btn { background: transparent; border: none; font-size: 1.3rem; cursor: pointer; padding: 0 5px; transition: transform 0.2s; }
+    .audio-search-btn:hover { transform: scale(1.1); }
+    .audio-request-btn { background: #e74c3c; color: #fff; border: none; padding: 12px 30px; border-radius: 10px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 8px rgba(231,76,60,0.3); white-space: nowrap; margin-left: 10px; }
+    .audio-request-btn:hover { background: #c0392b; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(231,76,60,0.4); }
+    .audio-grid { display: flex; flex-direction: column; gap: 12px; max-width: 1000px; margin: 0 auto; }
+    .audio-card-list { display: flex; justify-content: space-between; align-items: center; background: #232946; border-radius: 10px; padding: 16px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.14); transition: all 0.2s; }
+    .audio-card-list:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+    .audio-card-left { flex: 1; }
+    .audio-card-title { color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: 4px; }
+    .audio-card-author { color: #bfc8e6; font-size: 0.9rem; margin-bottom: 2px; }
+    .audio-card-meta { color: #8a98b8; font-size: 0.85rem; }
+    .audio-card-actions { display: flex; gap: 8px; align-items: center; }
+    .audio-btn { background: #2563eb; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .audio-btn:hover { background: #1e40af; transform: scale(1.05); }
+    .audio-btn-play { background: #059669; }
+    .audio-btn-play:hover { background: #047857; }
+    .audio-btn-download { background: #8b5cf6; }
+    .audio-btn-download:hover { background: #7c3aed; }
+    .loading { text-align: center; padding: 60px 20px; color: #bfc8e6; }
+    .loading-spinner { display: inline-block; width: 50px; height: 50px; border: 4px dashed #1a73e8; border-radius: 50%; animation: spin 1.5s linear infinite; margin-bottom: 15px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .audio-network-error { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 80px 20px; text-align: center; max-width: 600px; margin: 0 auto; }
+    .audio-network-icon { width: 120px; height: 120px; margin-bottom: 30px; position: relative; animation: pulse 2s ease-in-out infinite; }
+    .wifi-icon { fill: #e74c3c; opacity: 0.8; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.05); opacity: 1; } }
+    .audio-network-error h2 { color: #fff; font-size: 2rem; font-weight: 700; margin-bottom: 15px; }
+    .audio-network-error p { color: #bfc8e6; font-size: 1.1rem; line-height: 1.8; margin-bottom: 30px; }
+    .audio-retry-btn { background: #2563eb; color: #fff; border: none; padding: 14px 40px; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+    .audio-retry-btn:hover { background: #1e40af; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4); }
+    .hidden { display: none !important; }
+    .audio-modal { position: fixed; inset: 0; background: rgba(18, 22, 34, 0.92); z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 20px 12px; }
+    .audio-modal.hidden { display: none; }
+    .audio-modal-content { background: #232946; border-radius: 18px; box-shadow: 0 8px 32px rgba(0,0,0,0.32); max-width: 420px; width: 100%; max-height: 85vh; overflow-y: auto; display: flex; flex-direction: column; }
+    .audio-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0 20px; }
+    .audio-modal-header h2 { color: #fff; font-size: 1.2rem; font-weight: 700; }
+    .audio-modal-close { background: none; border: none; color: #bfc8e6; font-size: 1.8rem; cursor: pointer; transition: color 0.2s; }
+    .audio-modal-close:hover { color: #fff; }
+    .audio-modal-body { padding: 15px 20px 0 20px; text-align: center; }
+    .audio-modal-body iframe { max-height: 500px; border-radius: 8px; }
+    .audio-modal-details p { color: #bfc8e6; font-size: 0.95rem; margin: 4px 0; }
+    .audio-player { width: 100%; margin: 15px 0; }
+    .audio-modal-actions { display: flex; gap: 10px; justify-content: center; padding: 15px 20px 20px 20px; }
+    .audio-modal-btn { background: #2563eb; color: #fff; font-weight: 600; border: none; border-radius: 8px; padding: 9px 20px; font-size: 0.95rem; cursor: pointer; transition: background 0.2s; text-decoration: none; display: inline-block; }
+    .audio-modal-btn.audio-modal-download { background: #059669; }
+    .audio-modal-btn.audio-modal-close-btn { background: #232946; color: #bfc8e6; border: 1px solid #bfc8e6; }
+    .audio-modal-btn:hover { background: #1e40af; }
+    .audio-modal-btn.audio-modal-download:hover { background: #047857; }
+    .audio-modal-btn.audio-modal-close-btn:hover { background: #181c2f; color: #fff; border-color: #fff; }
+    footer { background: #000; color: white; padding: 60px 20px 30px; }
+    .footer-content { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 60px; margin-bottom: 40px; }
+    .footer-brand h3 { font-size: 1.5rem; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+    .footer-brand .logo { width: 50px; height: 50px; background-image: url("./src/IMG/LOGO.png"); background-size: cover; background-position: center; border-radius: 50%; }
+    .footer-brand p { line-height: 1.8; color: #ccc; margin-bottom: 15px; }
+    .footer-section h4 { color: #1a73e8; font-size: 1.4rem; margin-bottom: 20px; }
+    .footer-section ul { list-style: none; }
+    .footer-section ul li { margin-bottom: 12px; }
+    .footer-section ul li a { color: #ccc; text-decoration: none; font-size: 1.05rem; transition: color 0.3s; }
+    .footer-section ul li a:hover { color: #1a73e8; }
+    .footer-bottom { border-top: 1px solid #333; padding-top: 30px; display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; color: #1a73e8; }
+    .footer-bottom a { color: #1a73e8; text-decoration: none; }
+    .footer-bottom a:hover { text-decoration: underline; }
+    @media (max-width: 768px) { 
+      nav { padding: 15px 25px; }
+      .logo { font-size: 18px; }
+      .logo-icon { width: 40px; height: 40px; }
+      .nav-links { position: absolute; top: 70px; right: 0; width: 100%; background-color: rgba(0, 0, 0, 0.9); flex-direction: column; gap: 20px; align-items: center; display: none; padding: 20px 0; } 
+      .nav-links.active { display: flex; } 
+      .menu-toggle { display: block; } 
+      .header h1 { font-size: 32px; }
+      .audio-title { font-size: 2rem; }
+      .audio-controls { flex-direction: column; gap: 10px; padding: 0 10px; }
+      .audio-search-wrapper { min-width: 100%; padding: 6px 12px; }
+      .audio-search { font-size: 0.85rem; padding: 6px 0; }
+      .audio-search-btn { font-size: 1.1rem; }
+      .audio-request-btn { width: 100%; margin-left: 0; padding: 10px 20px; font-size: 0.9rem; }
+      .audio-grid { gap: 6px; }
+      .audio-card-list { flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 12px; }
+      .audio-card-title { font-size: 0.75rem; margin-bottom: 2px; line-height: 1.2; }
+      .audio-card-author { font-size: 0.7rem; margin-bottom: 1px; }
+      .audio-card-meta { font-size: 0.65rem; }
+      .audio-card-actions { width: 100%; justify-content: space-between; gap: 4px; }
+      .audio-btn { padding: 5px 10px; font-size: 0.7rem; }
+      .audio-network-icon { width: 100px; height: 100px; }
+      .audio-network-error h2 { font-size: 1.5rem; }
+      .audio-network-error p { font-size: 1rem; }
+      .footer-content { grid-template-columns: 1fr; gap: 40px; } 
+      .footer-bottom { flex-direction: column; gap: 15px; text-align: center; }
+    }
+    @media (max-width: 480px) {
+      nav { padding: 12px 15px; }
+      .logo { font-size: 16px; gap: 8px; }
+      .logo-icon { width: 35px; height: 35px; }
+      .menu-toggle { font-size: 24px; }
+      .audio-controls { padding: 0 8px; }
+      .audio-search-wrapper { padding: 5px 10px; }
+      .audio-search { font-size: 0.8rem; }
+      .audio-request-btn { padding: 9px 16px; font-size: 0.85rem; }
+      .audio-grid { gap: 5px; }
+      .audio-card-list { padding: 6px 10px; gap: 4px; }
+      .audio-card-title { font-size: 0.7rem; }
+      .audio-card-author { font-size: 0.65rem; }
+      .audio-card-meta { font-size: 0.6rem; }
+      .audio-btn { padding: 4px 8px; font-size: 0.65rem; }
+    }
+    .audio-header-img { width: 50px; height: 50px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" class="logo" style="text-decoration: none; color: inherit;">
+      <div class="logo-icon"></div>
+      <span class="logo-text">RCFmouauLIB</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html#home">Home</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#lib">Lib</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <div class="menu-toggle" id="mobileMenu">☰</div>
+  </nav>
+  
+  <header class="header">
+    <h1>Audios</h1>
+  </header>
+  
+  <main>
+    <div class="audio-header">
+      <div class="audio-header-icon">
+        <img src="./src/IMG/AUDIO.png" alt="Audio Library" class="audio-header-img">
+      </div>
+      <h1 class="audio-title">Audio Library</h1>
+      <p class="audio-subtitle">Listen to sermons, teachings, and worship sessions</p>
+    </div>
+    
+    <div class="audio-controls" id="audioControls">
+      <div class="audio-search-wrapper">
+        <input type="text" id="audioSearch" class="audio-search" placeholder="Search by title or author...">
+        <button class="audio-search-btn">🔍</button>
+      </div>
+      <button class="audio-request-btn" id="requestBtn">REQUEST</button>
+    </div>
+    
+    <div class="loading" id="loadingMessage">
+      <div class="loading-spinner"></div>
+      <h3>Loading audio files...</h3>
+    </div>
+    
+    <div class="audio-network-error hidden" id="networkError">
+      <div class="audio-network-icon">
+        <svg class="wifi-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 21L15.6 16.2C14.6 15.45 13.35 15 12 15C10.65 15 9.4 15.45 8.4 16.2L12 21Z"/>
+          <path d="M12 3C7.95 3 4.21 4.34 1.2 6.6L3 9C5.5 7.12 8.62 6 12 6C15.38 6 18.5 7.12 21 9L22.8 6.6C19.79 4.34 16.05 3 12 3Z" opacity="0.3"/>
+          <path d="M12 9C9.3 9 6.81 9.89 4.8 11.4L6.6 13.8C8.1 12.67 9.96 12 12 12C14.04 12 15.9 12.67 17.4 13.8L19.2 11.4C17.19 9.89 14.7 9 12 9Z" opacity="0.5"/>
+          <line x1="2" y1="2" x2="22" y2="22" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>No Network Connection</h2>
+      <p>Unable to load audio files. Please check your internet connection and try again.</p>
+      <button class="audio-retry-btn" id="retryBtn">Retry Connection</button>
+    </div>
+    
+    <div class="audio-grid" id="audioGrid"></div>
+    
+    <div id="audioModal" class="audio-modal hidden">
+      <div class="audio-modal-content">
+        <div class="audio-modal-header">
+          <h2 id="audioModalTitle"></h2>
+          <button id="audioModalClose" class="audio-modal-close">&times;</button>
+        </div>
+        <div class="audio-modal-body" id="audioModalBody"></div>
+        <div class="audio-modal-actions" id="audioModalActions"></div>
+      </div>
+    </div>
+  </main>
+  
+  <footer>
+    <div class="footer-content">
+      <div class="footer-brand">
+        <h3><span class="logo"></span> RCFmouauLIB</h3>
+        <p>Designed & Built by Emeaso Prosper Somtochukwu.</p>
+        <p>Holiness and Aggressive Evangelism.</p>
+        <br>
+        <p>Email: rcfmouaulibrary@gmail.com</p>
+        <p>Phone: 08069305651</p>
+      </div>
+      <div class="footer-section">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="index.html#home">Home</a></li>
+          <li><a href="index.html#overview">Overview</a></li>
+          <li><a href="index.html#lib">Library</a></li>
+          <li><a href="index.html#updates">Updates</a></li>
+          <li><a href="index.html#location">Location</a></li>
+          <li><a href="index.html#contact">Contacts</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h4>Social</h4>
+        <ul>
+          <li><a href="https://www.facebook.com/profile.php?id=100087814014014261">Facebook</a></li>
+          <li><a href="https://chat.whatsapp.com/HSjcGLqsJpVCAfyJMNTwNU?mode=ems_wa_t">Whatsapp</a></li>
+          <li><a href="https://www.instagram.com/_rcfmouau?igsh=MWNwMzhnZHJoa2k3Nw==">Instagram</a></li>
+          <li><a href="https://vm.tiktok.com/ZSH7sd4oVq2cW-IgUU1/">TickTock</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 RCF MOUAU Digital Library. All rights reserved.</p>
+      <a href="Terms&Conditions.html">Terms & Conditions</a>
+    </div>
+  </footer>
+  
+  <script>
+    const mobileMenu = document.getElementById("mobileMenu");
+    const navLinks = document.querySelector(".nav-links");
+    if (mobileMenu && navLinks) {
+      mobileMenu.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+        mobileMenu.classList.toggle("open");
+      });
+    }
+    
+    const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1pD_nio6ogIkIk2QUWfLZCzYBQfm1HPJfOneDK_BZtoY/export?format=csv';
+    let audioDocuments = [];
+    
+    function showNetworkError() {
+      document.getElementById('networkError').classList.remove('hidden');
+      document.getElementById('loadingMessage').classList.add('hidden');
+      document.getElementById('audioControls').classList.add('hidden');
+      document.getElementById('audioGrid').classList.add('hidden');
+    }
+    
+    function hideNetworkError() {
+      document.getElementById('networkError').classList.add('hidden');
+      document.getElementById('audioControls').classList.remove('hidden');
+      document.getElementById('audioGrid').classList.remove('hidden');
+    }
+    
+    async function fetchFromGoogleSheet() {
+      try {
+        const response = await fetch(SHEET_CSV_URL);
+        
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        
+        const csv = await response.text();
+        const lines = csv.trim().split('\n');
+        
+        audioDocuments = [];
+        
+        for (let i = 1; i < lines.length; i++) {
+          const cells = lines[i].split(',');
+          const title = cells[0]?.trim() || '';
+          const author = cells[1]?.trim() || '';
+          const audioUrl = cells[2]?.trim() || '';
+          const uploadDate = cells[3]?.trim() || '';
+          if (title && audioUrl) {
+            audioDocuments.push({ 
+              id: i, 
+              title: title, 
+              author: author, 
+              audioUrl: audioUrl, 
+              uploadDate: uploadDate 
+            });
+          }
+        }
+        
+        if (audioDocuments.length > 0) {
+          hideNetworkError();
+          renderAudioGrid();
+          document.getElementById('loadingMessage').classList.add('hidden');
+        } else {
+          showNetworkError();
+        }
+        
+      } catch (error) {
+        console.error('Error fetching Google Sheet:', error);
+        showNetworkError();
+      }
+    }
+    
+    function renderAudioGrid() {
+      const grid = document.getElementById('audioGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (const doc of audioDocuments) {
+        const card = document.createElement('div');
+        card.className = 'audio-card-list';
+        card.innerHTML = `
+          <div class="audio-card-left">
+            <h3 class="audio-card-title">${doc.title}</h3>
+            <p class="audio-card-author">${doc.author}</p>
+            <p class="audio-card-meta">Uploaded: ${doc.uploadDate}</p>
+          </div>
+          <div class="audio-card-actions">
+            <button class="audio-btn audio-btn-play" data-id="${doc.id}">Play</button>
+            <button class="audio-btn audio-btn-download" data-audiourl="${doc.audioUrl}" data-title="${doc.title}">Download</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+      document.querySelectorAll('.audio-btn-play').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          const id = parseInt(this.getAttribute('data-id'));
+          showAudioModal(id);
+        });
+      });
+      document.querySelectorAll('.audio-btn-download').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          const audioUrl = this.getAttribute('data-audiourl');
+          const title = this.getAttribute('data-title');
+          const link = document.createElement('a');
+          link.href = audioUrl;
+          link.download = `${title}.mp3`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        });
+      });
+    }
+    
+    const searchInput = document.getElementById('audioSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.audio-card-list');
+        cards.forEach(card => {
+          const title = card.querySelector('.audio-card-title').textContent.toLowerCase();
+          const author = card.querySelector('.audio-card-author').textContent.toLowerCase();
+          const match = title.includes(searchTerm) || author.includes(searchTerm);
+          card.style.display = match ? 'flex' : 'none';
+        });
+      });
+    }
+    
+    const requestBtn = document.getElementById('requestBtn');
+    if (requestBtn) {
+      requestBtn.addEventListener('click', function() {
+        const modal = document.getElementById('audioModal');
+        document.getElementById('audioModalTitle').textContent = 'Request Audio';
+        document.getElementById('audioModalBody').innerHTML = `
+          <iframe src="https://docs.google.com/forms/d/e/1FAIpQLScOHkw8EvslUU62GDNRXoTBM2AYIPybfMln4yeDckop3OXd5Q/viewform?embedded=true" 
+                  width="100%" 
+                  height="500" 
+                  frameborder="0" 
+                  marginheight="0" 
+                  marginwidth="0"
+                  style="border:none; border-radius: 8px;">Loading form…</iframe>
+        `;
+        document.getElementById('audioModalActions').innerHTML = `
+          <button class="audio-modal-btn audio-modal-close-btn">Close</button>
+        `;
+        modal.classList.remove('hidden');
+        document.querySelector('.audio-modal-close-btn').onclick = closeAudioModal;
+      });
+    }
+    
+    const retryBtn = document.getElementById('retryBtn');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', function() {
+        this.textContent = 'Connecting...';
+        this.disabled = true;
+        document.getElementById('networkError').classList.add('hidden');
+        document.getElementById('loadingMessage').classList.remove('hidden');
+        setTimeout(() => {
+          fetchFromGoogleSheet().finally(() => {
+            this.textContent = 'Retry Connection';
+            this.disabled = false;
+          });
+        }, 500);
+      });
+    }
+    
+    function showAudioModal(id) {
+      const doc = audioDocuments.find(d => d.id === id);
+      if (!doc) return;
+      document.getElementById('audioModalTitle').textContent = doc.title;
+      document.getElementById('audioModalBody').innerHTML = `
+        <div class="audio-modal-details">
+          <p><strong>Author:</strong> ${doc.author}</p>
+          <p><strong>Uploaded:</strong> ${doc.uploadDate}</p>
+          <audio controls class="audio-player">
+            <source src="${doc.audioUrl}" type="audio/mpeg">
+            Your browser does not support the audio element.
+          </audio>
+        </div>
+      `;
+      document.getElementById('audioModalActions').innerHTML = `
+        <button class="audio-modal-btn audio-modal-download">Download</button>
+        <button class="audio-modal-btn audio-modal-close-btn">Close</button>
+      `;
+      document.getElementById('audioModal').classList.remove('hidden');
+      document.querySelector('.audio-modal-download').onclick = function() {
+        const link = document.createElement('a');
+        link.href = doc.audioUrl;
+        link.download = `${doc.title}.mp3`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      };
+      document.querySelector('.audio-modal-close-btn').onclick = closeAudioModal;
+    }
+    
+    function closeAudioModal() {
+      const audioPlayer = document.querySelector('.audio-player');
+      if (audioPlayer) {
+        audioPlayer.pause();
+      }
+      document.getElementById('audioModal').classList.add('hidden');
+    }
+    
+    document.getElementById('audioModalClose').onclick = closeAudioModal;
+    
+    window.addEventListener('DOMContentLoaded', fetchFromGoogleSheet);
+  </script>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | RCF MOUAU Digital Library</title>
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <link rel="icon" type="image/png" href="./src/IMG/LOGO.png" />
+  <style>
+    .terms-section {
+      background-color: #f8fafc;
+      padding: 120px 60px 80px;
+      min-height: 100vh;
+    }
+    .terms-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 6px 25px rgba(0, 0, 0, 0.06);
+      padding: 60px 50px;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    .terms-container h1 {
+      font-size: 3rem;
+      color: #1a73e8;
+      font-weight: 800;
+      margin-bottom: 15px;
+    }
+    .intro {
+      color: #666;
+      margin-bottom: 40px;
+      font-size: 0.95rem;
+    }
+    .terms-content h2 {
+      color: #13333d;
+      font-size: 1.6rem;
+      margin-top: 40px;
+      margin-bottom: 15px;
+      border-left: 4px solid #1a73e8;
+      padding-left: 10px;
+    }
+    .terms-content p {
+      color: #555;
+      line-height: 1.8;
+      margin-bottom: 15px;
+      text-align: justify;
+    }
+    .terms-content ul {
+      list-style: disc inside;
+      margin-bottom: 20px;
+      margin-left: 20px;
+    }
+    .terms-content li {
+      color: #555;
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+    .terms-content a {
+      color: #1a73e8;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .terms-content a:hover {
+      text-decoration: underline;
+    }
+    .footer-note {
+      text-align: center;
+      margin-top: 50px;
+      padding-top: 30px;
+      border-top: 1px solid #ddd;
+      color: #666;
+      font-size: 0.9rem;
+    }
+    .footer-note a {
+      color: #1a73e8;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .footer-note a:hover {
+      text-decoration: underline;
+    }
+    .policy-box {
+      background: #e8f4fd;
+      border: 2px solid #1a73e8;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      margin-top: 50px;
+    }
+    .policy-box h3 {
+      color: #1a73e8;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+    .policy-box p {
+      color: #333;
+      margin-bottom: 25px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+    .policy-box button {
+      background: linear-gradient(135deg, #1a73e8, #0b52b0);
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(26, 115, 232, 0.3);
+      transition: all 0.3s ease;
+    }
+    .policy-box button:hover {
+      background: linear-gradient(135deg, #0b52b0, #073d7a);
+      transform: translateY(-2px);
+    }
+    .agreed-box {
+      background: #e8f5e9;
+      border: 2px solid #2e7d32;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      margin-top: 50px;
+    }
+    .agreed-box h3 {
+      color: #2e7d32;
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .agreed-box p {
+      color: #333;
+      margin: 10px 0;
+      font-size: 0.95rem;
+    }
+    .agreed-box button {
+      background: #2e7d32;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+    }
+    .agreed-box button:hover {
+      background: #1e5c2a;
+      transform: translateY(-2px);
+    }
+    .signed-in-badge {
+      background: #e3f2fd;
+      border: 2px solid #1976d2;
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .signed-in-badge h4 {
+      color: #1976d2;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .signed-in-badge p {
+      color: #555;
+      margin: 5px 0;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    @media (max-width: 768px) {
+      .terms-section {
+        padding: 120px 20px 60px;
+      }
+      .terms-container {
+        padding: 40px 25px;
+      }
+      .terms-container h1 {
+        font-size: 2rem;
+      }
+      .terms-content h2 {
+        font-size: 1.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav>
+      <a href="index.html" class="logo" style="text-decoration: none; color: inherit;">
+        <div class="logo-icon"></div>
+        <span class="logo-text">RCFmouauLIB</span>
+      </a>
+    <ul class="nav-links">
+      <li><a href="index.html#home">Back to Home</a></li>
+    </ul>
+    <div class="menu-toggle" id="mobileMenu">☰</div>
+  </nav>
+
+  <section class="terms-section">
+    <div class="terms-container">
+      <h1>Privacy Policy</h1>
+      <p class="intro"><strong>Last Updated:</strong> October 2025</p>
+      <div class="terms-content">
+        <p>Welcome to the <strong>RCF MOUAU Digital Library</strong> ("we," "our," or "us"). We value your trust and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you use our website.</p>
+        <h2>1. Information We Collect</h2>
+        <p>We may collect the following information when you visit or interact with our site:</p>
+        <ul>
+          <li><strong>Personal Information:</strong> such as your name, email address, and phone number (when submitting the contact form or registering).</li>
+          <li><strong>Non-Personal Information:</strong> such as browser type, device type, and general usage data collected automatically through cookies or analytics tools.</li>
+        </ul>
+        <h2>2. How We Use Your Information</h2>
+        <p>Your information is used for:</p>
+        <ul>
+          <li>Responding to your messages, feedback, or requests.</li>
+          <li>Improving the library platform and user experience.</li>
+          <li>Sending relevant updates or announcements (only if you opt in).</li>
+          <li>Maintaining a safe and respectful digital environment for all users.</li>
+        </ul>
+        <h2>3. Data Protection</h2>
+        <p>We take appropriate technical and organizational measures to protect your data from unauthorized access, alteration, disclosure, or destruction. All personal data shared with us through the contact or sign-in forms are handled securely and not sold, shared, or transferred to third parties for marketing purposes.</p>
+        <h2>4. Third-Party Services</h2>
+        <p>Our website may use trusted third-party services like <a href="https://www.emailjs.com/legal/privacy-policy/#cookies" target="_blank" rel="noopener">EmailJS</a> for contact forms or <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Maps</a> for location display. These services have their own privacy policies, and we encourage you to review them for more details on how they handle your information.</p>
+        <h2>5. Cookies</h2>
+        <p>We may use cookies to enhance user experience, remember preferences, and gather analytics data. You can disable cookies in your browser settings if you prefer not to share this data.</p>
+        <h2>6. Children's Privacy</h2>
+        <p>The RCF MOUAU Digital Library is designed for students, members, and alumni of RCF. We do not knowingly collect personal information from children under 13 years of age. If you believe that we have inadvertently collected such information, please contact us immediately.</p>
+        <h2>7. Links to Other Websites</h2>
+        <p>Our site may contain links to external websites or resources. We are not responsible for the privacy practices or content of those websites.</p>
+        <h2>8. Your Consent</h2>
+        <p>By using this website, you consent to this Privacy Policy and agree to our data handling practices as described herein.</p>
+        <h2>9. Updates to This Policy</h2>
+        <p>We may occasionally update this Privacy Policy to reflect new features or legal requirements. Any changes will be posted here with the updated "Last Updated" date.</p>
+        <h2>10. Contact Us</h2>
+        <p>If you have any questions, concerns, or requests regarding this Privacy Policy, please contact us at:</p>
+        <p><strong>Email:</strong> rcfmouaulibrary@gmail.com<br>
+           <strong>Phone:</strong> 08069305651<br>
+           <strong>Address:</strong> RCF MOUAU Chapter, ETF Hall, Michael Okpara University of Agriculture, Umudike, Abia State, Nigeria.</p>
+        
+        <div id="acceptSection">
+          <!-- Content will be dynamically populated by JavaScript -->
+        </div>
+
+        <div class="footer-note">
+          <p>© 2025 RCF MOUAU Digital Library. All Rights Reserved.</p>
+          <p><a onclick="viewTermsAndConditions()">View Terms & Conditions</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenu = document.getElementById("mobileMenu");
+    const navLinks = document.querySelector(".nav-links");
+    if (mobileMenu && navLinks) {
+      mobileMenu.addEventListener("click", () => {
+        navLinks.classList.toggle("active");
+        mobileMenu.textContent = navLinks.classList.contains("active") ? "✕" : "☰";
+      });
+    }
+
+    // Check if user has agreed to privacy policy
+    function hasAgreedToPrivacyPolicy() {
+      return sessionStorage.getItem("privacyPolicyAgreed") === "true";
+    }
+
+    // Check if user has agreed to terms
+    function hasAgreedToTerms() {
+      return sessionStorage.getItem("rcfLibraryAgreed") === "true";
+    }
+
+    // Check if user is signed in
+    function isUserSignedIn() {
+      return sessionStorage.getItem("rcfLibraryUser") !== null;
+    }
+
+    // Get user info
+    function getUserInfo() {
+      return {
+        name: sessionStorage.getItem("rcfLibraryUser"),
+        email: sessionStorage.getItem("rcfLibraryEmail")
+      };
+    }
+
+    // Initialize the page based on agreement status
+    window.addEventListener("DOMContentLoaded", () => {
+      const hasAgreedPrivacy = hasAgreedToPrivacyPolicy();
+      const hasAgreedTerms = hasAgreedToTerms();
+      const userSignedIn = isUserSignedIn();
+      const userInfo = getUserInfo();
+      const acceptSection = document.getElementById("acceptSection");
+
+      if (hasAgreedPrivacy) {
+        // User has already agreed to privacy policy
+        let signedInBadge = "";
+        if (userSignedIn && userInfo.name) {
+          signedInBadge = `
+            <div class="signed-in-badge">
+              <h4>✓ Signed In</h4>
+              <p><strong>Name:</strong> ${userInfo.name}</p>
+              <p><strong>Email:</strong> ${userInfo.email || "N/A"}</p>
+            </div>
+          `;
+        }
+
+        let termsNote = "";
+        if (hasAgreedTerms) {
+          termsNote = "<p style='font-size: 0.9rem; color: #2e7d32; margin-top: 15px;'>✓ You have also agreed to the Terms & Conditions</p>";
+        }
+
+        acceptSection.innerHTML = `
+          ${signedInBadge}
+          <div class="agreed-box">
+            <h3>✓ Already Agreed</h3>
+            <p>You have already agreed to the Privacy Policy.</p>
+            ${termsNote}
+            <button onclick="goHome()">Go Home</button>
+          </div>
+        `;
+      } else {
+        // User has NOT agreed - show acknowledge button
+        let signedInBadge = "";
+        if (userSignedIn && userInfo.name) {
+          signedInBadge = `
+            <div class="signed-in-badge">
+              <h4>✓ Signed In</h4>
+              <p><strong>Name:</strong> ${userInfo.name}</p>
+              <p><strong>Email:</strong> ${userInfo.email || "N/A"}</p>
+            </div>
+          `;
+        }
+
+        let termsInfo = "";
+        if (hasAgreedTerms) {
+          termsInfo = "<p style='font-size: 0.9rem; color: #666; margin-top: 15px;'>✓ You have already agreed to the Terms & Conditions</p>";
+        }
+
+        acceptSection.innerHTML = `
+          ${signedInBadge}
+          <div class="policy-box">
+            <h3>Privacy Policy Acknowledgement</h3>
+            <p>Please indicate that you have read and understood this Privacy Policy.</p>
+            ${termsInfo}
+            <button onclick="agreeToPrivacyPolicy()">✓ I Agree</button>
+          </div>
+        `;
+      }
+    });
+
+    // User agrees to privacy policy - goes back to previous page
+    function agreeToPrivacyPolicy() {
+      sessionStorage.setItem("privacyPolicyAgreed", "true");
+      sessionStorage.setItem("privacyPolicyAgreedTimestamp", new Date().toISOString());
+      
+      // Check if user came from another page (has history)
+      if (window.history.length > 1 && document.referrer) {
+        // Go back to the previous page (where they came from)
+        window.history.back();
+      } else {
+        // If no history, redirect to index.html#contact
+        const currentPath = window.location.pathname;
+        const homePath = currentPath.replace(/[^\/]*$/, 'index.html#contact');
+        window.location.href = homePath;
+      }
+    }
+
+    // Go home
+    function goHome() {
+      // Check if user came from another page
+      if (window.history.length > 1 && document.referrer) {
+        // Go back to where they came from
+        window.history.back();
+      } else {
+        // If no history, go to index.html
+        const currentPath = window.location.pathname;
+        const homePath = currentPath.replace(/[^\/]*$/, 'index.html');
+        window.location.href = homePath;
+      }
+    }
+
+    // View Terms & Conditions (same tab)
+    function viewTermsAndConditions() {
+      const currentPath = window.location.pathname;
+      const termsPath = currentPath.replace(/[^\/]*$/, 'Terms&Conditions.html');
+      window.location.href = termsPath;
+    }
+  </script>
+</body>
+</html>
