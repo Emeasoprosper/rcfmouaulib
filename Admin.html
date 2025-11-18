@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Panel - RCF Library</title>
-  <link rel="icon" type="image/png" href="./src/IMG/LOGO.png" />
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
   
   <style>
@@ -277,14 +277,57 @@
       border-radius: 10px;
       padding: 20px;
       border: 1px solid rgba(74, 158, 255, 0.2);
-      max-height: 400px;
-      overflow-y: auto;
     }
 
     .subscriber-list h3 {
       color: #4a9eff;
       margin-bottom: 15px;
       font-size: 18px;
+    }
+
+    .subscriber-controls {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 15px;
+      background: rgba(26, 31, 46, 0.6);
+      border: 1px solid rgba(74, 158, 255, 0.3);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: #4a9eff;
+    }
+
+    .per-page-select {
+      padding: 10px 15px;
+      background: rgba(26, 31, 46, 0.6);
+      border: 1px solid rgba(74, 158, 255, 0.3);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .per-page-select:focus {
+      outline: none;
+      border-color: #4a9eff;
+    }
+
+    .subscriber-items-container {
+      max-height: 500px;
+      overflow-y: auto;
+      margin-bottom: 20px;
     }
 
     .subscriber-item {
@@ -316,6 +359,51 @@
       font-weight: 600;
       display: inline-block;
       margin-bottom: 15px;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 15px;
+      border-top: 1px solid rgba(74, 158, 255, 0.2);
+    }
+
+    .pagination-info {
+      color: #b8c5d6;
+      font-size: 14px;
+    }
+
+    .pagination-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .pagination-btn {
+      padding: 8px 16px;
+      background: rgba(74, 158, 255, 0.2);
+      border: 1px solid rgba(74, 158, 255, 0.3);
+      border-radius: 6px;
+      color: #4a9eff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      background: rgba(74, 158, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .pagination-btn.active {
+      background: #4a9eff;
+      color: #fff;
     }
 
     .logout-btn {
@@ -376,7 +464,7 @@
   <!-- Navigation Header -->
   <nav style="background: linear-gradient(135deg, #1a1f2e 0%, #0f1419 100%); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(74, 158, 255, 0.2); position: sticky; top: 0; z-index: 100;">
     <a href="index.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-size: 20px; font-weight: 700;">
-      <img src="./src/IMG/LOGO.png" alt="RCF Logo" style="width: 40px; height: 40px; border-radius: 8px;">
+      <img src="IMG/LOGO.png" alt="RCF Logo" style="width: 40px; height: 40px; border-radius: 8px;">
       <span>RCFmouauLIB</span>
     </a>
     <div style="display: flex; gap: 20px; align-items: center;">
@@ -435,7 +523,31 @@
       <h2 class="section-title">👥 Subscriber List</h2>
       <div class="subscriber-list" id="subscriberList">
         <div class="subscriber-count" id="subscriberCount">0 Subscribers</div>
-        <div id="subscriberItems"></div>
+        
+        <div class="subscriber-controls">
+          <input 
+            type="text" 
+            class="search-box" 
+            id="searchBox" 
+            placeholder="🔍 Search by name or email..."
+          >
+          <select class="per-page-select" id="perPageSelect">
+            <option value="10">Show 10</option>
+            <option value="25" selected>Show 25</option>
+            <option value="50">Show 50</option>
+            <option value="100">Show 100</option>
+            <option value="all">Show All</option>
+          </select>
+        </div>
+
+        <div class="subscriber-items-container" id="subscriberItemsContainer">
+          <div id="subscriberItems"></div>
+        </div>
+
+        <div class="pagination" id="paginationControls">
+          <div class="pagination-info" id="paginationInfo"></div>
+          <div class="pagination-buttons" id="paginationButtons"></div>
+        </div>
       </div>
     </div>
 
@@ -449,7 +561,7 @@
     <div style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-bottom: 30px;">
       <div>
         <h3 style="color: #fff; margin-bottom: 15px; font-size: 20px; display: flex; align-items: center; gap: 10px;">
-          <img src="./src/IMG/LOGO.png" alt="Logo" style="width: 30px; height: 30px; border-radius: 6px;">
+          <img src="IMG/LOGO.png" alt="Logo" style="width: 30px; height: 30px; border-radius: 6px;">
           RCFmouauLIB
         </h3>
         <p style="font-size: 14px; line-height: 1.6; margin-bottom: 10px;">Designed & Built by Emeaso Prosper Somtochukwu.</p>
@@ -484,21 +596,49 @@
       <a href="Terms&Conditions.html" style="color: #4a9eff; text-decoration: none; margin-top: 5px; display: inline-block;">Terms & Conditions</a>
     </div>
   </footer>
-
-  <script>
+<script>
     // ============================================
-    // EMAILJS CONFIGURATION
+    // EMAIL VERIFICATION PROTECTION
     // ============================================
-    const EMAILJS_PUBLIC_KEY = 'V4jdQh-SVQf06zo9p';
-    const EMAILJS_SERVICE_ID = 'service_7lz25oe';
-    const EMAILJS_NOTIFICATION_TEMPLATE_ID = 'template_notification'; // Create this template
+    const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
 
-    emailjs.init(EMAILJS_PUBLIC_KEY);
+    function isUserAdmin() {
+      const userEmail = sessionStorage.getItem('rcfLibraryEmail');
+      const isAdmin = sessionStorage.getItem('isAdmin');
+      const adminVerified = sessionStorage.getItem('adminVerified');
+      
+      if (!userEmail || !isAdmin || !adminVerified) return false;
+      if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return false;
+      
+      const verifiedTime = parseInt(adminVerified);
+      const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
+      
+      if (hoursSinceVerification > 24) {
+        sessionStorage.removeItem('isAdmin');
+        sessionStorage.removeItem('adminVerified');
+        return false;
+      }
+      
+      return true;
+    }
+
+    if (!isUserAdmin()) {
+      alert('⚠️ Access Denied\n\nYou need admin privileges to access this page.\n\nPlease sign in with the admin email:\nemeasoprosper@gmail.com');
+      window.location.href = 'index.html';
+      throw new Error('Unauthorized access blocked');
+    }
+
+    console.log('✅ Admin verification passed');
+
+    // ============================================
+    // GOOGLE SHEETS URL - REPLACE WITH YOUR URL
+    // ============================================
+    const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycby-mnUx2zqNFFZx-Nf5D14jtiwGJ-1DfL-tKSsaUGq9-ldwZurC-8F9R2kkBt9UybM9/exec';
 
     // ============================================
     // PASSWORD PROTECTION
     // ============================================
-    const ADMIN_PASSWORD = 'NNO'; // Change this to your desired password
+    const ADMIN_PASSWORD = 'NNO';
     let attempts = 0;
     const MAX_ATTEMPTS = 3;
 
@@ -548,39 +688,171 @@
     });
 
     // ============================================
-    // LOAD SUBSCRIBERS
+    // LOAD SUBSCRIBERS WITH PAGINATION
     // ============================================
-    function loadSubscribers() {
-      const subscribersData = localStorage.getItem('rcfLibrarySubscribers');
+    let cachedSubscribers = [];
+    let filteredSubscribers = [];
+    let currentPage = 1;
+    let itemsPerPage = 25;
+
+    async function loadSubscribers() {
       const subscriberItems = document.getElementById('subscriberItems');
       const subscriberCount = document.getElementById('subscriberCount');
-
-      if (subscribersData) {
-        try {
-          const subscribers = JSON.parse(subscribersData);
-          subscriberCount.textContent = `${subscribers.length} Subscriber${subscribers.length !== 1 ? 's' : ''}`;
-
-          if (subscribers.length === 0) {
-            subscriberItems.innerHTML = '<p style="color: #b8c5d6; text-align: center;">No subscribers yet.</p>';
-          } else {
-            subscriberItems.innerHTML = subscribers.map(sub => `
-              <div class="subscriber-item">
-                <div class="subscriber-name">${sub.name}</div>
-                <div class="subscriber-email">${sub.email}</div>
-              </div>
-            `).join('');
-          }
-        } catch (e) {
-          subscriberItems.innerHTML = '<p style="color: #ff6b6b; text-align: center;">Error loading subscribers.</p>';
+      
+      subscriberItems.innerHTML = '<p style="color: #4a9eff; text-align: center;">📡 Loading subscribers from Google Sheets...</p>';
+      
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL);
+        
+        if (!response.ok) {
+          throw new Error('Failed to fetch subscribers');
         }
-      } else {
-        subscriberCount.textContent = '0 Subscribers';
-        subscriberItems.innerHTML = '<p style="color: #b8c5d6; text-align: center;">No subscribers yet.</p>';
+        
+        const subscribers = await response.json();
+        cachedSubscribers = subscribers;
+        filteredSubscribers = subscribers;
+        
+        console.log(`✅ Loaded ${subscribers.length} subscribers from Google Sheets`);
+        console.log('Subscribers:', subscribers);
+        
+        subscriberCount.textContent = `👥 ${subscribers.length} Subscriber${subscribers.length !== 1 ? 's' : ''}`;
+        
+        currentPage = 1;
+        renderSubscribers();
+        
+      } catch (error) {
+        console.error('Error loading subscribers:', error);
+        subscriberItems.innerHTML = '<p style="color: #ff6b6b; text-align: center;">❌ Error loading subscribers. Check console.</p>';
+        subscriberCount.textContent = '⚠️ Error loading count';
       }
     }
 
+    function renderSubscribers() {
+      const subscriberItems = document.getElementById('subscriberItems');
+      const paginationInfo = document.getElementById('paginationInfo');
+      const paginationButtons = document.getElementById('paginationButtons');
+      
+      if (filteredSubscribers.length === 0) {
+        subscriberItems.innerHTML = '<p style="color: #b8c5d6; text-align: center;">📭 No subscribers found.</p>';
+        paginationInfo.textContent = '';
+        paginationButtons.innerHTML = '';
+        return;
+      }
+
+      const totalItems = filteredSubscribers.length;
+      const totalPages = itemsPerPage === 'all' ? 1 : Math.ceil(totalItems / itemsPerPage);
+      
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      let displayedSubscribers;
+      if (itemsPerPage === 'all') {
+        displayedSubscribers = filteredSubscribers;
+      } else {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        displayedSubscribers = filteredSubscribers.slice(startIndex, endIndex);
+      }
+
+      subscriberItems.innerHTML = displayedSubscribers.map((sub, index) => {
+        const globalIndex = itemsPerPage === 'all' ? index : (currentPage - 1) * itemsPerPage + index;
+        return `
+          <div class="subscriber-item" style="animation: slideIn 0.3s ease ${index * 0.03}s both;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">
+              <div class="subscriber-name">👤 ${sub.name}</div>
+              <span style="font-size: 11px; color: #4a9eff; background: rgba(74, 158, 255, 0.1); padding: 2px 8px; border-radius: 4px;">#${globalIndex + 1}</span>
+            </div>
+            <div class="subscriber-email">📧 ${sub.email}</div>
+            <div style="font-size: 12px; color: #4a9eff; margin-top: 6px; display: flex; gap: 15px;">
+              <span>📅 ${new Date(sub.subscribedAt).toLocaleDateString()}</span>
+              ${sub.updatedAt ? `<span>🔄 ${new Date(sub.updatedAt).toLocaleDateString()}</span>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (itemsPerPage === 'all') {
+        paginationInfo.textContent = `Showing all ${totalItems} subscribers`;
+      } else {
+        const startIndex = (currentPage - 1) * itemsPerPage + 1;
+        const endIndex = Math.min(currentPage * itemsPerPage, totalItems);
+        paginationInfo.textContent = `Showing ${startIndex}-${endIndex} of ${totalItems}`;
+      }
+
+      if (itemsPerPage === 'all' || totalPages <= 1) {
+        paginationButtons.innerHTML = '';
+      } else {
+        let buttonsHTML = '';
+        
+        buttonsHTML += `<button class="pagination-btn" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>◀ Previous</button>`;
+        
+        const maxButtons = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+        let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+        
+        if (endPage - startPage < maxButtons - 1) {
+          startPage = Math.max(1, endPage - maxButtons + 1);
+        }
+        
+        if (startPage > 1) {
+          buttonsHTML += `<button class="pagination-btn" onclick="goToPage(1)">1</button>`;
+          if (startPage > 2) {
+            buttonsHTML += `<span style="color: #b8c5d6; padding: 0 5px;">...</span>`;
+          }
+        }
+        
+        for (let i = startPage; i <= endPage; i++) {
+          buttonsHTML += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+        }
+        
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            buttonsHTML += `<span style="color: #b8c5d6; padding: 0 5px;">...</span>`;
+          }
+          buttonsHTML += `<button class="pagination-btn" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+        }
+        
+        buttonsHTML += `<button class="pagination-btn" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next ▶</button>`;
+        
+        paginationButtons.innerHTML = buttonsHTML;
+      }
+    }
+
+    function goToPage(page) {
+      currentPage = page;
+      renderSubscribers();
+      document.getElementById('subscriberItemsContainer').scrollTop = 0;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchBox = document.getElementById('searchBox');
+      const perPageSelect = document.getElementById('perPageSelect');
+      
+      searchBox.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase().trim();
+        
+        if (searchTerm === '') {
+          filteredSubscribers = cachedSubscribers;
+        } else {
+          filteredSubscribers = cachedSubscribers.filter(sub => 
+            sub.name.toLowerCase().includes(searchTerm) || 
+            sub.email.toLowerCase().includes(searchTerm)
+          );
+        }
+        
+        currentPage = 1;
+        renderSubscribers();
+      });
+      
+      perPageSelect.addEventListener('change', (e) => {
+        itemsPerPage = e.target.value === 'all' ? 'all' : parseInt(e.target.value);
+        currentPage = 1;
+        renderSubscribers();
+      });
+    });
+
     // ============================================
-    // SEND NOTIFICATIONS
+    // SEND NOTIFICATIONS VIA GOOGLE SHEETS
     // ============================================
     const notifyForm = document.getElementById('notifyForm');
     const notifyBtn = document.getElementById('notifyBtn');
@@ -594,6 +866,7 @@
       }, 5000);
     }
 
+    // 🔥 THIS IS THE PART YOU ASKED ABOUT - PUT IT HERE! 🔥
     notifyForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -601,68 +874,73 @@
       const body = document.getElementById('notifyBody').value.trim();
       const link = document.getElementById('notifyLink').value.trim();
 
-      const subscribersData = localStorage.getItem('rcfLibrarySubscribers');
-      
-      if (!subscribersData) {
-        showMessage('No subscribers found!', 'error');
+      if (!title || !body) {
+        showMessage('Please fill in all required fields!', 'error');
         return;
       }
 
-      let subscribers = [];
-      try {
-        subscribers = JSON.parse(subscribersData);
-      } catch (e) {
-        showMessage('Error reading subscriber data!', 'error');
-        return;
-      }
-
-      if (subscribers.length === 0) {
-        showMessage('No subscribers to send to!', 'error');
+      if (cachedSubscribers.length === 0) {
+        showMessage('No subscribers found! Please refresh the page.', 'error');
         return;
       }
 
       notifyBtn.disabled = true;
-      notifyBtn.textContent = '📤 Sending...';
+      notifyBtn.textContent = '📤 Sending emails...';
 
-      let successCount = 0;
-      let failCount = 0;
+      try {
+        console.log('📧 Preparing to send notification...');
+        console.log('Title:', title);
+        console.log('Body:', body);
+        console.log('Link:', link);
+        
+        const params = new URLSearchParams({
+          action: 'sendNotification',
+          title: title,
+          body: body,
+          link: link
+        });
+        
+        const url = `${GOOGLE_SHEETS_URL}?${params.toString()}`;
+        
+        console.log('📡 Sending GET request to:', url);
+        
+        const response = await fetch(url, {
+          method: 'GET',
+          mode: 'cors',
+          cache: 'no-cache',
+          redirect: 'follow'
+        });
 
-      for (const subscriber of subscribers) {
-        try {
-          const templateParams = {
-            to_name: subscriber.name,
-            to_email: subscriber.email,
-            notification_title: title,
-            notification_body: body,
-            notification_link: link || 'https://rcflibrary.com',
-            from_name: 'RCF MOUAU Library Team'
-          };
+        console.log('Response status:', response.status);
+        console.log('Response headers:', [...response.headers.entries()]);
 
-          await emailjs.send(
-            EMAILJS_SERVICE_ID,
-            EMAILJS_NOTIFICATION_TEMPLATE_ID,
-            templateParams
-          );
-
-          successCount++;
-        } catch (error) {
-          console.error(`Failed to send to ${subscriber.email}:`, error);
-          failCount++;
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        await new Promise(resolve => setTimeout(resolve, 500));
-      }
+        const result = await response.json();
+        console.log('✅ Response received:', result);
 
-      notifyBtn.disabled = false;
-      notifyBtn.textContent = '📤 Send Notification to All Subscribers';
+        if (result.success) {
+          showMessage(
+            `✅ Successfully sent to ${result.successCount} out of ${result.totalSubscribers} subscribers! ${result.failCount > 0 ? `(${result.failCount} failed)` : ''}`,
+            'success'
+          );
+          notifyForm.reset();
+        } else {
+          showMessage(`❌ Error: ${result.error || 'Unknown error occurred'}`, 'error');
+        }
 
-      if (failCount === 0) {
-        showMessage(`✅ Notification sent successfully to all ${successCount} subscribers!`, 'success');
-        notifyForm.reset();
-      } else {
-        showMessage(`⚠️ Sent to ${successCount} subscribers. ${failCount} failed.`, 'error');
+      } catch (error) {
+        console.error('❌ Error sending notification:', error);
+        showMessage('❌ Failed to send notifications. Error: ' + error.message, 'error');
+      } finally {
+        notifyBtn.disabled = false;
+        notifyBtn.textContent = '📤 Send Notification to All Subscribers';
       }
     });
-  </script>
+
+    console.log('🔐 Admin panel loaded successfully');
+</script>
 </body>
 </html>

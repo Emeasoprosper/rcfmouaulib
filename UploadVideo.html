@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Video | RCFMOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .form-select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1.5em 1.5em;
+      padding-right: 2.5rem;
+    }
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { 
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to { 
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    .animate-scale-in {
+      animation: scaleIn 0.4s ease-out;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "1rem",
+            "xl": "1.5rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="relative flex min-h-screen w-full flex-col">
+    <!-- Top App Bar -->
+    <header class="flex shrink-0 items-center justify-between bg-background-light dark:bg-background-dark p-4 pb-2">
+      <button onclick="history.back()" class="text-slate-800 dark:text-white flex size-12 items-center justify-center">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-slate-800 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Upload Video</h1>
+      <div class="size-12 shrink-0"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-2 space-y-6 pb-44">
+      <!-- Info Box -->
+      <div class="bg-blue-500/10 border-l-4 border-blue-500 rounded-xl p-4">
+        <h3 class="text-blue-400 font-bold mb-2">Upload Guidelines:</h3>
+        <ul class="space-y-1 text-slate-300 text-sm">
+          <li class="flex items-start gap-2">
+            <span class="text-primary mt-0.5">✓</span>
+            <span>Maximum file size: 500MB</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-primary mt-0.5">✓</span>
+            <span>Supported formats: MP4, MOV, AVI, WebM</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="text-primary mt-0.5">✓</span>
+            <span>Recommended resolution: 720p or 1080p</span>
+          </li>
+        </ul>
+      </div>
+
+      <form id="uploadForm">
+        <!-- File Input Area -->
+        <div id="fileUploadArea" class="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-primary/50 dark:border-primary/30 px-6 py-10 cursor-pointer hover:border-primary/70 transition-colors">
+          <div class="flex size-16 items-center justify-center rounded-full bg-primary/20 text-primary">
+            <span class="material-symbols-outlined text-4xl">videocam</span>
+          </div>
+          <div class="flex max-w-[480px] flex-col items-center gap-2 text-center">
+            <p class="text-slate-800 dark:text-white text-lg font-bold">Select your video</p>
+            <p class="text-slate-500 dark:text-slate-400 text-sm font-normal">MP4, MOV, AVI, WebM - Max 500MB</p>
+          </div>
+          <button type="button" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-sm font-bold tracking-wide">
+            <span>Browse Files</span>
+          </button>
+        </div>
+        <input type="file" id="fileInput" accept="video/*" required class="hidden" />
+
+        <!-- Selected File Display -->
+        <div id="selectedFileDisplay" class="hidden mt-4 p-4 bg-primary/10 rounded-xl border border-primary/30">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary">video_file</span>
+            <div class="flex-1">
+              <p id="fileName" class="font-semibold text-slate-800 dark:text-white"></p>
+              <p id="fileSize" class="text-sm text-slate-600 dark:text-slate-400"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Video Preview -->
+        <div id="videoPreview" class="hidden mt-4">
+          <video id="previewVideo" controls class="w-full max-h-96 rounded-xl bg-black"></video>
+        </div>
+
+        <!-- Form Fields -->
+        <div class="space-y-4 mt-6">
+          <!-- Video Title -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Video Title <span class="text-red-500">*</span></p>
+            <input type="text" id="videoTitle" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal" placeholder="e.g., Sunday Service - Living by Faith" required />
+          </label>
+
+          <!-- Uploader Name -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Your Name <span class="text-red-500">*</span></p>
+            <input type="text" id="uploaderName" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal" placeholder="e.g., Pastor John" required />
+          </label>
+
+          <!-- Category -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Category <span class="text-red-500">*</span></p>
+            <select id="videoCategory" class="form-select appearance-none w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 p-4 text-base font-normal leading-normal" required>
+              <option value="">Select a category</option>
+              <option value="Sermon">Sermon</option>
+              <option value="Worship">Worship</option>
+              <option value="Testimony">Testimony</option>
+              <option value="Teaching">Teaching</option>
+              <option value="Prayer">Prayer</option>
+              <option value="Evangelism">Evangelism</option>
+              <option value="Event">Event</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Upload Progress -->
+        <div id="uploadProgress" class="space-y-4 mt-6 hidden p-6 bg-primary/10 rounded-xl border-2 border-primary/30">
+          <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-3">
+            <div id="progressBar" class="bg-primary h-3 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="text-center">
+            <p id="mbProgress" class="text-2xl font-bold text-primary mb-2">0 MB / 0 MB</p>
+            <p id="progressStatus" class="text-sm text-slate-600 dark:text-slate-400">Preparing upload...</p>
+          </div>
+        </div>
+
+        <!-- Upload Status -->
+        <div id="uploadStatus" class="hidden mt-4 p-4 rounded-xl text-center text-sm font-medium"></div>
+      </form>
+    </main>
+
+    <!-- Footer with CTA Buttons -->
+    <footer class="fixed bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800 z-40">
+      <button type="submit" form="uploadForm" id="uploadBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide disabled:opacity-50 disabled:cursor-not-allowed">
+        <span>Upload Video</span>
+      </button>
+      <button type="button" onclick="window.location.href='videos.html'" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide">
+        <span>Cancel</span>
+      </button>
+    </footer>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark animate-fade-in">
+        <main class="flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <div class="flex flex-col items-center gap-6 animate-scale-in">
+            <div class="flex size-24 items-center justify-center rounded-full bg-primary/20 text-primary">
+              <span class="material-symbols-outlined !text-6xl" style="font-variation-settings: 'FILL' 1">check_circle</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Upload Successful!</h1>
+              <p id="successMessage" class="max-w-xs text-base font-normal text-slate-500 dark:text-slate-400">Your video has been added to the library.</p>
+            </div>
+          </div>
+        </main>
+        <footer class="sticky bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800">
+          <button id="viewDocumentBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide hover:bg-primary/90 transition-colors">
+            <span>View Videos</span>
+          </button>
+          <button id="uploadAnotherBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-base font-bold leading-normal tracking-wide hover:bg-primary/30 transition-colors">
+            <span>Upload Another</span>
+          </button>
+          <button id="goToLibraryBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <span>Go to Library</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzjW5RJZjQNfVPyPokQa2TM_SP9yTfgBe14i0Xmq8El2hOhCLjbhe0GD4Ng1NflkEHabA/exec';
+
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFileDisplay = document.getElementById('selectedFileDisplay');
+    const videoPreview = document.getElementById('videoPreview');
+    const previewVideo = document.getElementById('previewVideo');
+    let currentFile = null;
+
+    fileUploadArea.addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        handleFileSelect(e.target.files[0]);
+      }
+    });
+
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.add('border-primary');
+    });
+
+    fileUploadArea.addEventListener('dragleave', () => {
+      fileUploadArea.classList.remove('border-primary');
+    });
+
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.remove('border-primary');
+      if (e.dataTransfer.files.length > 0) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    function handleFileSelect(file) {
+      if (!file.type.startsWith('video/')) {
+        showStatus('error', '❌ Please select a valid video file');
+        return;
+      }
+
+      if (file.size > 500 * 1024 * 1024) {
+        showStatus('error', '❌ File size exceeds 500MB limit');
+        return;
+      }
+
+      currentFile = file;
+      
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('fileSize').textContent = `${sizeMB} MB`;
+      selectedFileDisplay.classList.remove('hidden');
+
+      const videoURL = URL.createObjectURL(file);
+      previewVideo.src = videoURL;
+      videoPreview.classList.remove('hidden');
+    }
+
+    function showStatus(type, message) {
+      const styles = {
+        loading: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+        success: 'bg-green-500/20 text-green-400 border border-green-500/30',
+        error: 'bg-red-500/20 text-red-400 border border-red-500/30'
+      };
+      const status = document.getElementById('uploadStatus');
+      status.className = `block mt-4 p-4 rounded-xl text-center text-sm font-medium ${styles[type]}`;
+      status.innerHTML = message;
+    }
+
+    // Success Modal Functions
+    function showSuccessModal(videoTitle) {
+      const modal = document.getElementById('successModal');
+      const message = document.getElementById('successMessage');
+      message.textContent = `Your video "${videoTitle}" has been added to the library.`;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideSuccessModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    // Modal Button Actions
+    document.getElementById('viewDocumentBtn').addEventListener('click', () => {
+      window.location.href = 'videos.html';
+    });
+
+    document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
+      hideSuccessModal();
+      document.getElementById('uploadForm').reset();
+      currentFile = null;
+      selectedFileDisplay.classList.add('hidden');
+      videoPreview.classList.add('hidden');
+      document.getElementById('uploadProgress').classList.add('hidden');
+      document.getElementById('uploadStatus').classList.add('hidden');
+      document.getElementById('uploadBtn').disabled = false;
+    });
+
+    document.getElementById('goToLibraryBtn').addEventListener('click', () => {
+      window.location.href = 'videos.html';
+    });
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      if (!currentFile) {
+        showStatus('error', '❌ Please select a video file');
+        return;
+      }
+
+      const title = document.getElementById('videoTitle').value.trim();
+      const uploader = document.getElementById('uploaderName').value.trim();
+      const category = document.getElementById('videoCategory').value;
+      const duration = Math.round(previewVideo.duration || 0);
+
+      if (!title || !uploader || !category) {
+        showStatus('error', '❌ Please fill in all required fields');
+        return;
+      }
+
+      const uploadBtn = document.getElementById('uploadBtn');
+      const uploadProgress = document.getElementById('uploadProgress');
+      const progressBar = document.getElementById('progressBar');
+      const mbProgress = document.getElementById('mbProgress');
+      const progressStatus = document.getElementById('progressStatus');
+
+      uploadBtn.disabled = true;
+      uploadProgress.classList.remove('hidden');
+      document.getElementById('uploadStatus').classList.add('hidden');
+
+      const totalSizeMB = (currentFile.size / (1024 * 1024)).toFixed(2);
+
+      try {
+        console.log('📤 Starting upload...');
+        console.log('📄 File:', currentFile.name, `(${totalSizeMB} MB)`);
+        
+        const reader = new FileReader();
+        
+        reader.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const percent = Math.round((e.loaded / e.total) * 100);
+            const loadedMB = (e.loaded / (1024 * 1024)).toFixed(2);
+            
+            progressBar.style.width = percent + '%';
+            mbProgress.textContent = `${loadedMB} MB / ${totalSizeMB} MB`;
+            
+            if (percent < 100) {
+              progressStatus.innerHTML = '<span class="inline-block animate-spin mr-2">⏳</span>Reading video file...';
+            }
+          }
+        };
+
+        reader.onerror = () => {
+          console.error('❌ Failed to read file');
+          showStatus('error', '❌ Failed to read file');
+          uploadBtn.disabled = false;
+          uploadProgress.classList.add('hidden');
+        };
+
+        reader.onload = async () => {
+          try {
+            progressStatus.innerHTML = '<span class="inline-block animate-spin mr-2">⏳</span>Uploading to Google Drive...';
+            mbProgress.textContent = `${totalSizeMB} MB / ${totalSizeMB} MB (Uploading...)`;
+
+            const base64Data = reader.result.split(',')[1];
+            
+            const uploadDate = new Date().toLocaleDateString('en-US', { 
+              year: 'numeric', 
+              month: 'short', 
+              day: 'numeric' 
+            });
+
+            await fetch(GOOGLE_APPS_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: JSON.stringify({
+                fileData: base64Data,
+                fileName: currentFile.name,
+                mimeType: currentFile.type,
+                title: title,
+                uploader: uploader,
+                categories: category,
+                uploadDate: uploadDate,
+                duration: duration
+              })
+            });
+
+            progressBar.style.width = '100%';
+            mbProgress.textContent = `${totalSizeMB} MB / ${totalSizeMB} MB`;
+            progressStatus.innerHTML = '✅ Upload complete!';
+
+            console.log('✅ Upload successful');
+
+            setTimeout(() => {
+              uploadProgress.classList.add('hidden');
+              showSuccessModal(title);
+            }, 800);
+
+          } catch (error) {
+            console.error('❌ Upload error:', error);
+            showStatus('error', '❌ Upload failed. Please try again.');
+            uploadBtn.disabled = false;
+            uploadProgress.classList.add('hidden');
+          }
+        };
+
+        reader.readAsDataURL(currentFile);
+
+      } catch (error) {
+        console.error('❌ Error:', error);
+        showStatus('error', '❌ Upload failed: ' + error.message);
+        uploadBtn.disabled = false;
+        uploadProgress.classList.add('hidden');
+      }
+    });
+
+    // Admin control system
+    (function() {
+      'use strict';
+      const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
+      
+      function isUserAdmin() {
+        const userEmail = sessionStorage.getItem('rcfLibraryEmail');
+        const isAdmin = sessionStorage.getItem('isAdmin');
+        const adminVerified = sessionStorage.getItem('adminVerified');
+        
+        if (!userEmail || !isAdmin || !adminVerified) return false;
+        if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return false;
+        
+        const verifiedTime = parseInt(adminVerified);
+        const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
+        
+        if (hoursSinceVerification > 24) {
+          sessionStorage.removeItem('isAdmin');
+          sessionStorage.removeItem('adminVerified');
+          return false;
+        }
+        return true;
+      }
+      
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          if (!isUserAdmin()) {
+            console.log('Admin verification check');
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

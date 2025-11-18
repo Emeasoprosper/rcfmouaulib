@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Terms & Conditions | RCFMOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100vw;
+    }
+    
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    
+    body {
+      min-height: 100vh;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .animate-fade-up {
+      animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    .animate-slide-in {
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    /* Prevent horizontal overflow */
+    .content-wrapper {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    
+    /* Word wrap for long text */
+    p, span, li {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    
+    /* Email and phone links */
+    a {
+      word-break: break-all;
+      max-width: 100%;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "1rem",
+            "xl": "1.5rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="relative flex min-h-screen w-full flex-col content-wrapper">
+    <!-- Top App Bar -->
+    <header class="flex shrink-0 items-center justify-between bg-background-light dark:bg-background-dark px-3 py-3 shadow-sm sticky top-0 z-50">
+      <button onclick="window.location.href='index.html'" class="text-slate-800 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-slate-800 dark:text-white text-base sm:text-lg font-bold leading-tight tracking-tight flex-1 text-center px-2">Terms & Conditions</h1>
+      <button id="darkModeToggle" class="text-slate-800 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+        <span class="material-symbols-outlined hidden dark:inline">light_mode</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-3 sm:px-4 py-4 sm:py-6 pb-20">
+      <div class="max-w-4xl mx-auto w-full">
+        <!-- Intro Card -->
+        <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-lg mb-4 sm:mb-6 animate-fade-up">
+          <div class="flex items-center justify-center mb-3 sm:mb-4">
+            <div class="bg-primary/20 p-3 sm:p-4 rounded-full">
+              <span class="material-symbols-outlined text-3xl sm:text-4xl text-primary">description</span>
+            </div>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white text-center mb-2 sm:mb-3">Welcome to RCF MOUAU Digital Library</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 text-center leading-relaxed">
+            By accessing or using this website, you agree to the following terms and conditions. Please read them carefully before using the platform.
+          </p>
+        </div>
+
+        <!-- Terms Content -->
+        <div class="space-y-3 sm:space-y-4">
+          <!-- Section 1 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.1s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">check_circle</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">1. Acceptance of Terms</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              By using this platform, you agree to comply with all applicable rules, policies, and laws governing the use of this website. If you do not agree, you are advised not to use this service.
+            </p>
+          </div>
+
+          <!-- Section 2 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.2s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">local_library</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">2. Purpose of the Library</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              The RCF MOUAU Digital Library is designed to serve as a spiritual and academic resource hub for the Redeemed Christian Fellowship, Michael Okpara University of Agriculture, Umudike, and its community of students, alumni, and members.
+            </p>
+          </div>
+
+          <!-- Section 3 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.3s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">person</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">3. User Responsibilities</h3>
+            </div>
+            <ul class="space-y-2 ml-2 sm:ml-4">
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Use the resources only for educational and spiritual growth.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Do not redistribute or sell any materials from the library.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Respect the privacy and contributions of others.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Do not upload malicious content or engage in harmful activities.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Maintain respectful communication with other users.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section 4 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.4s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">copyright</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">4. Content Ownership</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              All materials uploaded on this platform remain the intellectual property of their respective authors and creators. Unauthorized use, duplication, or modification is strictly prohibited.
+            </p>
+          </div>
+
+          <!-- Section 5 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.5s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">privacy_tip</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">5. Privacy Policy</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Your data is handled with utmost care. We collect minimal information (name and email) solely for authentication purposes. We do not sell or share your data with third parties.
+            </p>
+          </div>
+
+          <!-- Section 6 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.6s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-red-500 text-xl sm:text-2xl mt-0.5 flex-shrink-0">block</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">6. Prohibited Activities</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-2 sm:mb-3">Users are strictly prohibited from:</p>
+            <ul class="space-y-2 ml-2 sm:ml-4">
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-red-500 mt-1 flex-shrink-0">•</span>
+                <span>Uploading or distributing copyrighted materials without permission</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-red-500 mt-1 flex-shrink-0">•</span>
+                <span>Attempting to hack or compromise the platform's security</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-red-500 mt-1 flex-shrink-0">•</span>
+                <span>Using offensive language or harassing other users</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-red-500 mt-1 flex-shrink-0">•</span>
+                <span>Creating multiple accounts to abuse the system</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section 7 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.7s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-orange-500 text-xl sm:text-2xl mt-0.5 flex-shrink-0">warning</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">7. Consequences of Violation</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-2 sm:mb-3">Violation of these terms may result in:</p>
+            <ul class="space-y-2 ml-2 sm:ml-4">
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-orange-500 mt-1 flex-shrink-0">•</span>
+                <span><strong>Warning:</strong> First-time minor violations</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-orange-500 mt-1 flex-shrink-0">•</span>
+                <span><strong>Temporary Suspension:</strong> Repeated violations (7-30 days)</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-orange-500 mt-1 flex-shrink-0">•</span>
+                <span><strong>Permanent Ban:</strong> Serious violations like piracy, harassment, or security threats</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-orange-500 mt-1 flex-shrink-0">•</span>
+                <span><strong>Legal Action:</strong> For illegal activities or severe copyright infringement</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section 8 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.8s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">info</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">8. Limitation of Liability</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              RCF MOUAU Digital Library is not responsible for any damage, loss, or inconvenience arising from the use or inability to use this platform or its materials. Use at your own discretion.
+            </p>
+          </div>
+
+          <!-- Section 9 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.9s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">update</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">9. Changes to Terms</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              These terms may be updated periodically. Any changes will be posted here with an updated date. Continued use after updates indicates your acceptance of the new terms.
+            </p>
+          </div>
+
+          <!-- Section 10 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 1s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">contact_support</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">10. Contact Us</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-2 sm:mb-3">
+              For questions, violations reports, or concerns about these Terms & Conditions:
+            </p>
+            <div class="bg-slate-100 dark:bg-slate-800 rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2">
+              <a href="mailto:rcfmouaulibrary@gmail.com" class="flex items-center gap-2 text-primary hover:underline text-sm sm:text-base break-all">
+                <span class="material-symbols-outlined flex-shrink-0">email</span>
+                <span>rcfmouaulibrary@gmail.com</span>
+              </a>
+              <a href="tel:+2348069305651" class="flex items-center gap-2 text-primary hover:underline text-sm sm:text-base">
+                <span class="material-symbols-outlined flex-shrink-0">call</span>
+                <span>+234 806 930 5651</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accept Section -->
+        <div id="acceptSection" class="mt-6 sm:mt-8 animate-fade-up" style="animation-delay: 1.1s;">
+          <!-- Content will be dynamically populated by JavaScript -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const htmlElement = document.documentElement;
+    
+    // Check saved preference
+    const savedTheme = localStorage.getItem('termsTheme') || 'dark';
+    if (savedTheme === 'light') {
+      htmlElement.classList.remove('dark');
+    } else {
+      htmlElement.classList.add('dark');
+    }
+    
+    darkModeToggle.addEventListener('click', () => {
+      htmlElement.classList.toggle('dark');
+      localStorage.setItem('termsTheme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Check if user is signed in
+    function isUserSignedIn() {
+      return sessionStorage.getItem("rcfLibraryUser") !== null;
+    }
+
+    // Initialize the page based on sign-in status or terms agreement
+    window.addEventListener("DOMContentLoaded", () => {
+      const userSignedIn = isUserSignedIn();
+      const termsAgreed = sessionStorage.getItem("rcfLibraryAgreed") === "true";
+      const acceptSection = document.getElementById("acceptSection");
+
+      if (userSignedIn || termsAgreed) {
+        // User is already signed in OR has already agreed to terms
+        acceptSection.innerHTML = `
+          <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg sm:rounded-xl p-4 sm:p-6 border-l-4 border-green-500 animate-slide-in">
+            <div class="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-green-500 text-2xl sm:text-3xl flex-shrink-0">check_circle</span>
+              <h3 class="text-lg sm:text-xl font-bold text-green-800 dark:text-green-400">Already Agreed</h3>
+            </div>
+            <p class="text-sm sm:text-base text-green-700 dark:text-green-300 mb-3 sm:mb-4">
+              You have already agreed to the Terms & Conditions.
+            </p>
+            <button id="goHomeBtn" class="flex w-full items-center justify-center gap-2 rounded-lg sm:rounded-xl h-12 sm:h-14 px-4 bg-green-600 hover:bg-green-700 text-white text-sm sm:text-base font-bold leading-normal tracking-wide transition-colors">
+              <span class="material-symbols-outlined">home</span>
+              <span>Go Home</span>
+            </button>
+          </div>
+        `;
+        document.getElementById("goHomeBtn").onclick = () => {
+          window.location.href = "index.html";
+        };
+      } else {
+        // User has NOT agreed - show Agree button
+        acceptSection.innerHTML = `
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-lg text-center">
+            <button id="agreeBtn" class="flex w-full items-center justify-center gap-2 rounded-lg sm:rounded-xl h-12 sm:h-14 px-4 bg-primary hover:bg-primary/90 text-black text-sm sm:text-base font-bold leading-normal tracking-wide transition-colors mb-2 sm:mb-3">
+              <span class="material-symbols-outlined">check</span>
+              <span>I Agree to Terms & Conditions</span>
+            </button>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">You must agree to continue using the library.</p>
+          </div>
+        `;
+        document.getElementById("agreeBtn").onclick = goToSignInWithTermsChecked;
+      }
+    });
+
+    // When user agrees and goes to sign-in
+    function goToSignInWithTermsChecked() {
+      sessionStorage.setItem("rcfLibraryAgreed", "true");
+      window.location.href = "SignIn.html?agreed=1";
+    }
+  </script>
+</body>
+</html>

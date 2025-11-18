@@ -10,15 +10,15 @@ const urlsToCache = [
   '/photos.html',
   '/videos.html',
   '/Audios.html',
-  './src/styles/main.css',
-  './src/IMG/LOGO.png',
-  './src/IMG/icon-192.png',  // ← ADD THIS
-  './src/IMG/icon-512.png',  // ← ADD THIS
-  './src/IMG/PASTQuestions.png',
-  './src/IMG/OTHERBOOKS.png',
-  './src/IMG/PHOTOS.png',
-  './src/IMG/VIDEOS.png',
-  './src/IMG/AUDIO.png'
+  'styles/main.css',
+  'IMG/LOGO.png',
+  'IMG/icon-192.png',  // ← ADD THIS
+  'IMG/icon-512.png',  // ← ADD THIS
+  'IMG/PASTQuestions.png',
+  'IMG/OTHERBOOKS.png',
+  'IMG/PHOTOS.png',
+  'IMG/VIDEOS.png',
+  'IMG/AUDIO.png'
 ];
 
 // Rest of your service worker code stays the same...

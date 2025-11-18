@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Privacy Policy | RCFMOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100vw;
+    }
+    
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    
+    body {
+      min-height: 100vh;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .animate-fade-up {
+      animation: fadeInUp 0.6s ease-out;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    .animate-slide-in {
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    .content-wrapper {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    
+    p, span, li {
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+    
+    a {
+      word-break: break-all;
+      max-width: 100%;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "1rem",
+            "xl": "1.5rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="relative flex min-h-screen w-full flex-col content-wrapper">
+    <!-- Top App Bar -->
+    <header class="flex shrink-0 items-center justify-between bg-background-light dark:bg-background-dark px-3 py-3 shadow-sm sticky top-0 z-50">
+      <button onclick="window.location.href='index.html'" class="text-slate-800 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-slate-800 dark:text-white text-base sm:text-lg font-bold leading-tight tracking-tight flex-1 text-center px-2">Privacy Policy</h1>
+      <button id="darkModeToggle" class="text-slate-800 dark:text-white flex size-10 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+        <span class="material-symbols-outlined hidden dark:inline">light_mode</span>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-3 sm:px-4 py-4 sm:py-6 pb-20">
+      <div class="max-w-4xl mx-auto w-full">
+        <!-- Intro Card -->
+        <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-lg mb-4 sm:mb-6 animate-fade-up">
+          <div class="flex items-center justify-center mb-3 sm:mb-4">
+            <div class="bg-primary/20 p-3 sm:p-4 rounded-full">
+              <span class="material-symbols-outlined text-3xl sm:text-4xl text-primary">privacy_tip</span>
+            </div>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white text-center mb-2 sm:mb-3">Welcome to RCF MOUAU Digital Library</h2>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 text-center leading-relaxed">
+            We value your trust and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data.
+          </p>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-center mt-2">
+            <strong>Last Updated:</strong> October 2025
+          </p>
+        </div>
+
+        <!-- Privacy Content -->
+        <div class="space-y-3 sm:space-y-4">
+          <!-- Section 1 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.1s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">info</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">1. Information We Collect</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-2 sm:mb-3">
+              We may collect the following information when you visit or interact with our site:
+            </p>
+            <ul class="space-y-2 ml-2 sm:ml-4">
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span><strong>Personal Information:</strong> such as your name, email address, and phone number (when submitting the contact form or registering).</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span><strong>Non-Personal Information:</strong> such as browser type, device type, and general usage data collected automatically through cookies or analytics tools.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section 2 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.2s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">how_to_reg</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">2. How We Use Your Information</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-2 sm:mb-3">Your information is used for:</p>
+            <ul class="space-y-2 ml-2 sm:ml-4">
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Responding to your messages, feedback, or requests.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Improving the library platform and user experience.</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Sending relevant updates or announcements (only if you opt in).</span>
+              </li>
+              <li class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="text-primary mt-1 flex-shrink-0">•</span>
+                <span>Maintaining a safe and respectful digital environment for all users.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Section 3 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.3s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">shield</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">3. Data Protection</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              We take appropriate technical and organizational measures to protect your data from unauthorized access, alteration, disclosure, or destruction. All personal data shared with us through the contact or sign-in forms are handled securely and not sold, shared, or transferred to third parties for marketing purposes.
+            </p>
+          </div>
+
+          <!-- Section 4 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.4s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">extension</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">4. Third-Party Services</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Our website may use trusted third-party services like EmailJS for contact forms or Google Maps for location display. These services have their own privacy policies, and we encourage you to review them for more details on how they handle your information.
+            </p>
+          </div>
+
+          <!-- Section 5 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.5s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">cookie</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">5. Cookies</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              We may use cookies to enhance user experience, remember preferences, and gather analytics data. You can disable cookies in your browser settings if you prefer not to share this data.
+            </p>
+          </div>
+
+          <!-- Section 6 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.6s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">child_care</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">6. Children's Privacy</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              The RCF MOUAU Digital Library is designed for students, members, and alumni of RCF. We do not knowingly collect personal information from children under 13 years of age. If you believe that we have inadvertently collected such information, please contact us immediately.
+            </p>
+          </div>
+
+          <!-- Section 7 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.7s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">link</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">7. Links to Other Websites</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              Our site may contain links to external websites or resources. We are not responsible for the privacy practices or content of those websites.
+            </p>
+          </div>
+
+          <!-- Section 8 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.8s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">verified_user</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">8. Your Consent</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              By using this website, you consent to this Privacy Policy and agree to our data handling practices as described herein.
+            </p>
+          </div>
+
+          <!-- Section 9 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 0.9s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">update</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">9. Updates to This Policy</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              We may occasionally update this Privacy Policy to reflect new features or legal requirements. Any changes will be posted here with the updated "Last Updated" date.
+            </p>
+          </div>
+
+          <!-- Section 10 -->
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-md animate-fade-up" style="animation-delay: 1s;">
+            <div class="flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-primary text-xl sm:text-2xl mt-0.5 flex-shrink-0">contact_support</span>
+              <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">10. Contact Us</h3>
+            </div>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed mb-2 sm:mb-3">
+              If you have any questions, concerns, or requests regarding this Privacy Policy:
+            </p>
+            <div class="bg-slate-100 dark:bg-slate-800 rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2">
+              <a href="mailto:rcfmouaulibrary@gmail.com" class="flex items-center gap-2 text-primary hover:underline text-sm sm:text-base break-all">
+                <span class="material-symbols-outlined flex-shrink-0">email</span>
+                <span>rcfmouaulibrary@gmail.com</span>
+              </a>
+              <a href="tel:+2348069305651" class="flex items-center gap-2 text-primary hover:underline text-sm sm:text-base">
+                <span class="material-symbols-outlined flex-shrink-0">call</span>
+                <span>+234 806 930 5651</span>
+              </a>
+              <div class="flex items-start gap-2 text-sm sm:text-base text-slate-600 dark:text-slate-300">
+                <span class="material-symbols-outlined flex-shrink-0 text-primary">location_on</span>
+                <span>RCF MOUAU Chapter, ETF Hall, Michael Okpara University of Agriculture, Umudike, Abia State, Nigeria</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Accept Section -->
+        <div id="acceptSection" class="mt-6 sm:mt-8 animate-fade-up" style="animation-delay: 1.1s;">
+          <!-- Content will be dynamically populated by JavaScript -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const htmlElement = document.documentElement;
+    
+    const savedTheme = localStorage.getItem('privacyTheme') || 'dark';
+    if (savedTheme === 'light') {
+      htmlElement.classList.remove('dark');
+    } else {
+      htmlElement.classList.add('dark');
+    }
+    
+    darkModeToggle.addEventListener('click', () => {
+      htmlElement.classList.toggle('dark');
+      localStorage.setItem('privacyTheme', htmlElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    function hasAgreedToPrivacyPolicy() {
+      return sessionStorage.getItem("privacyPolicyAgreed") === "true";
+    }
+
+    function hasAgreedToTerms() {
+      return sessionStorage.getItem("rcfLibraryAgreed") === "true";
+    }
+
+    function isUserSignedIn() {
+      return sessionStorage.getItem("rcfLibraryUser") !== null;
+    }
+
+    function getUserInfo() {
+      return {
+        name: sessionStorage.getItem("rcfLibraryUser"),
+        email: sessionStorage.getItem("rcfLibraryEmail")
+      };
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const hasAgreedPrivacy = hasAgreedToPrivacyPolicy();
+      const hasAgreedTerms = hasAgreedToTerms();
+      const userSignedIn = isUserSignedIn();
+      const userInfo = getUserInfo();
+      const acceptSection = document.getElementById("acceptSection");
+
+      if (hasAgreedPrivacy) {
+        let signedInBadge = "";
+        if (userSignedIn && userInfo.name) {
+          signedInBadge = `
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg sm:rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 border-l-4 border-blue-500">
+              <h4 class="text-blue-800 dark:text-blue-400 text-sm sm:text-base font-bold mb-2">✓ Signed In</h4>
+              <p class="text-xs sm:text-sm text-blue-700 dark:text-blue-300"><strong>Name:</strong> ${userInfo.name}</p>
+              <p class="text-xs sm:text-sm text-blue-700 dark:text-blue-300"><strong>Email:</strong> ${userInfo.email || "N/A"}</p>
+            </div>
+          `;
+        }
+
+        let termsNote = "";
+        if (hasAgreedTerms) {
+          termsNote = '<p class="text-xs sm:text-sm text-green-700 dark:text-green-300 mt-2">✓ You have also agreed to the Terms & Conditions</p>';
+        }
+
+        acceptSection.innerHTML = `
+          ${signedInBadge}
+          <div class="bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 rounded-lg sm:rounded-xl p-4 sm:p-6 border-l-4 border-green-500 animate-slide-in">
+            <div class="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+              <span class="material-symbols-outlined text-green-500 text-2xl sm:text-3xl flex-shrink-0">check_circle</span>
+              <h3 class="text-lg sm:text-xl font-bold text-green-800 dark:text-green-400">Already Agreed</h3>
+            </div>
+            <p class="text-sm sm:text-base text-green-700 dark:text-green-300 mb-3 sm:mb-4">
+              You have already agreed to the Privacy Policy.
+            </p>
+            ${termsNote}
+            <button onclick="goHome()" class="flex w-full items-center justify-center gap-2 rounded-lg sm:rounded-xl h-12 sm:h-14 px-4 bg-green-600 hover:bg-green-700 text-white text-sm sm:text-base font-bold leading-normal tracking-wide transition-colors mt-3">
+              <span class="material-symbols-outlined">home</span>
+              <span>Go Home</span>
+            </button>
+          </div>
+        `;
+      } else {
+        let signedInBadge = "";
+        if (userSignedIn && userInfo.name) {
+          signedInBadge = `
+            <div class="bg-blue-50 dark:bg-blue-900/20 rounded-lg sm:rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 border-l-4 border-blue-500">
+              <h4 class="text-blue-800 dark:text-blue-400 text-sm sm:text-base font-bold mb-2">✓ Signed In</h4>
+              <p class="text-xs sm:text-sm text-blue-700 dark:text-blue-300"><strong>Name:</strong> ${userInfo.name}</p>
+              <p class="text-xs sm:text-sm text-blue-700 dark:text-blue-300"><strong>Email:</strong> ${userInfo.email || "N/A"}</p>
+            </div>
+          `;
+        }
+
+        let termsInfo = "";
+        if (hasAgreedTerms) {
+          termsInfo = '<p class="text-xs sm:text-sm text-green-700 dark:text-green-300 mt-2">✓ You have already agreed to the Terms & Conditions</p>';
+        }
+
+        acceptSection.innerHTML = `
+          ${signedInBadge}
+          <div class="bg-white dark:bg-slate-900/50 rounded-lg sm:rounded-xl p-4 sm:p-6 shadow-lg text-center">
+            <h3 class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white mb-2 sm:mb-3">Privacy Policy Acknowledgement</h3>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 mb-3 sm:mb-4">
+              Please indicate that you have read and understood this Privacy Policy.
+            </p>
+            ${termsInfo}
+            <button onclick="agreeToPrivacyPolicy()" class="flex w-full items-center justify-center gap-2 rounded-lg sm:rounded-xl h-12 sm:h-14 px-4 bg-primary hover:bg-primary/90 text-black text-sm sm:text-base font-bold leading-normal tracking-wide transition-colors">
+              <span class="material-symbols-outlined">check</span>
+              <span>I Agree</span>
+            </button>
+          </div>
+        `;
+      }
+    });
+
+    function agreeToPrivacyPolicy() {
+      sessionStorage.setItem("privacyPolicyAgreed", "true");
+      sessionStorage.setItem("privacyPolicyAgreedTimestamp", new Date().toISOString());
+      
+      if (window.history.length > 1 && document.referrer) {
+        window.history.back();
+      } else {
+        window.location.href = 'index.html#contact';
+      }
+    }
+
+    function goHome() {
+      if (window.history.length > 1 && document.referrer) {
+        window.history.back();
+      } else {
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>

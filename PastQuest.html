@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Past Questions | RCFMOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3501961170533687" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #f8f9fa;
+      color: #212529;
+      min-height: 100vh;
+      transition: all 0.3s ease;
+      padding-bottom: 80px;
+    }
+    
+    body.dark-mode {
+      background: linear-gradient(135deg, #181c2f 0%, #232946 100%);
+      color: #e9ecef;
+    }
+    
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      height: 64px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #dee2e6;
+      background-color: rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      padding: 0 1.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    body.dark-mode .header {
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      background-color: rgba(18,22,34,0.8);
+    }
+    
+    .header h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #212529;
+      transition: color 0.3s ease;
+    }
+    
+    body.dark-mode .header h1 {
+      color: #fff;
+    }
+    
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      color: #212529;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    body.dark-mode .icon-btn {
+      color: #e9ecef;
+    }
+    
+    .icon-btn:hover {
+      background: rgba(0,0,0,0.05);
+    }
+    
+    body.dark-mode .icon-btn:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    
+    /* Main Content */
+    .main-content {
+      padding: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    
+    /* Search Bar */
+    .search-wrapper {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    
+    .search-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6c757d;
+      pointer-events: none;
+      transition: color 0.3s ease;
+    }
+    
+    body.dark-mode .search-icon {
+      color: #8a98b8;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 0.75rem 1rem 0.75rem 3rem;
+      border-radius: 9999px;
+      border: 1px solid #dee2e6;
+      background: #fff;
+      color: #212529;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+    
+    body.dark-mode .search-input {
+      border: 1px solid #2c3e50;
+      background: #1e1e1e;
+      color: #fff;
+    }
+    
+    .search-input::placeholder {
+      color: #6c757d;
+    }
+    
+    body.dark-mode .search-input::placeholder {
+      color: #8a98b8;
+    }
+    
+    .search-input:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 3px rgba(26,115,232,0.2);
+    }
+    
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .action-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      height: 48px;
+      padding: 0 2rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      white-space: nowrap;
+    }
+    
+    .btn-upload {
+      background: #28a745;
+    }
+    
+    .btn-upload:hover {
+      background: #218838;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(40,167,69,0.3);
+    }
+    
+    .btn-request {
+      background: #dc3545;
+    }
+    
+    .btn-request:hover {
+      background: #c82333;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220,53,69,0.3);
+    }
+    
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+    
+    .loading-spinner {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 4px dashed #1a73e8;
+      border-radius: 50%;
+      animation: spin 1.5s linear infinite;
+      margin-bottom: 1rem;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Error State */
+    .error-container {
+      text-align: center;
+      padding: 3rem 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    .error-icon {
+      font-size: 5rem !important;
+      color: #dc3545;
+      margin-bottom: 1.5rem;
+    }
+    
+    .error-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    
+    .error-text {
+      color: #bfc8e6;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    
+    .retry-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 2rem;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+    }
+    
+    .retry-btn:hover {
+      background: #1557b0;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(26,115,232,0.4);
+    }
+    
+    /* Documents Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+      max-width: 100%;
+      width: 100%;
+    }
+    
+    /* Document Card */
+    .doc-card {
+      position: relative;
+      background: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      transition: all 0.3s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    
+    body.dark-mode .doc-card {
+      background: #1e1e1e;
+      border: 1px solid #2c3e50;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+    }
+    
+    .doc-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+      border-color: #1a73e8;
+    }
+    
+    body.dark-mode .doc-card:hover {
+      box-shadow: 0 8px 14px rgba(0,0,0,0.5);
+    }
+    
+    .doc-card.active {
+      border-color: #1a73e8;
+      box-shadow: 0 8px 16px rgba(26,115,232,0.2);
+    }
+    
+    body.dark-mode .doc-card.active {
+      border-color: #1a73e8;
+      box-shadow: 0 8px 16px rgba(26,115,232,0.3);
+    }
+    
+    .doc-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    
+    .doc-icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 0.75rem;
+      background: rgba(220,53,69,0.1);
+      flex-shrink: 0;
+      transition: all 0.3s ease;
+    }
+    
+    body.dark-mode .doc-icon-wrapper {
+      background: rgba(220,53,69,0.2);
+    }
+    
+    .doc-card.active .doc-icon-wrapper {
+      background: rgba(26,115,232,0.15);
+    }
+    
+    .doc-icon {
+      color: #dc3545;
+      font-size: 28px !important;
+    }
+    
+    .doc-card.active .doc-icon {
+      color: #1a73e8;
+    }
+    
+    .doc-info {
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .doc-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #212529;
+      margin-bottom: 0.25rem;
+      line-height: 1.3;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+      white-space: normal;
+      transition: color 0.3s ease;
+    }
+    
+    body.dark-mode .doc-title {
+      color: #fff;
+    }
+    
+    .doc-author {
+      font-size: 0.8125rem;
+      color: #6c757d;
+      transition: color 0.3s ease;
+    }
+    
+    body.dark-mode .doc-author {
+      color: #adb5bd;
+    }
+    
+    .doc-footer {
+      padding-top: 0.75rem;
+      margin-top: auto;
+      border-top: 1px solid #dee2e6;
+      transition: border-color 0.3s ease;
+    }
+    
+    body.dark-mode .doc-footer {
+      border-top: 1px solid #2c3e50;
+    }
+    
+    .doc-date {
+      font-size: 0.75rem;
+      color: #6c757d;
+      transition: color 0.3s ease;
+      margin-bottom: 0.75rem;
+    }
+    
+    body.dark-mode .doc-date {
+      color: #8a98b8;
+    }
+    
+    /* Action Buttons at Bottom */
+    .card-actions-bottom {
+      display: none;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #dee2e6;
+      animation: slideDown 0.3s ease;
+    }
+    
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    body.dark-mode .card-actions-bottom {
+      border-top: 1px solid #2c3e50;
+    }
+    
+    .doc-card.active .card-actions-bottom {
+      display: flex;
+    }
+    
+    .card-action-btn-bottom {
+      flex: 1;
+      min-width: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.375rem;
+      padding: 0.625rem 0.75rem;
+      border-radius: 0.5rem;
+      background: #f8f9fa;
+      color: #495057;
+      border: 1px solid #dee2e6;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    body.dark-mode .card-action-btn-bottom {
+      background: #2c3e50;
+      color: #e9ecef;
+      border: 1px solid #495057;
+    }
+    
+    .card-action-btn-bottom:hover {
+      background: #1a73e8;
+      color: #fff;
+      border-color: #1a73e8;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(26,115,232,0.3);
+    }
+    
+    .card-action-btn-bottom.delete-btn:hover {
+      background: #dc3545;
+      border-color: #dc3545;
+      box-shadow: 0 2px 6px rgba(220,53,69,0.3);
+    }
+    
+    .card-action-btn-bottom .material-symbols-outlined {
+      font-size: 18px;
+    }
+    
+    /* View More Button */
+    .view-more-container {
+      text-align: center;
+      margin-top: 2rem;
+      padding: 1rem;
+    }
+    
+    .view-more-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 2rem;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 0.75rem;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(26,115,232,0.3);
+    }
+    
+    .view-more-btn:hover {
+      background: #1557b0;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(26,115,232,0.4);
+    }
+    
+    .view-more-btn .material-symbols-outlined {
+      font-size: 20px;
+    }
+    
+    /* Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    
+    body.dark-mode .modal {
+      background: rgba(0,0,0,0.8);
+    }
+    
+    .modal-content {
+      background: #fff;
+      border-radius: 1rem;
+      max-width: 500px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+      transition: background 0.3s ease;
+    }
+    
+    body.dark-mode .modal-content {
+      background: #1e1e1e;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid #dee2e6;
+      transition: border-color 0.3s ease;
+    }
+    
+    body.dark-mode .modal-header {
+      border-bottom: 1px solid #2c3e50;
+    }
+    
+    .modal-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #212529;
+      transition: color 0.3s ease;
+    }
+    
+    body.dark-mode .modal-title {
+      color: #fff;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      color: #6c757d;
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: color 0.2s;
+    }
+    
+    body.dark-mode .modal-close {
+      color: #adb5bd;
+    }
+    
+    .modal-close:hover {
+      color: #212529;
+    }
+    
+    body.dark-mode .modal-close:hover {
+      color: #fff;
+    }
+    
+    .modal-body {
+      padding: 1.5rem;
+    }
+    
+    .modal-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    
+    .modal-detail {
+      font-size: 0.875rem;
+      color: #495057;
+      transition: color 0.3s ease;
+    }
+    
+    body.dark-mode .modal-detail {
+      color: #bfc8e6;
+    }
+    
+    .modal-detail strong {
+      color: #1a73e8;
+      font-weight: 600;
+    }
+    
+    .modal-detail a {
+      color: #1a73e8;
+      text-decoration: underline;
+    }
+    
+    .modal-detail a:hover {
+      color: #4a9eff;
+    }
+    
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #dee2e6;
+      flex-wrap: wrap;
+      justify-content: center;
+      transition: border-color 0.3s ease;
+    }
+    
+    body.dark-mode .modal-actions {
+      border-top: 1px solid #2c3e50;
+    }
+    
+    .modal-btn {
+      padding: 0.625rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .modal-btn-primary {
+      background: #1a73e8;
+      color: #fff;
+    }
+    
+    .modal-btn-primary:hover {
+      background: #1557b0;
+    }
+    
+    .modal-btn-success {
+      background: #28a745;
+      color: #fff;
+    }
+    
+    .modal-btn-success:hover {
+      background: #218838;
+    }
+    
+    .modal-btn-secondary {
+      background: #2c3e50;
+      color: #bfc8e6;
+    }
+    
+    .modal-btn-secondary:hover {
+      background: #34495e;
+      color: #fff;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      pointer-events: auto;
+    }
+
+    .bottom-nav {
+      background: rgba(0, 35, 102, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+      border-top-left-radius: 1.5rem;
+      border-top-right-radius: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 20;
+    }
+
+    body.dark-mode .bottom-nav {
+      background: rgba(26, 31, 46, 0.95);
+      border-top: 1px solid rgba(255, 215, 0, 0.2);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-primary {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0.5rem;
+    }
+
+    .nav-item .material-symbols-outlined {
+      color: #FFD700;
+      font-size: 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover .material-symbols-outlined {
+      color: #FFD700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+      transform: scale(1.1);
+    }
+
+    /* Back to Top Button */
+    .back-to-top {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      z-index: 45;
+      width: 50px;
+      height: 50px;
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.4);
+      transition: all 0.3s ease;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.8);
+    }
+
+    .back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .back-to-top:hover {
+      background: #1557b0;
+      transform: scale(1.1);
+      box-shadow: 0 6px 16px rgba(26, 115, 232, 0.5);
+    }
+
+    .back-to-top .material-symbols-outlined {
+      font-size: 24px;
+    }
+
+    body.dark-mode .back-to-top {
+      background: #FFD700;
+      color: #1e1e1e;
+      box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+    }
+
+    body.dark-mode .back-to-top:hover {
+      background: #FFC700;
+      box-shadow: 0 6px 16px rgba(255, 215, 0, 0.5);
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header {
+        height: 56px;
+        padding: 0 1rem;
+      }
+      
+      .header h1 {
+        font-size: 1rem;
+      }
+      
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+      }
+      
+      .main-content {
+        padding: 1rem;
+      }
+      
+      .search-input {
+        font-size: 0.9375rem;
+        padding: 0.625rem 1rem 0.625rem 3rem;
+      }
+      
+      .action-buttons {
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      
+      .action-btn {
+        width: 100%;
+        height: 44px;
+        font-size: 0.875rem;
+      }
+      
+      .docs-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .doc-card {
+        padding: 1rem;
+        max-width: 100%;
+      }
+      
+      .doc-icon-wrapper {
+        width: 48px;
+        height: 48px;
+      }
+      
+      .doc-icon {
+        font-size: 24px !important;
+      }
+      
+      .doc-title {
+        font-size: 0.9375rem;
+      }
+      
+      .doc-author {
+        font-size: 0.8125rem;
+      }
+      
+      .card-action-btn-bottom {
+        padding: 0.5rem 0.625rem;
+        font-size: 0.6875rem;
+        min-width: 65px;
+      }
+      
+      .card-action-btn-bottom .material-symbols-outlined {
+        font-size: 16px;
+      }
+      
+      .modal-content {
+        margin: 0.5rem;
+      }
+      
+      .modal-header {
+        padding: 1rem 1.25rem;
+      }
+      
+      .modal-title {
+        font-size: 1.125rem;
+      }
+      
+      .modal-body {
+        padding: 1.25rem;
+      }
+      
+      .modal-actions {
+        flex-direction: column;
+        padding: 1rem 1.25rem;
+      }
+      
+      .modal-btn {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 0.875rem;
+      }
+      
+      .search-input {
+        font-size: 0.875rem;
+        padding: 0.5rem 0.875rem 0.5rem 2.75rem;
+      }
+      
+      .search-icon {
+        left: 0.875rem;
+      }
+      
+      .action-btn {
+        height: 40px;
+        padding: 0 1.5rem;
+      }
+      
+      .doc-title {
+        font-size: 0.875rem;
+      }
+      
+      .card-action-btn-bottom {
+        font-size: 0.625rem;
+        padding: 0.5rem;
+        min-width: 60px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  
+  <!-- Header -->
+  <header class="header">
+    <button onclick="window.location.href='index.html'" class="icon-btn">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1>Past Questions Library</h1>
+    <button id="darkModeToggle" class="icon-btn">
+      <span class="material-symbols-outlined">dark_mode</span>
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Search Bar -->
+    <div class="search-wrapper">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input id="pqSearch" class="search-input" placeholder="Search by title, author, or description…" type="text"/>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button id="uploadBtn" class="action-btn btn-upload">
+        <span class="material-symbols-outlined">upload_file</span>
+        <span>Upload Document</span>
+      </button>
+      <button id="requestBtn" class="action-btn btn-request">
+        <span class="material-symbols-outlined">add_task</span>
+        <span>Request Document</span>
+      </button>
+    </div>
+
+    <!-- Loading Message -->
+    <div id="loadingMessage" class="loading">
+      <div class="loading-spinner"></div>
+      <h3 style="color: #bfc8e6; font-weight: 600; margin-top: 1rem;">Loading past questions...</h3>
+    </div>
+
+    <!-- Network Error -->
+    <div id="networkError" class="error-container hidden">
+      <span class="material-symbols-outlined error-icon">wifi_off</span>
+      <h2 class="error-title">No Network Connection</h2>
+      <p class="error-text">Unable to load past questions. Please check your internet connection and try again.</p>
+      <button id="retryBtn" class="retry-btn">
+        <span class="material-symbols-outlined">refresh</span>
+        <span>Retry Connection</span>
+      </button>
+    </div>
+
+    <!-- Documents Grid -->
+    <div id="pqGrid" class="docs-grid"></div>
+
+    <!-- View More Button -->
+    <div id="viewMoreContainer" class="view-more-container hidden">
+      <button id="viewMoreBtn" class="view-more-btn">
+        <span class="material-symbols-outlined">expand_more</span>
+        <span>Show More</span>
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Modal -->
+  <div id="pqModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="pqModalTitle" class="modal-title"></h2>
+        <button id="pqModalClose" class="modal-close">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div id="pqModalBody" class="modal-body"></div>
+      <div id="pqModalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav-wrapper">
+    <div class="bottom-nav">
+      <div class="nav-primary">
+        <a href="index.html" class="nav-item">
+          <span class="material-symbols-outlined">home</span>
+        </a>
+        <a href="OtherBooks.html" class="nav-item">
+          <span class="material-symbols-outlined">auto_stories</span>
+        </a>
+        <a href="Audios.html" class="nav-item">
+          <span class="material-symbols-outlined">graphic_eq</span>
+        </a>
+        <a href="videos.html" class="nav-item">
+          <span class="material-symbols-outlined">play_circle</span>
+        </a>
+        <a href="photos.html" class="nav-item">
+          <span class="material-symbols-outlined">photo_library</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" class="back-to-top" title="Back to top">
+    <span class="material-symbols-outlined">arrow_upward</span>
+  </button>
+
+  <script>
+    // Dark mode toggle
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const body = document.body;
+    
+    // Check saved preference
+    if (localStorage.getItem('darkMode') === 'true') {
+      body.classList.add('dark-mode');
+    }
+    
+    darkModeToggle.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+    });
+
+    // Google Sheets URLs
+    const SHEET_A_CSV_URL = 'https://docs.google.com/spreadsheets/d/1bqI3ZMPAm19Jsgwq1DjweBVFafqAB4KLSSLnq6ay5dA/export?format=csv';
+    const SHEET_B_CSV_URL = 'https://docs.google.com/spreadsheets/d/1qUCTTK05cDEyLLxshMO6jtoLpKNBcCXpZ6h769yqvyw/export?format=csv';
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbziD0CA0K5nQbJznicqr_iQi6lFQveMVzjHQx0gHcjI6FhN7Xm2cwK8OeXw5VADazkPhQ/exec';
+    
+    let pqDocuments = [];
+    let displayedCount = 15; // Show first 15
+    let allDocuments = [];
+    
+    function getFileExtension(url) {
+      if (!url) return 'pdf';
+      const urlLower = url.toLowerCase();
+      if (urlLower.includes('.pdf')) return 'pdf';
+      if (urlLower.includes('.doc') || urlLower.includes('.docx')) return 'doc';
+      if (urlLower.includes('.xls') || urlLower.includes('.xlsx')) return 'excel';
+      if (urlLower.includes('.ppt') || urlLower.includes('.pptx')) return 'ppt';
+      if (urlLower.includes('.jpg') || urlLower.includes('.jpeg') || urlLower.includes('.png') || urlLower.includes('.gif')) return 'image';
+      if (urlLower.includes('.zip') || urlLower.includes('.rar')) return 'zip';
+      return 'pdf';
+    }
+    
+    function getFileIcon(type) {
+      const icons = {
+        'pdf': { icon: 'picture_as_pdf', color: '#dc3545', bg: 'rgba(220,53,69,0.1)', bgDark: 'rgba(220,53,69,0.2)' },
+        'doc': { icon: 'description', color: '#0d6efd', bg: 'rgba(13,110,253,0.1)', bgDark: 'rgba(13,110,253,0.2)' },
+        'excel': { icon: 'grid_on', color: '#198754', bg: 'rgba(25,135,84,0.1)', bgDark: 'rgba(25,135,84,0.2)' },
+        'ppt': { icon: 'slideshow', color: '#fd7e14', bg: 'rgba(253,126,20,0.1)', bgDark: 'rgba(253,126,20,0.2)' },
+        'image': { icon: 'image', color: '#6f42c1', bg: 'rgba(111,66,193,0.1)', bgDark: 'rgba(111,66,193,0.2)' },
+        'zip': { icon: 'folder_zip', color: '#ffc107', bg: 'rgba(255,193,7,0.1)', bgDark: 'rgba(255,193,7,0.2)' }
+      };
+      return icons[type] || icons['pdf'];
+    }
+    
+    function showNetworkError() {
+      document.getElementById('networkError').classList.remove('hidden');
+      document.getElementById('loadingMessage').classList.add('hidden');
+      document.getElementById('pqGrid').classList.add('hidden');
+      document.getElementById('viewMoreContainer').classList.add('hidden');
+    }
+    
+    function hideNetworkError() {
+      document.getElementById('networkError').classList.add('hidden');
+      document.getElementById('pqGrid').classList.remove('hidden');
+    }
+    
+    async function fetchFromGoogleSheet() {
+      try {
+        const [responseA, responseB] = await Promise.all([
+          fetch(SHEET_A_CSV_URL + '&t=' + Date.now()),
+          fetch(SHEET_B_CSV_URL + '&t=' + Date.now())
+        ]);
+        
+        const csvA = responseA.ok ? await responseA.text() : '';
+        const csvB = responseB.ok ? await responseB.text() : '';
+        
+        if (!responseA.ok && !responseB.ok) {
+          throw new Error('Both sheets failed to load');
+        }
+        
+        pqDocuments = [];
+        
+        function parseCSVData(csv, sheetId) {
+          if (!csv || csv.trim().length === 0) return [];
+          
+          const lines = csv.trim().split('\n');
+          const documents = [];
+          
+          for (let i = 1; i < lines.length; i++) {
+            const line = lines[i];
+            if (!line || line.trim().length === 0) continue;
+            
+            const cells = [];
+            let current = '';
+            let inQuotes = false;
+            
+            for (let j = 0; j < line.length; j++) {
+              const char = line[j];
+              
+              if (char === '"') {
+                inQuotes = !inQuotes;
+              } else if (char === ',' && !inQuotes) {
+                cells.push(current.trim());
+                current = '';
+              } else {
+                current += char;
+              }
+            }
+            cells.push(current.trim());
+            
+            const title = cells[0]?.replace(/^"|"$/g, '').trim() || '';
+            const author = cells[1]?.replace(/^"|"$/g, '').trim() || '';
+            const pdfUrl = cells[2]?.replace(/^"|"$/g, '').trim() || '';
+            const views = cells[3]?.replace(/^"|"$/g, '').trim() || '0';
+            const uploadDate = cells[4]?.replace(/^"|"$/g, '').trim() || '';
+            
+            if (title && pdfUrl && pdfUrl.startsWith('http')) {
+              documents.push({ 
+                id: sheetId + '-' + i,
+                sheetId: sheetId,
+                rowIndex: i + 1,
+                title: title, 
+                author: author, 
+                pdfUrl: pdfUrl,
+                views: views,
+                uploadDate: uploadDate
+              });
+            }
+          }
+          
+          return documents;
+        }
+        
+        if (csvA) {
+          const docsA = parseCSVData(csvA, 'A');
+          pqDocuments.push(...docsA);
+        }
+        
+        if (csvB) {
+          const docsB = parseCSVData(csvB, 'B');
+          pqDocuments.push(...docsB);
+        }
+        
+        pqDocuments.sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
+        allDocuments = [...pqDocuments];
+        
+        if (pqDocuments.length > 0) {
+          hideNetworkError();
+          displayedCount = 15; // Reset to first 15
+          renderPQGrid();
+          document.getElementById('loadingMessage').classList.add('hidden');
+        } else {
+          showNetworkError();
+        }
+        
+      } catch (error) {
+        console.error('Error fetching sheets:', error);
+        showNetworkError();
+      }
+    }
+    
+    function renderPQGrid() {
+      const grid = document.getElementById('pqGrid');
+      const viewMoreContainer = document.getElementById('viewMoreContainer');
+      const viewMoreBtn = document.getElementById('viewMoreBtn');
+      
+      if (!grid) return;
+      grid.innerHTML = '';
+      
+      const isAdmin = window.isUserAdmin ? window.isUserAdmin() : false;
+      
+      // Show only the first 'displayedCount' documents
+      const documentsToShow = pqDocuments.slice(0, displayedCount);
+      
+      for (const doc of documentsToShow) {
+        const card = document.createElement('div');
+        card.className = 'doc-card';
+        
+        let actionsHTML = `
+          <button class="card-action-btn-bottom pq-btn-view" data-id="${doc.id}">
+            <span class="material-symbols-outlined">visibility</span>
+            <span>View</span>
+          </button>
+          <button class="card-action-btn-bottom pq-btn-download" data-pdfurl="${doc.pdfUrl}" data-title="${doc.title}">
+            <span class="material-symbols-outlined">download</span>
+            <span>Download</span>
+          </button>
+          <button class="card-action-btn-bottom pq-btn-share" data-title="${doc.title}" data-pdfurl="${doc.pdfUrl}">
+            <span class="material-symbols-outlined">share</span>
+            <span>Share</span>
+          </button>
+        `;
+        
+        if (isAdmin) {
+          actionsHTML += `
+            <button class="card-action-btn-bottom delete-btn pq-btn-delete" data-id="${doc.id}" data-sheetid="${doc.sheetId}" data-rowindex="${doc.rowIndex}" data-pdfurl="${doc.pdfUrl}" data-title="${doc.title}">
+              <span class="material-symbols-outlined">delete</span>
+              <span>Delete</span>
+            </button>
+          `;
+        }
+        
+        card.innerHTML = `
+          <div class="doc-header">
+            <div class="doc-icon-wrapper">
+              <span class="material-symbols-outlined doc-icon">picture_as_pdf</span>
+            </div>
+            <div class="doc-info">
+              <h3 class="doc-title">${doc.title}</h3>
+              <p class="doc-author">${doc.author}</p>
+            </div>
+          </div>
+          <div class="doc-footer">
+            <p class="doc-date">${doc.uploadDate}</p>
+            <div class="card-actions-bottom">
+              ${actionsHTML}
+            </div>
+          </div>
+        `;
+        
+        // Click to toggle actions
+        card.addEventListener('click', function(e) {
+          // Don't toggle if clicking a button
+          if (e.target.closest('button')) return;
+          
+          // Close other cards
+          document.querySelectorAll('.doc-card').forEach(c => {
+            if (c !== card) c.classList.remove('active');
+          });
+          
+          // Toggle this card
+          card.classList.toggle('active');
+        });
+        grid.appendChild(card);
+      }
+      
+      // Show/hide "Show More" button
+      if (pqDocuments.length > displayedCount) {
+        viewMoreContainer.classList.remove('hidden');
+        viewMoreBtn.innerHTML = '<span class="material-symbols-outlined">expand_more</span><span>Show More</span>';
+      } else if (displayedCount > 15 && displayedCount >= pqDocuments.length) {
+        viewMoreContainer.classList.remove('hidden');
+        viewMoreBtn.innerHTML = '<span class="material-symbols-outlined">expand_less</span><span>Show Less</span>';
+      } else {
+        viewMoreContainer.classList.add('hidden');
+      }
+      
+      // Event listeners
+      document.querySelectorAll('.pq-btn-view').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const docId = this.getAttribute('data-id');
+          showPQModal(docId);
+        });
+      });
+      
+      document.querySelectorAll('.pq-btn-download').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const pdfUrl = this.getAttribute('data-pdfurl');
+          const title = this.getAttribute('data-title');
+          
+          const originalHTML = this.innerHTML;
+          this.innerHTML = '<span class="material-symbols-outlined" style="animation: spin 1s linear infinite;">refresh</span>';
+          this.disabled = true;
+          
+          try {
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.download = `${title}.pdf`;
+            link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            setTimeout(() => {
+              this.innerHTML = originalHTML;
+              this.disabled = false;
+            }, 2000);
+            
+          } catch (error) {
+            console.error('Download error:', error);
+            window.open(pdfUrl, '_blank');
+            this.innerHTML = originalHTML;
+            this.disabled = false;
+          }
+        });
+      });
+      
+      document.querySelectorAll('.pq-btn-share').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const title = this.getAttribute('data-title');
+          const pdfUrl = this.getAttribute('data-pdfurl');
+          
+          if (navigator.share) {
+            navigator.share({ title, text: `Check out ${title}`, url: pdfUrl });
+          } else {
+            navigator.clipboard.writeText(pdfUrl);
+            alert('Link copied to clipboard!');
+          }
+        });
+      });
+      
+      document.querySelectorAll('.pq-btn-delete').forEach(btn => {
+        btn.addEventListener('click', async function(e) {
+          e.stopPropagation();
+          const title = this.getAttribute('data-title');
+          const sheetId = this.getAttribute('data-sheetid');
+          const rowIndex = this.getAttribute('data-rowindex');
+          const pdfUrl = this.getAttribute('data-pdfurl');
+          
+          if (!confirm(`Delete "${title}"?\n\nThis cannot be undone.`)) return;
+          
+          const originalHTML = this.innerHTML;
+          this.innerHTML = '<span class="material-symbols-outlined" style="animation: spin 1s linear infinite;">progress_activity</span>';
+          this.disabled = true;
+          
+          try {
+            await fetch(APPS_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: JSON.stringify({
+                action: 'delete',
+                sheetId,
+                rowIndex: parseInt(rowIndex),
+                pdfUrl
+              })
+            });
+            
+            this.closest('.doc-card').remove();
+            pqDocuments = pqDocuments.filter(doc => 
+              !(doc.sheetId === sheetId && doc.rowIndex === parseInt(rowIndex))
+            );
+            
+            alert('✅ Deleted successfully!');
+            
+          } catch (error) {
+            console.error('Delete error:', error);
+            alert('❌ Delete failed');
+            this.innerHTML = originalHTML;
+            this.disabled = false;
+          }
+        });
+      });
+    }
+    
+    // Search
+    document.getElementById('pqSearch').addEventListener('input', function(e) {
+      const searchTerm = e.target.value.toLowerCase();
+      
+      if (searchTerm === '') {
+        pqDocuments = [...allDocuments];
+      } else {
+        pqDocuments = allDocuments.filter(doc => {
+          return doc.title.toLowerCase().includes(searchTerm) ||
+                 doc.author.toLowerCase().includes(searchTerm);
+        });
+      }
+      
+      displayedCount = 15;
+      renderPQGrid();
+    });
+    
+    // View More/Less Button
+    document.getElementById('viewMoreBtn').addEventListener('click', function() {
+      if (displayedCount >= pqDocuments.length) {
+        // Show Less
+        displayedCount = 15;
+        renderPQGrid();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        // Show More (add 15 more each time)
+        displayedCount += 15;
+        renderPQGrid();
+      }
+    });
+    
+    // Request button
+    document.getElementById('requestBtn').addEventListener('click', function() {
+      document.getElementById('pqModalTitle').textContent = 'Request Past Question';
+      document.getElementById('pqModalBody').innerHTML = `
+        <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSfHxzbw13YgR3CTsbu28081H8qcjXcWiG3sh5unYQiiM0KABw/viewform?embedded=true" 
+                width="100%" height="500" frameborder="0" style="border:none; border-radius: 8px;">Loading…</iframe>
+      `;
+      document.getElementById('pqModalActions').innerHTML = `
+        <button class="modal-btn modal-btn-secondary pq-modal-close-btn">Close</button>
+      `;
+      document.getElementById('pqModal').classList.remove('hidden');
+      document.querySelector('.pq-modal-close-btn').onclick = closePQModal;
+    });
+
+    // Upload button
+    document.getElementById('uploadBtn').addEventListener('click', function() {
+      window.location.href = 'UploadPastQuestion.html';
+    });
+    
+    // Retry button
+    document.getElementById('retryBtn').addEventListener('click', function() {
+      const originalHTML = this.innerHTML;
+      this.innerHTML = '<span class="material-symbols-outlined" style="animation: spin 1s linear infinite;">refresh</span><span>Connecting...</span>';
+      this.disabled = true;
+      document.getElementById('networkError').classList.add('hidden');
+      document.getElementById('loadingMessage').classList.remove('hidden');
+      
+      setTimeout(() => {
+        fetchFromGoogleSheet().finally(() => {
+          this.innerHTML = originalHTML;
+          this.disabled = false;
+        });
+      }, 500);
+    });
+    
+    function showPQModal(id) {
+      const doc = pqDocuments.find(d => d.id === id);
+      if (!doc) return;
+      
+      document.getElementById('pqModalTitle').textContent = doc.title;
+      document.getElementById('pqModalBody').innerHTML = `
+        <div class="modal-details">
+          <p class="modal-detail"><strong>Title:</strong> ${doc.title}</p>
+          <p class="modal-detail"><strong>Author:</strong> ${doc.author}</p>
+          <p class="modal-detail"><strong>Uploaded:</strong> ${doc.uploadDate}</p>
+          <p class="modal-detail"><strong>Storage:</strong> Account ${doc.sheetId}</p>
+          <p class="modal-detail"><strong>Link:</strong> <a href="${doc.pdfUrl}" target="_blank">Open PDF</a></p>
+        </div>
+      `;
+      document.getElementById('pqModalActions').innerHTML = `
+        <a href="${doc.pdfUrl}" target="_blank" class="modal-btn modal-btn-primary" style="text-decoration: none;">View PDF</a>
+        <button class="modal-btn modal-btn-success pq-modal-download">Download</button>
+        <button class="modal-btn modal-btn-secondary pq-modal-close-btn">Close</button>
+      `;
+      document.getElementById('pqModal').classList.remove('hidden');
+      
+      document.querySelector('.pq-modal-download').onclick = async function() {
+        const originalText = this.textContent;
+        this.textContent = 'Downloading...';
+        this.disabled = true;
+        
+        try {
+          const link = document.createElement('a');
+          link.href = doc.pdfUrl;
+          link.download = `${doc.title}.pdf`;
+          link.target = '_blank';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          
+          this.textContent = originalText;
+          this.disabled = false;
+        } catch (error) {
+          console.error('Download error:', error);
+          window.open(doc.pdfUrl, '_blank');
+          this.textContent = originalText;
+          this.disabled = false;
+        }
+      };
+      document.querySelector('.pq-modal-close-btn').onclick = closePQModal;
+    }
+    
+    function closePQModal() {
+      document.getElementById('pqModal').classList.add('hidden');
+    }
+    
+    document.getElementById('pqModalClose').onclick = closePQModal;
+    
+    window.addEventListener('DOMContentLoaded', fetchFromGoogleSheet);
+
+    // Back to Top Button
+    const backToTopBtn = document.getElementById('backToTop');
+
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    });
+
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      });
+    });
+
+    // Admin control system
+    (function() {
+      'use strict';
+      
+      const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
+
+      function isUserAdmin() {
+        const userEmail = sessionStorage.getItem('rcfLibraryEmail');
+        const isAdmin = sessionStorage.getItem('isAdmin');
+        const adminVerified = sessionStorage.getItem('adminVerified');
+        
+        if (!userEmail || !isAdmin || !adminVerified) return false;
+        if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return false;
+        
+        const verifiedTime = parseInt(adminVerified);
+        const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
+        
+        if (hoursSinceVerification > 24) {
+          sessionStorage.removeItem('isAdmin');
+          sessionStorage.removeItem('adminVerified');
+          return false;
+        }
+        
+        return true;
+      }
+
+      function protectAdminPage() {
+        const isAdminPage = window.location.pathname.includes('Admin.html');
+        
+        if (isAdminPage && !isUserAdmin()) {
+          alert('⚠️ Access Denied\n\nYou need admin privileges.');
+          window.location.href = 'index.html';
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+          protectAdminPage();
+        });
+      } else {
+        protectAdminPage();
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'isAdmin' || e.key === 'rcfLibraryEmail' || e.key === 'adminVerified') {
+          // Admin status changed
+        }
+      });
+
+      window.addEventListener('focus', () => {
+        // Window focused
+      });
+
+      window.isUserAdmin = isUserAdmin;
+    })();
+  </script>
+</body>
+</html>

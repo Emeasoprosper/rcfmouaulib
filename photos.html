@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photos - RCF MOUAU Library</title>
+    <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b6cee",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        /* Skeleton loader */
+        .skeleton {
+            background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        .dark .skeleton {
+            background: linear-gradient(90deg, #1a1f2e 25%, #2a3041 50%, #1a1f2e 75%);
+            background-size: 200% 100%;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .photo-loaded {
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Modal animations */
+        .modal-enter {
+            animation: modalEnter 0.3s ease-out;
+        }
+        
+        @keyframes modalEnter {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* Toast notification */
+        .toast-enter {
+            animation: toastSlide 0.3s ease-out;
+        }
+        
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        
+        /* Pagination at bottom */
+       .pagination-wrapper {
+            margin-top: 32px;
+            margin-bottom: 20px;
+            padding: 16px;
+        }
+        
+        .dark .pagination-wrapper {
+            background: rgba(16, 22, 34, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Bottom Navigation */
+.bottom-nav-wrapper {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.bottom-nav {
+  background: rgba(0, 35, 102, 0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 20;
+}
+
+.dark .bottom-nav {
+  background: rgba(26, 31, 46, 0.95);
+  border-top: 1px solid rgba(255, 215, 0, 0.2);
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.nav-primary {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 0.75rem 0.5rem;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  color: white;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0.5rem;
+}
+
+.nav-item .material-symbols-outlined {
+  color: #FFD700;
+  font-size: 1.5rem;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover .material-symbols-outlined {
+  color: #FFD700;
+  text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+  transform: scale(1.1);
+}
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100">
+    
+    <!-- Top App Bar -->
+    <div class="sticky top-0 z-10 bg-background-light dark:bg-background-dark p-4 pb-2 shadow-sm">
+        <div class="flex items-center justify-between">
+            <button onclick="window.location.href='index.html'" class="flex items-center justify-center w-12 h-12 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-all">
+                <span class="material-symbols-outlined text-gray-800 dark:text-gray-200">arrow_back_ios_new</span>
+            </button>
+            <h2 class="text-lg font-bold text-gray-900 dark:text-gray-100 flex-1 text-center">Photos</h2>
+            <div class="w-12 flex items-center justify-end">
+                <button id="darkModeToggle" class="flex items-center justify-center w-12 h-12 text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-all">
+                    <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                    <span class="material-symbols-outlined hidden dark:inline">light_mode</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Photo Count (Centered, larger) -->
+    <div class="px-4 py-4">
+        <p id="photoCount" class="text-center text-base font-medium text-gray-700 dark:text-gray-300">
+            Showing <span id="shownCount">0</span> of <span id="totalCount">0</span> photos
+        </p>
+    </div>
+
+    <!-- Image Grid -->
+    <div id="photoGrid" class="grid grid-cols-2 gap-3 px-4 pb-4"></div>
+
+    <!-- Pagination - Fixed at Bottom -->
+    <div class="pagination-wrapper">
+        <div class="flex justify-center items-center gap-2 flex-wrap max-w-4xl mx-auto">
+            <button id="prevPageBtn" class="px-3 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-medium hover:bg-primary hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed text-sm">
+                Previous
+            </button>
+            
+            <div id="pageNumbers" class="flex gap-1"></div>
+            
+            <button id="nextPageBtn" class="px-3 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 font-medium hover:bg-primary hover:text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed text-sm">
+                Next
+            </button>
+        </div>
+    </div>
+
+    <!-- Fullscreen Modal -->
+    <div id="fullscreenModal" class="hidden fixed inset-0 z-50 bg-black/80 dark:bg-black/90">
+        <!-- Close Button & Counter -->
+        <header class="absolute top-0 left-0 right-0 z-20 bg-gradient-to-b from-black/50 to-transparent p-4">
+            <div class="flex items-center justify-between">
+                <button id="closeModal" class="flex items-center justify-center w-10 h-10 text-white hover:bg-white/10 rounded-full transition-all">
+                    <span class="material-symbols-outlined text-3xl">close</span>
+                </button>
+                <h2 id="photoCounter" class="text-white text-lg font-bold">Photo 1 of 1</h2>
+                <div class="w-10"></div>
+            </div>
+        </header>
+
+        <!-- Image Viewer -->
+        <main class="flex items-center justify-center h-full p-4">
+            <div class="relative w-full h-full flex items-center justify-center">
+                <!-- Previous Button -->
+                <button id="prevPhoto" class="absolute left-2 md:left-4 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-black/30 text-white backdrop-blur-sm hover:bg-black/50 transition-all">
+                    <span class="material-symbols-outlined">arrow_back_ios_new</span>
+                </button>
+                
+                <!-- Image Container -->
+                <img id="modalImage" src="" alt="Photo" class="w-full max-w-lg aspect-[3/4] object-contain rounded-xl shadow-2xl shadow-black/50"/>
+                
+                <!-- Next Button -->
+                <button id="nextPhoto" class="absolute right-2 md:right-4 z-20 flex items-center justify-center w-10 h-10 rounded-full bg-black/30 text-white backdrop-blur-sm hover:bg-black/50 transition-all">
+                    <span class="material-symbols-outlined">arrow_forward_ios</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- Bottom Action Toolbar -->
+        <footer class="absolute bottom-0 left-0 right-0 z-20 p-4">
+            <div class="mx-auto max-w-xs rounded-full bg-neutral-800/70 dark:bg-neutral-900/80 backdrop-blur-md shadow-lg p-2">
+                <div class="flex justify-around gap-2 text-white">
+                    <button id="downloadBtn" class="flex flex-col items-center justify-center p-2 rounded-full w-20 h-14 group hover:bg-white/10 transition-all">
+                        <span class="material-symbols-outlined text-2xl">download</span>
+                        <span class="text-xs mt-1">Download</span>
+                    </button>
+                    <button id="shareBtn" class="flex flex-col items-center justify-center p-2 rounded-full w-20 h-14 group hover:bg-white/10 transition-all">
+                        <span class="material-symbols-outlined text-2xl">share</span>
+                        <span class="text-xs mt-1">Share</span>
+                    </button>
+                    <button id="moreBtn" class="flex flex-col items-center justify-center p-2 rounded-full w-20 h-14 group hover:bg-white/10 transition-all">
+                        <span class="material-symbols-outlined text-2xl">info</span>
+                        <span class="text-xs mt-1">Info</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-32 left-1/2 -translate-x-1/2 z-50">
+        <div class="flex items-center gap-3 rounded-full bg-primary px-4 py-2 text-white shadow-lg">
+            <span class="material-symbols-outlined">check_circle</span>
+            <p id="toastMessage" class="text-sm font-medium">Action completed</p>
+        </div>
+    </div>
+
+    <script>
+        // Photo data with all images
+        const photos = [
+            'PHOTOS/Photos/1000381832.jpg',
+            'PHOTOS/Photos/1000381839.jpg',
+            'PHOTOS/Photos/1000381843.jpg',
+            'PHOTOS/Photos/1000381845.jpg',
+            'PHOTOS/Photos/1000381849.jpg',
+            'PHOTOS/Photos/1000381860.jpg',
+            'PHOTOS/Photos/1000381865.jpg',
+            'PHOTOS/Photos/1000381866 (2).jpg',
+            'PHOTOS/Photos/c37bee2a06d144eb80943ca72bc4f08b.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0081.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0087.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0088.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0092.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0098.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0099.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0100.jpg',
+            'PHOTOS/Photos/IMG-20250428-WA0102.jpg',
+            'PHOTOS/Photos/IMG-20250429-WA0084.jpg',
+            'PHOTOS/Photos/IMG-20250429-WA0088.jpg',
+            'PHOTOS/Photos/IMG-20250504-WA0205.jpg',
+            'PHOTOS/Photos/IMG-20250516-WA0144.jpg',
+            'PHOTOS/Photos/IMG-20250517-WA0024.jpg',
+            'PHOTOS/Photos/IMG-20250517-WA0025.jpg',
+            'PHOTOS/Photos/IMG-20250517-WA0026.jpg',
+            'PHOTOS/Photos/IMG-20250517-WA0027.jpg',
+            'PHOTOS/Photos/IMG-20250524-WA0021.jpg',
+            'PHOTOS/Photos/IMG-20250524-WA0022.jpg',
+            'PHOTOS/Photos/IMG-20250524-WA0023.jpg',
+            'PHOTOS/Photos/IMG-20250524-WA0024.jpg',
+            'PHOTOS/Photos/IMG-20250524-WA0025.jpg',
+            'PHOTOS/Photos/IMG-20250524-WA0026.jpg',
+            'PHOTOS/Photos/IMG-20250602-WA0100.jpg',
+            'PHOTOS/Photos/IMG-20250615-WA0003.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0164.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0165.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0331.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0332.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0333.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0335.jpg',
+            'PHOTOS/Photos/IMG-20250623-WA0339.jpg',
+            'PHOTOS/Photos/IMG-20250707-WA0001.jpg',
+            'PHOTOS/Photos/IMG-20250707-WA0004.jpg',
+            'PHOTOS/Photos/IMG-20250707-WA0008.jpg',
+            'PHOTOS/Photos/IMG-20250707-WA0010.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0173.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0179.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0183.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0185.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0187.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0189.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0191.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0193.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0201.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0207.jpg',
+            'PHOTOS/Photos/IMG-20250711-WA0213.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0214.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0216.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0218.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0220.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0222.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0228.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0230.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0232.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0234.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0238.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0240.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0248.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0260.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0262.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0266.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0268.jpg',
+            'PHOTOS/Photos/IMG-20250714-WA0273.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0102.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0106.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0110.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0113.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0120.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0127.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0129.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0130.jpg',
+            'PHOTOS/Photos/IMG-20250715-WA0132.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0002.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0004.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0006.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0010.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0012.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0014.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0022.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0024.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0028.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0030.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0038.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0046.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0054.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0056.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0058.jpg',
+            'PHOTOS/Photos/IMG-20250722-WA0059.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0082.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0084.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0086.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0088.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0090.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0092.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0094.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0096.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0098.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0100.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0102.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0104.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0106.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0108.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0110.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0112.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0114.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0116.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0118.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0120.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0122.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0124.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0126.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0134.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0136.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0138.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0140.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0142.jpg',
+            'PHOTOS/Photos/IMG-20250724-WA0144.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0116.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0117.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0128.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0129.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0130.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0131.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0132.jpg',
+            'PHOTOS/Photos/IMG-20250725-WA0133.jpg',
+            'PHOTOS/Photos/IMG-20250726-WA0066.jpg',
+            'PHOTOS/Photos/IMG-20250726-WA0068.jpg',
+            'PHOTOS/Photos/IMG-20250726-WA0070.jpg',
+            'PHOTOS/Photos/IMG-20250726-WA0129.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0037.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0039.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0041.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0043.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0045.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0047.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0049.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0051.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0053.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0055.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0059.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0061.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0065.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0067.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0069.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0071.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0072.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0074.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0075.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0216.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0218.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0226.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0228.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0230.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0252.jpg',
+            'PHOTOS/Photos/IMG-20250727-WA0262.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0085.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0087.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0089.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0091.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0093.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0095.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0097.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0105.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0108.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0110.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0112.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0117.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0119.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0121.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0123.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0125.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0127.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0129.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0131.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0133.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0135.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0137.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0139.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0141.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0143.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0145.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0147.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0149.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0151.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0153.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0155.jpg',
+            'PHOTOS/Photos/IMG-20250728-WA0157.jpg',
+            'PHOTOS/Photos/IMG-20250805-WA0056.jpg',
+            'PHOTOS/Photos/IMG-20250814-WA0024.jpg',
+            'PHOTOS/Photos/IMG-20250814-WA0051.jpg',
+            'PHOTOS/Photos/IMG-20250826-WA0011.jpg',
+            'PHOTOS/Photos/IMG-20251003-WA0126.jpg',
+            'PHOTOS/Photos/IMG-20251003-WA0127.jpg',
+            'PHOTOS/Photos/IMG-20251009-WA0052.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0013.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0014.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0016.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0018.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0019.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0020.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0021.jpg',
+            'PHOTOS/Photos/IMG-20251011-WA0022.jpg',
+            'PHOTOS/Photos/IMG_20250620_193747.jpg',
+            'PHOTOS/Photos/IMG_20250620_193813.jpg',
+            'PHOTOS/Photos/IMG_20250620_193818.jpg',
+            'PHOTOS/Photos/IMG_20250620_193822.jpg',
+            'PHOTOS/Photos/IMG_20250620_193826.jpg',
+            'PHOTOS/Photos/IMG_20250620_193831.jpg',
+            'PHOTOS/Photos/IMG_20250620_193838.jpg',
+            'PHOTOS/Photos/IMG_20250620_193838~2.jpg',
+            'PHOTOS/Photos/RCF BANNER 1.5 X 2 b.jpg',
+            'PHOTOS/Photos/RCF BANNER 1.5 X 2 c.jpg',
+            'PHOTOS/Photos/RCF BANNER 1.5 X 2.jpg',
+            'PHOTOS/Photos/RCF BANNER 1X3.png',
+            'PHOTOS/Photos/RCFMOUAU CTY FLIER (2).jpg',
+            'PHOTOS/Photos/Screenshot_20250712-221610.png',
+            'PHOTOS/Photos/Screenshot_20250726-000809.png',
+            'PHOTOS/Photos/Screenshot_20250726-000812.png',
+            'PHOTOS/Photos/Screenshot_20250821-161741.png',
+            'PHOTOS/Photos/Untitled design.png'
+        ];
+
+        let currentPhotoIndex = 0;
+        let filteredPhotos = [...photos];
+        const PHOTOS_PER_PAGE = 20;
+        let currentPage = 1;
+        let totalPages = 1;
+
+ 
+        // Dark mode toggle
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const htmlElement = document.documentElement;
+        
+        // Check saved preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            htmlElement.classList.add('dark');
+        }
+        
+        darkModeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', htmlElement.classList.contains('dark'));
+        });
+
+        // Render photo grid
+        function renderGrid() {
+            const grid = document.getElementById('photoGrid');
+            grid.innerHTML = '';
+            
+            totalPages = Math.ceil(filteredPhotos.length / PHOTOS_PER_PAGE);
+            const startIndex = (currentPage - 1) * PHOTOS_PER_PAGE;
+            const endIndex = Math.min(startIndex + PHOTOS_PER_PAGE, filteredPhotos.length);
+            
+            for (let i = startIndex; i < endIndex; i++) {
+                const photo = filteredPhotos[i];
+                const photoDiv = document.createElement('div');
+                photoDiv.className = 'aspect-square rounded-xl shadow-md cursor-pointer overflow-hidden skeleton';
+                
+                const img = document.createElement('img');
+                img.src = photo;
+                img.alt = `Photo ${i + 1}`;
+                img.className = 'w-full h-full object-cover opacity-0';
+                img.loading = 'lazy';
+                
+                img.onload = () => {
+                    img.classList.remove('opacity-0');
+                    img.classList.add('photo-loaded');
+                    photoDiv.classList.remove('skeleton');
+                };
+                
+                img.onerror = () => {
+                    photoDiv.classList.remove('skeleton');
+                    photoDiv.classList.add('bg-gray-300', 'dark:bg-gray-700', 'flex', 'items-center', 'justify-center');
+                    photoDiv.innerHTML = '<span class="material-symbols-outlined text-4xl text-gray-400">broken_image</span>';
+                };
+                
+                photoDiv.onclick = () => openModal(i);
+                photoDiv.appendChild(img);
+                grid.appendChild(photoDiv);
+            }
+            
+            updatePhotoCount();
+            renderPagination();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function updatePhotoCount() {
+            const startIndex = (currentPage - 1) * PHOTOS_PER_PAGE + 1;
+            const endIndex = Math.min(currentPage * PHOTOS_PER_PAGE, filteredPhotos.length);
+            document.getElementById('shownCount').textContent = `${startIndex}-${endIndex}`;
+            document.getElementById('totalCount').textContent = filteredPhotos.length;
+        }
+        
+        function renderPagination() {
+            const pageNumbers = document.getElementById('pageNumbers');
+            const prevBtn = document.getElementById('prevPageBtn');
+            const nextBtn = document.getElementById('nextPageBtn');
+            
+            pageNumbers.innerHTML = '';
+            
+            // Disable/enable prev/next buttons
+            prevBtn.disabled = currentPage === 1;
+            nextBtn.disabled = currentPage === totalPages;
+            
+            // Show page numbers with ellipsis logic
+            let pagesToShow = [];
+            
+            if (totalPages <= 7) {
+                // Show all pages if 7 or fewer
+                pagesToShow = Array.from({ length: totalPages }, (_, i) => i + 1);
+            } else {
+                // Show: 1 ... 3 4 [5] 6 7 ... 10
+                if (currentPage <= 3) {
+                    pagesToShow = [1, 2, 3, 4, 5, '...', totalPages];
+                } else if (currentPage >= totalPages - 2) {
+                    pagesToShow = [1, '...', totalPages - 4, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+                } else {
+                    pagesToShow = [1, '...', currentPage - 1, currentPage, currentPage + 1, '...', totalPages];
+                }
+            }
+            
+            pagesToShow.forEach(page => {
+                if (page === '...') {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.className = 'px-2 py-2 text-gray-600 dark:text-gray-400 text-sm';
+                    ellipsis.textContent = '...';
+                    pageNumbers.appendChild(ellipsis);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.className = `w-9 h-9 rounded-lg font-medium transition-all text-sm ${
+                        page === currentPage 
+                            ? 'bg-primary text-white shadow-lg scale-110' 
+                            : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white'
+                    }`;
+                    btn.textContent = page;
+                    btn.onclick = () => goToPage(page);
+                    pageNumbers.appendChild(btn);
+                }
+            });
+        }
+        
+        function goToPage(page) {
+            currentPage = page;
+            renderGrid();
+        }
+        
+        // Previous/Next buttons
+        document.getElementById('prevPageBtn').addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderGrid();
+            }
+        });
+        
+        document.getElementById('nextPageBtn').addEventListener('click', () => {
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderGrid();
+            }
+        });
+
+
+        
+
+
+        // Modal functions
+        function openModal(index) {
+            currentPhotoIndex = index;
+            const modal = document.getElementById('fullscreenModal');
+            const modalImage = document.getElementById('modalImage');
+            
+            modalImage.src = filteredPhotos[index];
+            updatePhotoCounter();
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('modal-enter');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('fullscreenModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        function updatePhotoCounter() {
+            const counter = document.getElementById('photoCounter');
+            counter.textContent = `Photo ${currentPhotoIndex + 1} of ${filteredPhotos.length}`;
+        }
+
+        function navigatePhoto(direction) {
+            currentPhotoIndex += direction;
+            if (currentPhotoIndex < 0) currentPhotoIndex = filteredPhotos.length - 1;
+            if (currentPhotoIndex >= filteredPhotos.length) currentPhotoIndex = 0;
+            
+            document.getElementById('modalImage').src = filteredPhotos[currentPhotoIndex];
+            updatePhotoCounter();
+        }
+
+        // Show toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-enter');
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+
+        // Download photo
+        function downloadPhoto() {
+            const link = document.createElement('a');
+            link.href = filteredPhotos[currentPhotoIndex];
+            link.download = `RCF_Photo_${currentPhotoIndex + 1}.jpg`;
+            link.click();
+            showToast('Downloaded successfully');
+        }
+
+        // Share photo
+        async function sharePhoto() {
+            const photoUrl = filteredPhotos[currentPhotoIndex];
+            
+            if (navigator.share) {
+                try {
+                    const response = await fetch(photoUrl);
+                    const blob = await response.blob();
+                    const file = new File([blob], `RCF_Photo_${currentPhotoIndex + 1}.jpg`, { type: blob.type });
+                    
+                    await navigator.share({
+                        title: 'RCF MOUAU Photo',
+                        files: [file]
+                    });
+                    showToast('Shared successfully');
+                } catch (error) {
+                    navigator.clipboard.writeText(window.location.origin + '/' + photoUrl);
+                    showToast('Link copied to clipboard');
+                }
+            } else {
+                navigator.clipboard.writeText(window.location.origin + '/' + photoUrl);
+                showToast('Link copied to clipboard');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('prevPhoto').addEventListener('click', () => navigatePhoto(-1));
+        document.getElementById('nextPhoto').addEventListener('click', () => navigatePhoto(1));
+        document.getElementById('downloadBtn').addEventListener('click', downloadPhoto);
+        document.getElementById('shareBtn').addEventListener('click', sharePhoto);
+        document.getElementById('moreBtn').addEventListener('click', () => {
+            const photoName = filteredPhotos[currentPhotoIndex].split('/').pop();
+            showToast(`Photo: ${photoName}`);
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('fullscreenModal');
+            if (!modal.classList.contains('hidden')) {
+                if (e.key === 'ArrowLeft') navigatePhoto(-1);
+                if (e.key === 'ArrowRight') navigatePhoto(1);
+                if (e.key === 'Escape') closeModal();
+            }
+        });
+
+        // Touch swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.getElementById('fullscreenModal').addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.getElementById('fullscreenModal').addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50) navigatePhoto(1);
+            if (touchEndX > touchStartX + 50) navigatePhoto(-1);
+        });
+
+        // Initialize
+        renderGrid();
+    </script>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav-wrapper">
+  <div class="bottom-nav">
+    <div class="nav-primary">
+      <a href="index.html" class="nav-item">
+        <span class="material-symbols-outlined">home</span>
+      </a>
+      <a href="OtherBooks.html" class="nav-item">
+        <span class="material-symbols-outlined">auto_stories</span>
+      </a>
+      <a href="Audios.html" class="nav-item">
+        <span class="material-symbols-outlined">graphic_eq</span>
+      </a>
+      <a href="videos.html" class="nav-item">
+        <span class="material-symbols-outlined">play_circle</span>
+      </a>
+      <a href="photos.html" class="nav-item">
+        <span class="material-symbols-outlined">photo_library</span>
+      </a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

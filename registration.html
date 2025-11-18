@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account | RCF MOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  
+  <!-- EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+  
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#1a73e8",
+            "background-light": "#f5f7f8",
+            "background-dark": "#101722",
+          },
+          fontFamily: {
+            "display": ["Inter", "sans-serif"]
+          },
+        },
+      },
+    }
+  </script>
+  
+  <style>
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      font-family: 'Inter', sans-serif;
+    }
+    
+    .password-strength-weak { background-color: #ef4444; }
+    .password-strength-medium { background-color: #f59e0b; }
+    .password-strength-strong { background-color: #10b981; }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-slide-up {
+      animation: slideUp 0.6s ease-out;
+    }
+  </style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark">
+  <div class="relative flex min-h-screen w-full flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md animate-slide-up">
+      
+      <!-- Success Message -->
+      <div id="successMessage" class="hidden mb-4 p-4 bg-green-500 text-white rounded-lg font-semibold">
+        ✓ Account created successfully! Redirecting...
+      </div>
+      
+      <!-- Error Message -->
+      <div id="errorMessage" class="hidden mb-4 p-4 bg-red-500 text-white rounded-lg font-semibold"></div>
+      
+      <!-- Header -->
+      <h1 class="text-[#0d131c] dark:text-white tracking-tight text-[32px] font-bold leading-tight text-center pb-8">
+        Create Account
+      </h1>
+      
+      <!-- Registration Form -->
+      <form id="registrationForm" class="flex flex-col gap-4">
+        
+        <!-- Full Name -->
+        <label class="flex flex-col w-full">
+          <p class="text-[#0d131c] dark:text-white text-base font-medium leading-normal pb-2">Full Name</p>
+          <input 
+            id="fullName"
+            type="text"
+            required
+            class="form-input flex w-full rounded-lg text-[#0d131c] dark:text-white focus:outline-0 border border-[#ced9e9] dark:border-gray-600 bg-white dark:bg-[#18212f] h-14 placeholder:text-[#486a9d] dark:placeholder:text-gray-500 p-[15px] text-base font-normal leading-normal focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" 
+            placeholder="Enter your full name"
+          />
+        </label>
+        
+        <!-- Email Address -->
+        <label class="flex flex-col w-full">
+          <p class="text-[#0d131c] dark:text-white text-base font-medium leading-normal pb-2">Email Address</p>
+          <input 
+            id="email"
+            type="email"
+            required
+            class="form-input flex w-full rounded-lg text-[#0d131c] dark:text-white focus:outline-0 border border-[#ced9e9] dark:border-gray-600 bg-white dark:bg-[#18212f] h-14 placeholder:text-[#486a9d] dark:placeholder:text-gray-500 p-[15px] text-base font-normal leading-normal focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" 
+            placeholder="Enter your email address"
+          />
+        </label>
+        
+        <!-- Password -->
+        <label class="flex flex-col w-full">
+          <p class="text-[#0d131c] dark:text-white text-base font-medium leading-normal pb-2">Password</p>
+          <div class="relative w-full">
+            <input 
+              id="password"
+              type="password"
+              required
+              minlength="6"
+              class="form-input flex w-full rounded-lg text-[#0d131c] dark:text-white focus:outline-0 border border-[#ced9e9] dark:border-gray-600 bg-white dark:bg-[#18212f] h-14 placeholder:text-[#486a9d] dark:placeholder:text-gray-500 p-[15px] pr-12 text-base font-normal leading-normal focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" 
+              placeholder="Enter your password"
+            />
+            <button 
+              type="button"
+              id="togglePassword"
+              class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-500 dark:text-gray-400"
+            >
+              <span class="material-symbols-outlined">visibility_off</span>
+            </button>
+          </div>
+        </label>
+        
+        <!-- Password Strength Indicator -->
+        <div id="passwordStrength" class="w-full pt-1 hidden">
+          <div class="flex gap-2">
+            <div id="strength1" class="h-1 flex-1 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+            <div id="strength2" class="h-1 flex-1 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+            <div id="strength3" class="h-1 flex-1 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+          </div>
+          <p id="strengthText" class="text-sm pt-1"></p>
+        </div>
+        
+        <!-- Confirm Password -->
+        <label class="flex flex-col w-full">
+          <p class="text-[#0d131c] dark:text-white text-base font-medium leading-normal pb-2">Confirm Password</p>
+          <div class="relative w-full">
+            <input 
+              id="confirmPassword"
+              type="password"
+              required
+              class="form-input flex w-full rounded-lg text-[#0d131c] dark:text-white focus:outline-0 border border-[#ced9e9] dark:border-gray-600 bg-white dark:bg-[#18212f] h-14 placeholder:text-[#486a9d] dark:placeholder:text-gray-500 p-[15px] pr-12 text-base font-normal leading-normal focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all" 
+              placeholder="Confirm your password"
+            />
+            <button 
+              type="button"
+              id="toggleConfirmPassword"
+              class="absolute inset-y-0 right-0 flex items-center pr-4 text-gray-500 dark:text-gray-400"
+            >
+              <span class="material-symbols-outlined">visibility_off</span>
+            </button>
+          </div>
+          <p id="passwordMatchError" class="text-sm text-red-500 pt-1 hidden">Passwords do not match.</p>
+        </label>
+        
+        <!-- Terms & Conditions -->
+        <label class="flex items-start gap-3 pt-2">
+          <input 
+            type="checkbox" 
+            id="agreeCheck" 
+            required
+            class="w-5 h-5 mt-0.5 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+          />
+          <span class="text-[#0d131c] dark:text-white text-sm">
+            I agree to the <a href="Terms&Conditions.html" class="font-bold text-primary hover:underline">Terms & Conditions</a>
+          </span>
+        </label>
+        
+        <!-- Notifications -->
+        <label class="flex items-start gap-3">
+          <input 
+            type="checkbox" 
+            id="notifyCheck"
+            class="w-5 h-5 mt-0.5 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+          />
+          <span class="text-[#0d131c] dark:text-white text-sm">
+            Allow me to receive notifications about new updates (optional)
+          </span>
+        </label>
+        
+        <!-- Submit Button -->
+        <button 
+          type="submit"
+          id="submitBtn"
+          class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] w-full shadow-md hover:bg-primary/90 transition-all mt-2"
+        >
+          <span id="btnText">Create Account</span>
+        </button>
+      </form>
+      
+      <!-- Login Link -->
+      <p class="text-[#0d131c] dark:text-gray-300 text-base font-normal leading-normal pt-6 pb-12 text-center">
+        Already have an account? 
+        <a href="SignIn.html" class="font-bold text-primary hover:underline">Sign In</a>
+      </p>
+      
+    </div>
+  </div>
+
+  <script>
+    // Configuration
+    const EMAILJS_PUBLIC_KEY = 'XwUL64ckikOC3hOZD';
+    const EMAILJS_SERVICE_ID = 'service_e1jdgl5';
+    const EMAILJS_TEMPLATE_ID = 'template_notification';
+    const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycby-mnUx2zqNFFZx-Nf5D14jtiwGJ-1DfL-tKSsaUGq9-ldwZurC-8F9R2kkBt9UybM9/exec';
+    
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+    
+    // Elements
+    const form = document.getElementById('registrationForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const successMessage = document.getElementById('successMessage');
+    const errorMessage = document.getElementById('errorMessage');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const passwordMatchError = document.getElementById('passwordMatchError');
+    const passwordStrength = document.getElementById('passwordStrength');
+    const strengthText = document.getElementById('strengthText');
+    
+    // Password visibility toggles
+    document.getElementById('togglePassword').addEventListener('click', function() {
+      const input = document.getElementById('password');
+      const icon = this.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility_off';
+      }
+    });
+    
+    document.getElementById('toggleConfirmPassword').addEventListener('click', function() {
+      const input = document.getElementById('confirmPassword');
+      const icon = this.querySelector('.material-symbols-outlined');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility_off';
+      }
+    });
+    
+    // Password strength checker
+    passwordInput.addEventListener('input', function() {
+      const password = this.value;
+      if (password.length > 0) {
+        passwordStrength.classList.remove('hidden');
+        const strength = calculatePasswordStrength(password);
+        updatePasswordStrength(strength);
+      } else {
+        passwordStrength.classList.add('hidden');
+      }
+    });
+    
+    function calculatePasswordStrength(password) {
+      let strength = 0;
+      if (password.length >= 8) strength++;
+      if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+      if (password.match(/[0-9]/)) strength++;
+      if (password.match(/[^a-zA-Z0-9]/)) strength++;
+      
+      if (strength <= 1) return 'weak';
+      if (strength <= 3) return 'medium';
+      return 'strong';
+    }
+    
+    function updatePasswordStrength(strength) {
+      const bars = [
+        document.getElementById('strength1'),
+        document.getElementById('strength2'),
+        document.getElementById('strength3')
+      ];
+      
+      // Reset all bars
+      bars.forEach(bar => {
+        bar.className = 'h-1 flex-1 rounded-full bg-gray-200 dark:bg-gray-700';
+      });
+      
+      if (strength === 'weak') {
+        bars[0].classList.add('password-strength-weak');
+        strengthText.textContent = 'Weak';
+        strengthText.className = 'text-sm pt-1 text-red-500';
+      } else if (strength === 'medium') {
+        bars[0].classList.add('password-strength-medium');
+        bars[1].classList.add('password-strength-medium');
+        strengthText.textContent = 'Medium';
+        strengthText.className = 'text-sm pt-1 text-orange-500';
+      } else {
+        bars.forEach(bar => bar.classList.add('password-strength-strong'));
+        strengthText.textContent = 'Strong';
+        strengthText.className = 'text-sm pt-1 text-green-500';
+      }
+    }
+    
+    // Password match validation
+    confirmPasswordInput.addEventListener('input', function() {
+      if (this.value && this.value !== passwordInput.value) {
+        passwordMatchError.classList.remove('hidden');
+        this.classList.add('border-red-500');
+      } else {
+        passwordMatchError.classList.add('hidden');
+        this.classList.remove('border-red-500');
+      }
+    });
+    
+    // Show error message
+    function showError(message) {
+      errorMessage.textContent = '⚠️ ' + message;
+      errorMessage.classList.remove('hidden');
+      setTimeout(() => {
+        errorMessage.classList.add('hidden');
+      }, 5000);
+    }
+    
+    // Save to Google Sheets
+    async function saveToGoogleSheets(name, email, password) {
+      try {
+        await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'addUser',
+            name: name,
+            email: email,
+            password: password,
+            registrationDate: new Date().toISOString()
+          })
+        });
+        console.log('✅ User saved to Google Sheets');
+        return true;
+      } catch (error) {
+        console.error('❌ Error saving to Google Sheets:', error);
+        return false;
+      }
+    }
+    
+    // Send welcome email
+    async function sendWelcomeEmail(userName, userEmail) {
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_name: userName,
+          to_email: userEmail,
+          from_name: 'RCF MOUAU Library Team',
+          message: 'Welcome to the RCF MOUAU Digital Library! Your account has been created successfully.'
+        });
+        console.log('✅ Welcome email sent');
+        return true;
+      } catch (error) {
+        console.error('❌ Failed to send welcome email:', error);
+        return false;
+      }
+    }
+    
+    // Form submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = passwordInput.value;
+      const confirmPassword = confirmPasswordInput.value;
+      const agreeCheck = document.getElementById('agreeCheck').checked;
+      const notifyCheck = document.getElementById('notifyCheck').checked;
+      
+      // Validation
+      if (!fullName || !email || !password) {
+        showError('Please fill in all required fields.');
+        return;
+      }
+      
+      if (password !== confirmPassword) {
+        showError('Passwords do not match.');
+        confirmPasswordInput.focus();
+        return;
+      }
+      
+      if (password.length < 6) {
+        showError('Password must be at least 6 characters long.');
+        return;
+      }
+      
+      if (!agreeCheck) {
+        showError('You must agree to the Terms & Conditions.');
+        return;
+      }
+      
+      // Disable button
+      submitBtn.disabled = true;
+      btnText.innerHTML = 'Creating Account... <span class="inline-block animate-spin ml-2">⚙️</span>';
+      
+      try {
+        // Save to Google Sheets
+        await saveToGoogleSheets(fullName, email, password);
+        
+        // Send welcome email if notifications enabled
+        if (notifyCheck) {
+          await sendWelcomeEmail(fullName, email);
+        }
+        
+        // Store in session
+        sessionStorage.setItem('rcfLibraryUser', fullName);
+        sessionStorage.setItem('rcfLibraryEmail', email);
+        sessionStorage.setItem('rcfLibraryAgreed', 'true');
+        sessionStorage.setItem('rcfLibraryNotify', notifyCheck ? 'true' : 'false');
+        
+        // Show success
+        successMessage.classList.remove('hidden');
+        form.reset();
+        
+        // Redirect
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 1500);
+        
+      } catch (error) {
+        console.error('Registration error:', error);
+        showError('An error occurred during registration. Please try again.');
+        submitBtn.disabled = false;
+        btnText.textContent = 'Create Account';
+      }
+    });
+    
+    // Check if already signed in
+    if (sessionStorage.getItem('rcfLibraryUser')) {
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
