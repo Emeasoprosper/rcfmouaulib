@@ -6,7 +6,7 @@
   <title>RCFMOUAU Digital Library</title>
   
   <!-- PWA Meta Tags -->
-  <link rel="manifest" href="/manifest.json">
+  <link rel="manifest" href="/assets/manifest-DcsYYwG2.json">
   <meta name="theme-color" content="#2a4d8f">
   <link rel="apple-touch-icon" href="IMG/LOGO.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,12 +14,41 @@
   <meta name="apple-mobile-web-app-title" content="RCFmouauLIB">
   
   <link rel="icon" type="image/png" href="IMG/LOGO.png" />
-
+  
+  <!-- Resource hints & SW unregister helper to force clients to pick up new SW -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script defer src="/sw-unregister.js"></script>
   <!-- Google Fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
 
   <style>
+    /* App loader styles */
+    #app-loader{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#002366 0%, #0a192f 100%);
+      z-index:9999;
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      transition:opacity 400ms ease, visibility 400ms ease;
+    }
+    #app-loader[hidden]{
+      opacity:0; visibility:hidden; pointer-events:none;
+    }
+    .app-loader-inner{ text-align:center; padding:2rem; }
+    .app-loader-logo{ width:72px; height:72px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.4); margin-bottom:1rem; }
+    .app-loader-title{ font-size:1.125rem; font-weight:700; letter-spacing:0.4px; color:#FFD700; margin-bottom:0.75rem; }
+    .app-loader-spinner{ width:56px; height:56px; border-radius:50%; border:5px solid rgba(255,255,255,0.12); border-top-color:#FFD700; animation:app-spin 1s linear infinite; margin:0 auto 0.75rem; }
+    .app-loader-sub{ opacity:0.9; color:rgba(255,255,255,0.9); font-size:0.95rem; }
+    .app-loader-hidden{ opacity:0; visibility:hidden; pointer-events:none; transition:opacity 400ms ease; }
+    .app-loader-continue{ margin-top:12px; padding:10px 16px; border-radius:8px; background:#FFD700; color:#002366; border:none; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+    @keyframes app-spin{ to{ transform:rotate(360deg); } }
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
@@ -2125,7 +2154,7 @@ body.dark-mode .loading-state p {
 .signout-cancel-btn,.signout-confirm-btn{padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
 .signout-cancel-btn{background:#ecf0f1;color:#2c3e50}
 .signout-confirm-btn{background:linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);color:white}
-}
+} /* ← ADD THIS CLOSING BRACE */
 
 .empty-state svg {
   color: rgba(0, 35, 102, 0.3);
@@ -2485,9 +2514,36 @@ body.dark-mode .empty-state p {
         flex-direction: column;
       }
     }
+    
+    /* Social Media Icons - Equal Sizes */
+.nav-item svg,
+.nav-link svg {
+  width: 24px !important;
+  height: 24px !important;
+  flex-shrink: 0;
+}
+
+.nav-item .material-symbols-outlined {
+  font-size: 24px !important;
+}
+
+/* Remove duplicate menu icon functionality */
+.menu-icon {
+  display: none;
+}
+
   </style>
 </head>
 <body>
+  <!-- App Loader: shown until Home is initialized -->
+  <div id="app-loader" aria-hidden="false">
+    <div class="app-loader-inner">
+      <img src="IMG/LOGO.png" alt="logo" class="app-loader-logo"/>
+      <div class="app-loader-title">RCFMOUAU Digital Library</div>
+      <div class="app-loader-spinner" role="status" aria-label="Loading"></div>
+      <div class="app-loader-sub">Preparing your library…</div>
+    </div>
+  </div>
   <!-- Side Menu Overlay -->
   <div class="side-menu-overlay" id="sideMenuOverlay">
     <div class="side-menu" id="sideMenu">
@@ -2576,8 +2632,8 @@ body.dark-mode .empty-state p {
         </div>
       </div>
       <div class="auth-buttons">
-        <button class="btn-signin" onclick="window.location.href='SignIn.html'">Sign In</button>
-        <button class="btn-register" onclick="window.location.href='registration.html'">Register</button>
+        <button class="btn-signin" onclick="location.hash='SignIn.html'">Sign In</button>
+        <button class="btn-register" onclick="location.hash='Registration.html'">Register</button>
       </div>
     </div>
 
@@ -2620,12 +2676,7 @@ body.dark-mode .empty-state p {
       <h1>Welcome to RCF MOUAU</h1>
       <p>Home for all mind illuminating materials</p>
 
-      <div class="search-container">
-        <div class="search-box">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input type="text" class="search-input" placeholder="Search Books, Sermons, Past Questions…">
-        </div>
-      </div>
+
 
       <div class="library-grid">
         <a href="OtherBooks.html" class="library-card">
@@ -2661,7 +2712,7 @@ body.dark-mode .empty-state p {
         </div>
         <a href="PrivacyPolicy.html" class="nav-link">
           <span class="material-symbols-outlined nav-icon">shield</span>
-          <span class="nav-text">Privacy Policy</span>
+          <span class="nav-text">Privacy</span>
         </a>
         <a href="Terms&Conditions.html" class="nav-link">
           <span class="material-symbols-outlined nav-icon">gavel</span>
@@ -2669,7 +2720,7 @@ body.dark-mode .empty-state p {
         </a>
         <div class="nav-link" onclick="showPage('contact')">
           <span class="material-symbols-outlined nav-icon">forum</span>
-          <span class="nav-text">Contact Us</span>
+          <span class="nav-text">Contact</span>
         </div>
         <div class="nav-link" onclick="showPage('testimonials')">
           <span class="material-symbols-outlined nav-icon">volunteer_activism</span>
@@ -2681,15 +2732,11 @@ body.dark-mode .empty-state p {
         </div>
         <div class="nav-link" onclick="showPage('donate')">
           <span class="material-symbols-outlined nav-icon">help</span>
-          <span class="nav-text">Support</span>
-        </div>
-        <div class="nav-link" onclick="showPage('donate')">
-          <span class="material-symbols-outlined nav-icon">volunteer_activism</span>
           <span class="nav-text">Donate</span>
         </div>
         <a href="Admin.html" class="nav-link">
           <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
-          <span class="nav-text">Admin Login</span>
+          <span class="nav-text">Admin</span>
         </a>
       </div>
 
@@ -2699,18 +2746,24 @@ body.dark-mode .empty-state p {
         <div class="nav-item" onclick="goBackToHome()">
           <span class="material-symbols-outlined">home</span>
         </div>
-        <div class="nav-item" onclick="showPage('about')">
-          <span class="material-symbols-outlined">person</span>
-        </div>
+        <a href="https://www.facebook.com/rcfmouau" target="_blank" class="nav-item" title="Facebook">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </a>
         <button class="expand-btn" id="expandBtn">
           <span class="material-symbols-outlined">expand_less</span>
         </button>
-        <div class="nav-item" onclick="showPage('overview')">
-          <span class="material-symbols-outlined">info</span>
-        </div>
-        <div class="nav-item" onclick="showPage('location')">
-          <span class="material-symbols-outlined">grid_view</span>
-        </div>
+        <a href="https://www.instagram.com/rcfmouau" target="_blank" class="nav-item" title="Instagram">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+        </a>
+        <a href="https://www.tiktok.com/@rcfmouau" target="_blank" class="nav-item" title="TikTok">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </a>
       </div>
     </div>
   </div>
@@ -3995,61 +4048,49 @@ window.triggerPWAInstall = function() {
 };
 
 // ===== DOWNLOAD FULLSCREEN POPUP (DELAYED SHOW, ANIMATED) =====
-(function() {
-  const DOWNLOAD_KEY = 'downloadPopupDismissed';
+  (function() {
+  // Download popup: show every page load until the user actually installs the app
+  // We intentionally do NOT persist a ‘dismissed’ flag so the popup returns on each load
+  // until `localStorage.pwaInstalled === 'true'` is set by the appinstalled handler.
   const downloadOverlay = document.getElementById('downloadPopupOverlay');
   const downloadPopup = document.getElementById('downloadPopup');
   const downloadClose = document.getElementById('downloadPopupClose');
   const downloadNowBtn = document.getElementById('downloadNowBtn');
   const downloadLaterBtn = document.getElementById('downloadLaterBtn');
 
-  function wasDismissedRecently() {
-    const v = localStorage.getItem(DOWNLOAD_KEY);
-    if (!v) return false;
-    const days = (Date.now() - parseInt(v, 10)) / (1000 * 60 * 60 * 24);
-    return days < 7; // don't show again for 7 days
-  }
-
   function showDownloadPopup() {
     if (!downloadPopup || !downloadOverlay) return;
     downloadOverlay.classList.add('show');
-    // small delay to allow overlay transition before popup animates
     requestAnimationFrame(() => downloadPopup.classList.add('show'));
-    console.log('📥 Download popup shown');
+    console.log('📥 Download popup shown (until installed)');
   }
 
-  function hideDownloadPopup(setDismiss = true) {
+  function hideDownloadPopup() {
     if (!downloadPopup || !downloadOverlay) return;
-    // add hide class to trigger pop-out animation
     downloadPopup.classList.add('hide');
     downloadOverlay.classList.remove('show');
-    // wait for animation to finish then cleanup
-    setTimeout(() => {
-      downloadPopup.classList.remove('show', 'hide');
-      if (setDismiss) localStorage.setItem(DOWNLOAD_KEY, Date.now().toString());
-    }, 320);
+    setTimeout(() => downloadPopup.classList.remove('show', 'hide'), 320);
   }
 
-  // click handlers
-  if (downloadClose) downloadClose.addEventListener('click', () => hideDownloadPopup(true));
-  if (downloadLaterBtn) downloadLaterBtn.addEventListener('click', () => hideDownloadPopup(true));
-  if (downloadOverlay) downloadOverlay.addEventListener('click', () => hideDownloadPopup(true));
+  // click handlers - allow temporary dismiss, but do not persist dismissal
+  if (downloadClose) downloadClose.addEventListener('click', () => hideDownloadPopup());
+  if (downloadLaterBtn) downloadLaterBtn.addEventListener('click', () => hideDownloadPopup());
+  if (downloadOverlay) downloadOverlay.addEventListener('click', () => hideDownloadPopup());
 
   if (downloadNowBtn) downloadNowBtn.addEventListener('click', () => {
-    // Trigger the PWA install prompt if available, otherwise fallback to pwa trigger
     if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
       deferredPrompt.prompt();
       deferredPrompt.userChoice.then(choice => {
         console.log('Download prompt result:', choice.outcome);
       }).catch(() => {});
-      hideDownloadPopup(true);
+      hideDownloadPopup();
     } else if (window.triggerPWAInstall) {
       window.triggerPWAInstall();
-      hideDownloadPopup(true);
+      hideDownloadPopup();
     } else {
-      // fallback: open a downloads/info page or simply dismiss
+      // fallback: open an info page
       window.open('https://example.com/download', '_blank');
-      hideDownloadPopup(true);
+      hideDownloadPopup();
     }
   });
 
@@ -4059,23 +4100,22 @@ window.triggerPWAInstall = function() {
     const isVisible = downloadPopup.classList.contains('show');
     if (!isVisible) return;
     if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') {
-      hideDownloadPopup(true);
+      hideDownloadPopup();
     }
   });
 
-  // Show popup after full load + 5s, if not dismissed recently and not already installed
+  // Show popup after full load + 5s, unless already installed
   function scheduleDownloadPopup() {
-    if (wasDismissedRecently()) return;
-    if (localStorage.getItem('pwaInstalled') === 'true') return; // no need if installed
+    if (localStorage.getItem('pwaInstalled') === 'true') return; // stop showing once installed
 
-    // If page already loaded, schedule immediately; otherwise wait for load
-    const start = () => setTimeout(() => showDownloadPopup(), 5000);
+    const start = () => setTimeout(() => {
+      if (localStorage.getItem('pwaInstalled') !== 'true') showDownloadPopup();
+    }, 5000);
 
     if (document.readyState === 'complete') start();
     else window.addEventListener('load', start, { once: true });
   }
 
-  // Kick off
   scheduleDownloadPopup();
 
 })();
@@ -4149,7 +4189,243 @@ console.log('✅ All systems loaded successfully');
 
   </script>
 
-  
+  </script>
+
+
+
+
+
+
+   
+
+
+  <script>
+    // Safe per-page init functions and security helpers
+    (function(){
+      function noop(){}
+      // simple app-ready flag; components may set this once their resources are loaded
+      window.appReady = window.appReady || false;
+
+      // Basic signed-in helper; your real auth should set `rcfLibraryUser` securely from server
+      function isSignedIn(){
+        return !!(sessionStorage.getItem('rcfLibraryUser') || localStorage.getItem('rcfLibraryUser'));
+      }
+
+
+
+      // Upload pages: block real uploads until configured with a secure endpoint
+      function bindUploadGuards(rootId){
+        const root = document.getElementById(rootId);
+        if(!root) return;
+        const forms = root.querySelectorAll('form');
+        forms.forEach(f=>{
+          f.addEventListener('submit', ev=>{
+            ev.preventDefault();
+            if(!isSignedIn()){
+              alert('Please sign in to continue.');
+              location.hash = '#/SignIn';
+              return;
+            }
+            if(!window.appReady){
+              alert('App is not ready. Please wait a moment and try again.');
+              return;
+            }
+            // default blocked behavior — owner must replace with secure server endpoint
+            alert('Uploads are disabled: configure a secure server-side upload endpoint before enabling.');
+          });
+        });
+      }
+
+     
+
+
+      // Home init: wire auth buttons and mark app ready when Home is initialized
+      window.initHome = window.initHome || function(){
+        try{
+          // wire sign-in/register buttons to SPA routes (override any existing onclick)
+          document.querySelectorAll('.btn-signin').forEach(b=>{ b.onclick = function(e){ e.preventDefault(); location.hash = '#/SignIn'; }; });
+          document.querySelectorAll('.btn-register').forEach(b=>{ b.onclick = function(e){ e.preventDefault(); location.hash = '#/Registration'; }; });
+
+          // ensure main container is visible
+          const mainContainer = document.querySelector('.main-container');
+          if(mainContainer) mainContainer.style.display = 'flex';
+
+          // small delay for paint, then mark app ready
+          setTimeout(()=>{ try{ window.markAppReady(); }catch(e){} }, 250);
+        }catch(err){ console.error('initHome error', err); try{ window.markAppReady(); }catch(e){} }
+      };
+
+      // Expose helpers for debugging
+      window.__securityHelpers = { isSignedIn, bindUploadGuards };
+    })();
+  </script>
+
+  <script>
+    // Loader control: show until Home signals ready via `window.markAppReady()`
+    (function(){
+      const loader = document.getElementById('app-loader');
+      if(!loader) return;
+
+      function showLoader(){
+        loader.style.display = 'flex';
+        loader.setAttribute('aria-hidden','false');
+      }
+
+      function hideLoader(){
+        if(!loader) return;
+        loader.setAttribute('aria-hidden','true');
+        loader.classList.add('app-loader-hidden');
+        setTimeout(()=>{ try{ loader.remove(); }catch(e){} }, 600);
+      }
+
+      // Export markAppReady for page-specific inits to call when home is fully initialized
+      window.markAppReady = function(){
+        window.appReady = true;
+        hideLoader();
+      };
+
+      // Auto-detect Home assets (images + fonts). When they finish, mark app ready.
+      function waitForHomeAssets(){
+        try{
+          const main = document.querySelector('.main-container');
+          if(!main) return;
+          const imgs = Array.from(main.querySelectorAll('img'));
+          const pending = imgs.filter(i=>!i.complete);
+          const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+
+          function done(){
+            if(!window.appReady){
+              // small delay for any UI paint
+              setTimeout(()=>{ if(!window.appReady) window.markAppReady(); }, 150);
+            }
+          }
+
+          if(pending.length === 0){
+            fontsReady.then(done).catch(done);
+            return;
+          }
+
+          let remaining = pending.length;
+          pending.forEach(img => {
+            img.addEventListener('load', ()=>{ if(--remaining <= 0) fontsReady.then(done).catch(done); });
+            img.addEventListener('error', ()=>{ if(--remaining <= 0) fontsReady.then(done).catch(done); });
+          });
+        }catch(e){
+          // ignore
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', waitForHomeAssets);
+
+      // If Home doesn't explicitly call markAppReady, provide a robust fallback:
+      // hide loader after `load` + fonts ready (but keep for a short grace to allow Home init)
+      function fallbackHide(){
+        if(window.appReady) return;
+        // show a gentle message and allow user to dismiss after timeout
+        const sub = loader.querySelector('.app-loader-sub');
+        if(sub) sub.textContent = 'Finalizing UI… if this takes too long, try refreshing.';
+        // add manual continue button if not present
+        if(!loader.querySelector('.app-loader-continue')){
+          const btn = document.createElement('button');
+          btn.className = 'app-loader-continue';
+          btn.textContent = 'Continue to site';
+          btn.onclick = function(){ window.markAppReady(); };
+          loader.querySelector('.app-loader-inner').appendChild(btn);
+        }
+      }
+
+      window.addEventListener('load', ()=>{
+        // wait for fonts to settle where supported
+        const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+        fontsReady.then(()=>{
+          // allow Home init a small window to call markAppReady
+          setTimeout(()=>{
+            if(!window.appReady) fallbackHide();
+          }, 3000);
+        }).catch(()=>{
+          setTimeout(fallbackHide, 4000);
+        });
+      });
+
+      // Also hide if a dev explicitly calls markAppReady earlier
+      if(window.appReady) hideLoader();
+    })();
+  </script>
+</script>
+
+  <script>
+    // Universal download helper (supports Google Drive file IDs and direct URLs)
+    (function(){
+      function extractDriveId(url){
+        if(!url || typeof url !== 'string') return null;
+        // patterns: /d/FILEID, id=FILEID, open?id=FILEID
+        const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+        if(m1) return m1[1];
+        const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+        if(m2) return m2[1];
+        const m3 = url.match(/open\?id=([a-zA-Z0-9_-]{10,})/);
+        if(m3) return m3[1];
+        return null;
+      }
+
+      async function fetchWithTimeout(url, opts={}, timeout=20000){
+        const ac = new AbortController();
+        const id = setTimeout(()=> ac.abort(), timeout);
+        try{ const res = await fetch(url, Object.assign({}, opts, { signal: ac.signal })); clearTimeout(id); return res; } catch(e){ clearTimeout(id); throw e; }
+      }
+
+      async function downloadFile(urlOrId, filename='file', btn){
+        // set button loading state
+        let origHTML;
+        try{
+          if(btn){ btn.disabled = true; origHTML = btn.innerHTML; btn.innerHTML = '<span class="material-symbols-outlined" style="animation:app-spin 1s linear infinite">refresh</span> Downloading...'; }
+
+          let url = urlOrId;
+          const id = extractDriveId(urlOrId);
+          if(id){ url = `https://drive.google.com/uc?export=download&id=${id}`; }
+
+          try{
+            const res = await fetchWithTimeout(url, { mode: 'cors' }, 20000);
+            if(!res.ok) throw new Error('Network response not ok');
+            const cType = res.headers.get('content-type') || '';
+            if(cType.includes('text/html')) throw new Error('HTML response (likely CORS/consent page)');
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const isIos = /iP(hone|od|ad)/.test(navigator.userAgent) && !window.MSStream;
+            if(isIos){ window.open(blobUrl, '_blank'); }
+            else {
+              const a = document.createElement('a'); a.href = blobUrl; a.download = filename || 'download'; document.body.appendChild(a); a.click(); a.remove();
+            }
+            setTimeout(()=> URL.revokeObjectURL(blobUrl), 60*1000);
+            return;
+          }catch(err){
+            // fallback: open the URL in a new tab (user can save from Drive viewer)
+            console.warn('Direct fetch failed, falling back to opening URL', err);
+            try{ window.open(url, '_blank'); return; } catch(e){ console.error(e); }
+          }
+        }catch(finalErr){ console.error('Download helper error', finalErr); alert('Download failed. Try opening the file link.'); }
+        finally{ if(btn){ btn.disabled = false; btn.innerHTML = origHTML || 'Download'; } }
+      }
+
+      // Expose globally
+      window.downloadFile = downloadFile;
+
+      // Delegated capture handler: intercept clicks on elements that seem to trigger downloads
+      document.addEventListener('click', function(e){
+        try{
+          const el = e.target.closest('button, a');
+          if(!el) return;
+          const url = el.dataset?.url || el.getAttribute('data-pdfurl') || el.getAttribute('href');
+          if(!url) return;
+          const cls = (el.className||'');
+          const isDownload = cls.includes('download') || cls.includes('Download') || el.id === 'libModalDownloadBtn' || cls.includes('pq-btn-download') || cls.includes('download-btn') || el.dataset?.download === '1';
+          if(!isDownload) return;
+          e.preventDefault(); e.stopPropagation();
+          downloadFile(url, el.dataset?.title || el.getAttribute('data-title') || 'download', el);
+        }catch(err){ /* ignore */ }
+      }, true);
+    })();
+  </script>
 
 </body>
 </html>

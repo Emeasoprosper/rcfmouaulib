@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Books | RCFMOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <script defer src="/sw-unregister.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .form-select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1.5em 1.5em;
+      padding-right: 2.5rem;
+    }
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { 
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to { 
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    .animate-scale-in {
+      animation: scaleIn 0.4s ease-out;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "1rem",
+            "xl": "1.5rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+  <script src="/app-ready.js" defer></script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="relative flex min-h-screen w-full flex-col">
+    <!-- Top App Bar -->
+    <header class="flex shrink-0 items-center justify-between bg-background-light dark:bg-background-dark p-4 pb-2">
+      <button onclick="history.back()" class="text-slate-800 dark:text-white flex size-12 items-center justify-center">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-slate-800 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Upload Books</h1>
+      <div class="size-12 shrink-0"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-2 space-y-6 pb-44">
+      <form id="uploadForm">
+        <!-- File Input Area -->
+        <div id="fileUploadArea" class="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-primary/50 dark:border-primary/30 px-6 py-10 cursor-pointer hover:border-primary/70 transition-colors">
+          <div class="flex size-16 items-center justify-center rounded-full bg-primary/20 text-primary">
+            <span class="material-symbols-outlined text-4xl">cloud_upload</span>
+          </div>
+          <div class="flex max-w-[480px] flex-col items-center gap-2 text-center">
+            <p class="text-slate-800 dark:text-white text-lg font-bold">Select your books</p>
+            <p class="text-slate-500 dark:text-slate-400 text-sm font-normal">PDF only - Max 500MB per file</p>
+          </div>
+          <button type="button" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-sm font-bold tracking-wide">
+            <span>Browse Files</span>
+          </button>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf" multiple required class="hidden" />
+
+        <!-- Selected Files List -->
+        <div id="selectedFiles" class="space-y-3 hidden"></div>
+
+        <!-- Form Fields -->
+        <div class="space-y-4 mt-6">
+          <!-- Book Title -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Book Title <span class="text-red-500">*</span></p>
+            <input type="text" id="bookTitle" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal disabled:opacity-50 disabled:cursor-not-allowed" placeholder="Enter book title (auto-detected for course codes)" required />
+          </label>
+
+          <!-- Author Name -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Author Name <span class="text-red-500">*</span></p>
+            <input type="text" id="authorName" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal disabled:opacity-50 disabled:cursor-not-allowed" placeholder="Enter author name" required />
+          </label>
+
+          <!-- Categories -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Categories <span class="text-red-500">*</span> (Select one or more)</p>
+            <div class="grid grid-cols-2 gap-3 p-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat1" value="Spiritual" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Spiritual</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat2" value="Self-Help" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Self-Help</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat3" value="Biography" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Biography</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat4" value="Fiction" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Fiction</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat5" value="Non-Fiction" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Non-Fiction</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat6" value="Academic" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Academic</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat7" value="History" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">History</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat8" value="Science" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Science</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat9" value="Philosophy" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Philosophy</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="cat10" value="Poetry" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Poetry</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer col-span-2">
+                <input type="checkbox" id="cat11" value="Courses" class="w-5 h-5 rounded text-primary focus:ring-primary/50 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
+                <span class="text-sm text-slate-700 dark:text-slate-300">Course Outline</span>
+              </label>
+            </div>
+          </label>
+
+          <!-- Selected Categories Display -->
+          <div id="selectedCategoriesDisplay" class="hidden flex-wrap gap-2"></div>
+
+          <!-- Custom Category -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Custom Category (Optional)</p>
+            <input type="text" id="customCategory" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal" placeholder="e.g., Business, Technology, Romance" />
+          </label>
+
+          <!-- Description -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Description (Optional)</p>
+            <textarea id="bookDescription" class="form-textarea flex w-full min-w-0 flex-1 resize-y overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 min-h-28 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal" placeholder="Brief description..."></textarea>
+          </label>
+        </div>
+
+        <!-- Upload Progress -->
+        <div id="uploadProgress" class="space-y-3 mt-6 hidden">
+          <div class="flex justify-between text-sm">
+            <span id="progressFileName" class="font-medium text-slate-800 dark:text-white">Preparing...</span>
+            <span id="progressPercent" class="text-slate-500 dark:text-slate-400">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
+            <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="progressDetails" class="text-sm text-center text-slate-500 dark:text-slate-400">
+            Uploaded <span id="uploadedCount">0</span> of <span id="totalCount">0</span> files
+          </p>
+        </div>
+
+        <!-- Upload Status -->
+        <div id="uploadStatus" class="hidden mt-4 p-4 rounded-xl text-center text-sm font-medium"></div>
+      </form>
+    </main>
+
+    <!-- Footer with CTA Buttons -->
+    <footer class="fixed bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800 z-40">
+      <button type="submit" form="uploadForm" id="uploadBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide disabled:opacity-50 disabled:cursor-not-allowed">
+        <span>Upload Books</span>
+      </button>
+      <button type="button" onclick="window.location.href='OtherBooks.html'" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide">
+        <span>Cancel</span>
+      </button>
+    </footer>
+
+    <!-- Multi-File Mode Selection Modal -->
+    <div id="multiFileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="bg-background-light dark:bg-background-dark rounded-xl p-8 max-w-md w-full mx-4 animate-scale-in">
+        <div class="text-center mb-6">
+          <div class="text-6xl mb-4">📚</div>
+          <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Multiple Files Detected</h2>
+          <p class="text-slate-600 dark:text-slate-400">
+            You've selected <strong id="fileCount" class="text-primary">0</strong> files. How would you like to upload them?
+          </p>
+        </div>
+        <div class="space-y-3">
+          <button id="autoModeBtn" class="w-full p-4 bg-primary/20 hover:bg-primary/30 border-2 border-primary/50 rounded-xl text-left transition-colors">
+            <div class="font-bold text-slate-800 dark:text-white mb-1">Use Filenames</div>
+            <div class="text-sm text-slate-600 dark:text-slate-400">Each file as separate book</div>
+          </button>
+          <button id="manualModeBtn" class="w-full p-4 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl text-left transition-colors">
+            <div class="font-bold text-slate-800 dark:text-white mb-1">Fill Details</div>
+            <div class="text-sm text-slate-600 dark:text-slate-400">Same book, multiple parts</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark animate-fade-in">
+        <main class="flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <div class="flex flex-col items-center gap-6 animate-scale-in">
+            <div class="flex size-24 items-center justify-center rounded-full bg-primary/20 text-primary">
+              <span class="material-symbols-outlined !text-6xl" style="font-variation-settings: 'FILL' 1">check_circle</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Upload Successful!</h1>
+              <p id="successMessage" class="max-w-xs text-base font-normal text-slate-500 dark:text-slate-400">Your books have been added to the library.</p>
+            </div>
+          </div>
+        </main>
+        <footer class="sticky bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800">
+          <button id="viewDocumentBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide hover:bg-primary/90 transition-colors">
+            <span>View Library</span>
+          </button>
+          <button id="uploadAnotherBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-base font-bold leading-normal tracking-wide hover:bg-primary/30 transition-colors">
+            <span>Upload Another</span>
+          </button>
+          <button id="goToLibraryBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <span>Go to Library</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwwOqnbcPNYg2NJPfBnkq8DTcvJnfPnNC-sQFxzkh6Kdws4Sk5svwj0HO-jVgAiCorc/exec';
+    
+    let uploadMode = 'manual';
+    let selectedFiles = [];
+    let displayLimit = 15;
+
+    const multiFileModal = document.getElementById('multiFileModal');
+    const fileCountSpan = document.getElementById('fileCount');
+    const autoModeBtn = document.getElementById('autoModeBtn');
+    const manualModeBtn = document.getElementById('manualModeBtn');
+    
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('fileInput');
+
+    // Buffer uploads until the app is fully ready
+    const uploadBtnEl = document.getElementById('uploadBtn');
+    if (uploadBtnEl) uploadBtnEl.disabled = true;
+    if (fileUploadArea) fileUploadArea.classList.add('opacity-60', 'pointer-events-none');
+    if (fileInput) fileInput.disabled = true;
+    if (window.waitForAppReady) {
+      waitForAppReady().then(() => {
+        if (uploadBtnEl) uploadBtnEl.disabled = false;
+        if (fileUploadArea) fileUploadArea.classList.remove('opacity-60', 'pointer-events-none');
+        if (fileInput) fileInput.disabled = false;
+        console.log('✅ App ready — book uploads enabled');
+      });
+    } else {
+      setTimeout(() => {
+        if (uploadBtnEl) uploadBtnEl.disabled = false;
+        if (fileUploadArea) fileUploadArea.classList.remove('opacity-60', 'pointer-events-none');
+        if (fileInput) fileInput.disabled = false;
+      }, 10000);
+    }
+    const selectedFilesContainer = document.getElementById('selectedFiles');
+    const bookTitleInput = document.getElementById('bookTitle');
+    const authorNameInput = document.getElementById('authorName');
+
+    // Category management
+    const categoryCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+    const selectedCategoriesDisplay = document.getElementById('selectedCategoriesDisplay');
+    
+    function updateCategoryDisplay() {
+      const selected = Array.from(categoryCheckboxes)
+        .filter(cb => cb.checked)
+        .map(cb => cb.value);
+      
+      if (selected.length > 0) {
+        selectedCategoriesDisplay.innerHTML = selected.map(cat => `
+          <div class="flex items-center gap-1 rounded-full bg-primary/20 text-primary px-3 py-1 text-sm font-medium">
+            <span>${cat}</span>
+            <button type="button" class="text-primary/70 hover:text-primary" data-value="${cat}">
+              <span class="material-symbols-outlined !text-base">close</span>
+            </button>
+          </div>
+        `).join('');
+        selectedCategoriesDisplay.classList.remove('hidden');
+        selectedCategoriesDisplay.classList.add('flex');
+        
+        document.querySelectorAll('[data-value]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const value = btn.getAttribute('data-value');
+            const checkbox = Array.from(categoryCheckboxes).find(cb => cb.value === value);
+            if (checkbox) checkbox.checked = false;
+            updateCategoryDisplay();
+          });
+        });
+      } else {
+        selectedCategoriesDisplay.classList.add('hidden');
+      }
+    }
+    
+    categoryCheckboxes.forEach(cb => {
+      cb.addEventListener('change', updateCategoryDisplay);
+    });
+
+    // Auto-detect course codes
+    function detectCourseCode(filename) {
+      const coursePattern = /\b([A-Z]{2,4})\s*(\d{3})\b/i;
+      const match = filename.match(coursePattern);
+      return match ? `${match[1]} ${match[2]}` : null;
+    }
+    
+    function autoSelectCoursesCategory() {
+      const coursesCheckbox = document.getElementById('cat11');
+      if (!coursesCheckbox.checked) {
+        coursesCheckbox.checked = true;
+        updateCategoryDisplay();
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function showModal(fileCount) {
+      fileCountSpan.textContent = fileCount;
+      multiFileModal.classList.remove('hidden');
+    }
+    
+    function hideModal() {
+      multiFileModal.classList.add('hidden');
+    }
+    
+    autoModeBtn.addEventListener('click', () => {
+      uploadMode = 'auto';
+      bookTitleInput.removeAttribute('required');
+      authorNameInput.removeAttribute('required');
+      bookTitleInput.value = '';
+      authorNameInput.value = '';
+      bookTitleInput.disabled = true;
+      authorNameInput.disabled = true;
+      hideModal();
+      displaySelectedFiles();
+    });
+    
+    manualModeBtn.addEventListener('click', () => {
+      uploadMode = 'manual';
+      bookTitleInput.setAttribute('required', 'required');
+      authorNameInput.setAttribute('required', 'required');
+      bookTitleInput.disabled = false;
+      authorNameInput.disabled = false;
+      hideModal();
+      displaySelectedFiles();
+    });
+
+    function displaySelectedFiles() {
+      selectedFilesContainer.innerHTML = '';
+      
+      if (selectedFiles.length === 0) {
+        selectedFilesContainer.classList.add('hidden');
+        return;
+      }
+      
+      selectedFilesContainer.classList.remove('hidden');
+      
+      // Add summary
+      const summary = document.createElement('div');
+      summary.className = 'p-3 bg-primary/10 rounded-xl text-center font-semibold text-slate-800 dark:text-white';
+      summary.textContent = `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`;
+      selectedFilesContainer.appendChild(summary);
+      
+      // Display files (limited by displayLimit)
+      const filesToShow = selectedFiles.slice(0, displayLimit);
+      
+      filesToShow.forEach((file, index) => {
+        let displayTitle;
+        const detectedCourse = detectCourseCode(file.name);
+        
+        if (uploadMode === 'auto') {
+          if (detectedCourse) {
+            displayTitle = detectedCourse;
+          } else {
+            displayTitle = file.name.replace(/\.pdf$/i, '');
+          }
+        } else {
+          const bookTitle = bookTitleInput.value.trim();
+          displayTitle = bookTitle || '[Book Title]';
+          if (selectedFiles.length > 1) {
+            displayTitle += ` - Part ${index + 1}`;
+          }
+        }
+        
+        const fileItem = document.createElement('div');
+        fileItem.className = 'flex items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-4';
+        fileItem.innerHTML = `
+          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
+            <span class="material-symbols-outlined">description</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-slate-800 dark:text-white truncate">${file.name}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${formatFileSize(file.size)}</p>
+            <p class="text-xs text-primary mt-1">→ ${displayTitle}</p>
+          </div>
+          <button type="button" class="text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors" data-index="${index}">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        `;
+        selectedFilesContainer.appendChild(fileItem);
+      });
+      
+      // Show More button
+      if (selectedFiles.length > displayLimit) {
+        const showMoreBtn = document.createElement('button');
+        showMoreBtn.type = 'button';
+        showMoreBtn.className = 'w-full p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold transition-colors';
+        showMoreBtn.textContent = `Show More (${selectedFiles.length - displayLimit} remaining)`;
+        showMoreBtn.addEventListener('click', () => {
+          displayLimit += 15;
+          displaySelectedFiles();
+        });
+        selectedFilesContainer.appendChild(showMoreBtn);
+      }
+      
+      // Add event listeners to remove buttons
+      document.querySelectorAll('[data-index]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt(e.currentTarget.getAttribute('data-index'));
+          selectedFiles.splice(index, 1);
+          
+          const dt = new DataTransfer();
+          selectedFiles.forEach(file => dt.items.add(file));
+          fileInput.files = dt.files;
+          
+          if (selectedFiles.length === 1) {
+            uploadMode = 'manual';
+            bookTitleInput.disabled = false;
+            authorNameInput.disabled = false;
+            bookTitleInput.setAttribute('required', 'required');
+            authorNameInput.setAttribute('required', 'required');
+          }
+          
+          displayLimit = Math.min(displayLimit, selectedFiles.length);
+          displaySelectedFiles();
+        });
+      });
+    }
+
+    bookTitleInput.addEventListener('input', () => {
+      if (selectedFiles.length > 0 && uploadMode === 'manual') {
+        displaySelectedFiles();
+      }
+    });
+
+    fileUploadArea.addEventListener('click', () => {
+      fileInput.click();
+    });
+    
+    fileInput.addEventListener('change', (e) => {
+      selectedFiles = Array.from(e.target.files);
+      displayLimit = 15;
+      
+      // Check if any file is a course code
+      const hasCourseCode = selectedFiles.some(file => detectCourseCode(file.name));
+      if (hasCourseCode) {
+        autoSelectCoursesCategory();
+      }
+      
+      // Auto-fill title if single course code file
+      if (selectedFiles.length === 1) {
+        const courseCode = detectCourseCode(selectedFiles[0].name);
+        if (courseCode) {
+          bookTitleInput.value = courseCode;
+        }
+      }
+      
+      if (selectedFiles.length > 1) {
+        showModal(selectedFiles.length);
+      } else {
+        uploadMode = 'manual';
+        bookTitleInput.disabled = false;
+        authorNameInput.disabled = false;
+        displaySelectedFiles();
+      }
+    });
+
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.add('border-primary');
+    });
+    
+    fileUploadArea.addEventListener('dragleave', () => {
+      fileUploadArea.classList.remove('border-primary');
+    });
+    
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.remove('border-primary');
+      
+      if (e.dataTransfer.files.length > 0) {
+        const allowedTypes = ['application/pdf'];
+        const droppedFiles = Array.from(e.dataTransfer.files).filter(file => allowedTypes.includes(file.type));
+        
+        if (droppedFiles.length > 0) {
+          selectedFiles = droppedFiles;
+          displayLimit = 15;
+          const dt = new DataTransfer();
+          droppedFiles.forEach(file => dt.items.add(file));
+          fileInput.files = dt.files;
+          
+          // Check for course codes
+          const hasCourseCode = selectedFiles.some(file => detectCourseCode(file.name));
+          if (hasCourseCode) {
+            autoSelectCoursesCategory();
+          }
+          
+          // Auto-fill for single file
+          if (selectedFiles.length === 1) {
+            const courseCode = detectCourseCode(selectedFiles[0].name);
+            if (courseCode) {
+              bookTitleInput.value = courseCode;
+            }
+          }
+          
+          if (selectedFiles.length > 1) {
+            showModal(selectedFiles.length);
+          } else {
+            uploadMode = 'manual';
+            displaySelectedFiles();
+          }
+        } else {
+          showStatus('error', '❌ Please upload PDF files only');
+        }
+      }
+    });
+
+    // Success Modal Functions
+    function showSuccessModal(uploadedFiles) {
+      const modal = document.getElementById('successModal');
+      const message = document.getElementById('successMessage');
+      
+      if (uploadedFiles.length === 1) {
+        message.textContent = `Your book "${uploadedFiles[0]}" has been added to the library.`;
+      } else {
+        message.textContent = `${uploadedFiles.length} books have been successfully added to the library.`;
+      }
+      
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideSuccessModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    // Modal Button Actions
+    document.getElementById('viewDocumentBtn').addEventListener('click', () => {
+      window.location.href = 'OtherBooks.html';
+    });
+
+    document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
+      hideSuccessModal();
+      // Reset form
+      document.getElementById('uploadForm').reset();
+      selectedFiles = [];
+      displaySelectedFiles();
+      document.getElementById('uploadProgress').classList.add('hidden');
+      document.getElementById('uploadStatus').classList.add('hidden');
+      document.getElementById('uploadBtn').disabled = false;
+      bookTitleInput.disabled = false;
+      authorNameInput.disabled = false;
+      uploadMode = 'manual';
+      updateCategoryDisplay();
+    });
+
+    document.getElementById('goToLibraryBtn').addEventListener('click', () => {
+      window.location.href = 'OtherBooks.html';
+    });
+
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const uploadProgress = document.getElementById('uploadProgress');
+    
+    function showStatus(type, message) {
+      const styles = {
+        loading: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+        success: 'bg-green-500/20 text-green-400 border border-green-500/30',
+        error: 'bg-red-500/20 text-red-400 border border-red-500/30'
+      };
+      uploadStatus.className = `block mt-4 p-4 rounded-xl text-center text-sm font-medium ${styles[type]}`;
+      uploadStatus.innerHTML = type === 'loading' 
+        ? `<span class="inline-block animate-spin mr-2">⏳</span>${message}`
+        : message;
+    }
+
+    uploadForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const bookTitle = bookTitleInput.value.trim();
+      const authorName = authorNameInput.value.trim();
+      const bookDescription = document.getElementById('bookDescription').value.trim();
+      const files = Array.from(fileInput.files);
+      const customCategory = document.getElementById('customCategory').value.trim();
+      
+      const selectedCategoryCheckboxes = document.querySelectorAll('input[type="checkbox"]:checked');
+      const selectedCategories = Array.from(selectedCategoryCheckboxes).map(cb => cb.value);
+      
+      if (customCategory) {
+        selectedCategories.push(customCategory);
+      }
+      
+      if (uploadMode === 'manual' && (!bookTitle || !authorName)) {
+        showStatus('error', '❌ Please fill in all required fields');
+        return;
+      }
+      
+      if (files.length === 0) {
+        showStatus('error', '❌ Please select at least one PDF file');
+        return;
+      }
+      
+      if (selectedCategories.length === 0) {
+        showStatus('error', '❌ Please select at least one category');
+        return;
+      }
+      
+      for (const file of files) {
+        if (file.size > 500 * 1024 * 1024) {
+          showStatus('error', `❌ File "${file.name}" exceeds 500MB limit`);
+          return;
+        }
+      }
+      
+      uploadBtn.disabled = true;
+      uploadProgress.classList.remove('hidden');
+      
+      const progressBar = document.getElementById('progressBar');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressFileName = document.getElementById('progressFileName');
+      const uploadedCount = document.getElementById('uploadedCount');
+      const totalCount = document.getElementById('totalCount');
+      
+      totalCount.textContent = files.length;
+      
+      let successfulUploads = 0;
+      let failedUploads = 0;
+      const uploadResults = [];
+      
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          const fileNumber = i + 1;
+          
+          progressFileName.textContent = `${file.name}`;
+          showStatus('loading', `Uploading ${fileNumber} of ${files.length}...`);
+          
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Failed to read file'));
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.readAsDataURL(file);
+          });
+          
+          let finalTitle, finalAuthor;
+          const detectedCourse = detectCourseCode(file.name);
+          
+          if (uploadMode === 'auto') {
+            if (detectedCourse) {
+              finalTitle = detectedCourse;
+            } else {
+              finalTitle = file.name.replace(/\.pdf$/i, '');
+            }
+            finalAuthor = "Unknown Author";
+          } else {
+            finalTitle = bookTitle;
+            if (files.length > 1) {
+              finalTitle = `${bookTitle} - Part ${fileNumber}`;
+            }
+            finalAuthor = authorName;
+          }
+          
+          const formData = {
+            title: finalTitle,
+            author: finalAuthor,
+            fileName: file.name,
+            fileData: base64Data,
+            uploadDate: new Date().toISOString().split('T')[0],
+            categories: selectedCategories.join(', '),
+            description: bookDescription || 'No description provided'
+          };
+          
+          console.log(`📤 Uploading: ${finalTitle} by ${finalAuthor}`);
+          
+          try {
+            await fetch(GOOGLE_APPS_SCRIPT_URL, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: JSON.stringify(formData)
+            });
+            
+            successfulUploads++;
+            uploadedCount.textContent = successfulUploads;
+            uploadResults.push({ file: file.name, title: finalTitle, success: true });
+            
+            console.log(`✅ Success: ${finalTitle}`);
+            
+            const percentComplete = Math.round((fileNumber / files.length) * 100);
+            progressBar.style.width = percentComplete + '%';
+            progressPercent.textContent = percentComplete + '%';
+            
+          } catch (uploadError) {
+            console.error('Upload error for file:', file.name, uploadError);
+            failedUploads++;
+            uploadResults.push({ file: file.name, title: finalTitle, success: false });
+          }
+          
+          if (i < files.length - 1) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+          }
+        }
+        
+        progressBar.style.width = '100%';
+        progressPercent.textContent = '100%';
+        progressFileName.textContent = 'Upload Complete!';
+        
+        console.log('\n📊 Upload Summary:');
+        uploadResults.forEach(result => {
+          console.log(`${result.success ? '✅' : '❌'} ${result.title} (${result.file})`);
+        });
+        
+        if (failedUploads === 0) {
+          // Collect uploaded file names
+          const uploadedFileNames = uploadResults
+            .filter(r => r.success)
+            .map(r => r.title);
+          
+          // Show success modal immediately - NO redirect
+          setTimeout(() => {
+            document.getElementById('uploadProgress').classList.add('hidden');
+            document.getElementById('uploadStatus').classList.add('hidden');
+            showSuccessModal(uploadedFileNames);
+          }, 800);
+        } else {
+          showStatus('error', `⚠️ ${successfulUploads} succeeded, ${failedUploads} failed. Check console for details.`);
+          uploadBtn.disabled = false;
+        }
+        
+      } catch (error) {
+        console.error('Upload error:', error);
+        showStatus('error', '❌ Upload failed: ' + error.message);
+        uploadProgress.classList.remove('hidden');
+        uploadBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

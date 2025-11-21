@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin | RCFmouauLIB</title>
+    <link rel="icon" href="IMG/LOGO.png" />
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script defer src="/sw-unregister.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    <style>
+      body { font-family: 'Inter', sans-serif; }
+      .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400; }
+    </style>
+  </head>
+  <body class="bg-white dark:bg-[#0b1220] text-gray-900 dark:text-gray-100">
+    <div class="min-h-screen flex flex-col">
+      <header class="p-4 border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-[#0b1220]/80">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+          <h1 class="text-lg font-bold">Admin Panel</h1>
+          <div>
+            <button id="logoutBtn" class="px-3 py-2 rounded bg-red-600 text-white">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="flex-1 max-w-5xl mx-auto p-6 w-full">
+        <div id="adminOverlay" class="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
+          <div class="bg-white dark:bg-[#111827] p-6 rounded-xl w-full max-w-xl">
+            <h2 class="text-xl font-bold mb-4">Admin Access</h2>
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">Enter the admin password to manage subscribers and send notifications.</p>
+            <input id="adminPassword" type="password" class="w-full p-3 rounded border border-gray-200 dark:border-gray-700 mb-4" placeholder="Admin password">
+            <div class="flex justify-end gap-2">
+              <button id="adminCancel" class="px-4 py-2 rounded bg-gray-200 dark:bg-gray-700">Cancel</button>
+              <button id="adminEnter" class="px-4 py-2 rounded bg-blue-600 text-white">Enter</button>
+            </div>
+            <p id="adminMessage" class="mt-4 text-sm text-red-600 hidden">Incorrect password</p>
+          </div>
+        </div>
+
+        <section id="dashboard" class="hidden">
+          <h2 class="text-2xl font-bold mb-4">Subscribers</h2>
+          <div id="subsList" class="space-y-2"></div>
+          <div class="mt-6">
+            <h3 class="font-semibold mb-2">Send Notification</h3>
+            <textarea id="notifyMessage" class="w-full p-3 rounded border border-gray-200 dark:border-gray-700" rows="4" placeholder="Message to subscribers"></textarea>
+            <div class="mt-3 flex justify-end gap-2">
+              <button id="sendNot" class="px-4 py-2 rounded bg-green-600 text-white">Send</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const ADMIN_PASSWORD = 'letmein123';
+      const adminOverlay = document.getElementById('adminOverlay');
+      const adminEnter = document.getElementById('adminEnter');
+      const adminCancel = document.getElementById('adminCancel');
+      const adminMessage = document.getElementById('adminMessage');
+      const dashboard = document.getElementById('dashboard');
+      const subsList = document.getElementById('subsList');
+
+      adminEnter.addEventListener('click', () => {
+        const val = document.getElementById('adminPassword').value;
+        if (val === ADMIN_PASSWORD) {
+          adminOverlay.classList.add('hidden');
+          dashboard.classList.remove('hidden');
+          fetchSubscribers();
+        } else {
+          adminMessage.classList.remove('hidden');
+          setTimeout(() => adminMessage.classList.add('hidden'), 3000);
+        }
+      });
+
+      adminCancel.addEventListener('click', () => {
+        window.location.href = 'index.html';
+      });
+
+      async function fetchSubscribers() {
+        try {
+          const res = await fetch('https://script.google.com/macros/s/AKfycbx.../exec');
+          const data = await res.json();
+          subsList.innerHTML = '';
+          data.forEach(sub => {
+            const el = document.createElement('div');
+            el.className = 'p-3 rounded border border-gray-200 dark:border-gray-700 flex items-center justify-between';
+            el.innerHTML = `<div><strong>${sub.email}</strong><div class="text-sm text-gray-500">${sub.date}</div></div>`;
+            subsList.appendChild(el);
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      document.getElementById('sendNot').addEventListener('click', async () => {
+        const msg = document.getElementById('notifyMessage').value.trim();
+        if (!msg) return alert('Enter a message');
+        try {
+          await fetch('https://script.google.com/macros/s/AKfycbx.../exec?message=' + encodeURIComponent(msg));
+          alert('Notifications queued');
+        } catch (e) {
+          alert('Failed to send');
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Past Question | RCFMOUAU Digital Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <script defer src="/sw-unregister.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .form-select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1.5em 1.5em;
+      padding-right: 2.5rem;
+    }
+    body {
+      min-height: max(884px, 100dvh);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { 
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to { 
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+    .animate-scale-in {
+      animation: scaleIn 0.4s ease-out;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          },
+          fontFamily: {
+            "display": ["Lexend", "sans-serif"]
+          },
+          borderRadius: {
+            "DEFAULT": "0.5rem",
+            "lg": "1rem",
+            "xl": "1.5rem",
+            "full": "9999px"
+          },
+        },
+      },
+    }
+  </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <div class="relative flex min-h-screen w-full flex-col">
+    <!-- Top App Bar -->
+    <header class="flex shrink-0 items-center justify-between bg-background-light dark:bg-background-dark p-4 pb-2">
+      <button onclick="history.back()" class="text-slate-800 dark:text-white flex size-12 items-center justify-center">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-slate-800 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Upload Past Question</h1>
+      <div class="size-12 shrink-0"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 py-2 space-y-6">
+      <form id="uploadForm">
+        <!-- File Input Area -->
+        <div id="fileUploadArea" class="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-primary/50 dark:border-primary/30 px-6 py-10 cursor-pointer hover:border-primary/70 transition-colors">
+          <div class="flex size-16 items-center justify-center rounded-full bg-primary/20 text-primary">
+            <span class="material-symbols-outlined text-4xl">cloud_upload</span>
+          </div>
+          <div class="flex max-w-[480px] flex-col items-center gap-2 text-center">
+            <p class="text-slate-800 dark:text-white text-lg font-bold">Select your documents</p>
+            <p class="text-slate-500 dark:text-slate-400 text-sm font-normal">Tap to select multiple files from your device</p>
+          </div>
+          <button type="button" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-sm font-bold tracking-wide">
+            <span>Browse Files</span>
+          </button>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx" multiple required class="hidden" />
+
+        <!-- Selected Files List -->
+        <div id="selectedFiles" class="space-y-3 hidden"></div>
+
+        <!-- Form Fields -->
+        <div class="space-y-4 mt-6">
+          <!-- Course Code/Title -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Course Code/Title</p>
+            <input type="text" id="courseTitle" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal" placeholder="e.g., CHM 312 (optional if filename is clear)" />
+          </label>
+
+          <!-- Course Level -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Course Level</p>
+            <select id="courseLevel" class="form-select appearance-none w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 p-4 text-base font-normal leading-normal">
+              <option value="">Auto-detect from filename</option>
+              <option value="100 Level">100 Level</option>
+              <option value="200 Level">200 Level</option>
+              <option value="300 Level">300 Level</option>
+              <option value="400 Level">400 Level</option>
+              <option value="500 Level">500 Level</option>
+            </select>
+          </label>
+
+          <!-- Uploader Name -->
+          <label class="flex flex-col">
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Your Name (Optional)</p>
+            <input type="text" id="uploaderName" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal" placeholder="Anonymous" />
+          </label>
+        </div>
+
+        <!-- Upload Progress -->
+        <div id="uploadProgress" class="space-y-3 mt-6 hidden">
+          <div class="flex justify-between text-sm">
+            <span id="progressFileName" class="font-medium text-slate-800 dark:text-white">Preparing...</span>
+            <span id="progressPercent" class="text-slate-500 dark:text-slate-400">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
+            <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <p id="progressDetails" class="text-sm text-center text-slate-500 dark:text-slate-400">
+            Uploaded <span id="uploadedCount">0</span> of <span id="totalCount">0</span> files
+          </p>
+        </div>
+
+        <!-- Upload Status -->
+        <div id="uploadStatus" class="hidden mt-4 p-4 rounded-xl text-center text-sm font-medium"></div>
+
+        <!-- Debug Log -->
+        <div id="debugLog" class="hidden mt-4 p-4 bg-slate-900 rounded-xl max-h-64 overflow-y-auto text-xs font-mono space-y-1"></div>
+      </form>
+    </main>
+
+    <!-- Footer with CTA Buttons -->
+    <footer class="sticky bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800">
+      <button type="submit" form="uploadForm" id="uploadBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide disabled:opacity-50 disabled:cursor-not-allowed">
+        <span>Upload All</span>
+      </button>
+      <button type="button" onclick="history.back()" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide">
+        <span>Cancel</span>
+      </button>
+    </footer>
+
+    <!-- Admin Toggle -->
+    <button id="adminToggle" class="fixed bottom-24 right-4 bg-slate-900 text-slate-400 border border-slate-700 px-3 py-2 rounded-lg text-xs font-mono hover:bg-slate-800 hover:border-primary/50 transition-colors z-50">
+      Debug Log
+    </button>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark animate-fade-in">
+        <main class="flex flex-1 flex-col items-center justify-center p-6 text-center">
+          <div class="flex flex-col items-center gap-6 animate-scale-in">
+            <div class="flex size-24 items-center justify-center rounded-full bg-primary/20 text-primary">
+              <span class="material-symbols-outlined !text-6xl" style="font-variation-settings: 'FILL' 1">check_circle</span>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+              <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Upload Successful!</h1>
+              <p id="successMessage" class="max-w-xs text-base font-normal text-slate-500 dark:text-slate-400">Your documents have been added to the library.</p>
+            </div>
+          </div>
+        </main>
+        <footer class="sticky bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800">
+          <button id="viewDocumentBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide hover:bg-primary/90 transition-colors">
+            <span>View Documents</span>
+          </button>
+          <button id="uploadAnotherBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-base font-bold leading-normal tracking-wide hover:bg-primary/30 transition-colors">
+            <span>Upload Another</span>
+          </button>
+          <button id="goToLibraryBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+            <span>Go to Library</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbziD0CA0K5nQbJznicqr_iQi6lFQveMVzjHQx0gHcjI6FhN7Xm2cwK8OeXw5VADazkPhQ/exec';
+    
+    const debugLog = document.getElementById('debugLog');
+    let selectedFilesArray = [];
+    
+    function log(message, type = 'info') {
+      const div = document.createElement('div');
+      const colors = {
+        info: 'text-blue-400',
+        success: 'text-green-400',
+        error: 'text-red-400'
+      };
+      div.className = colors[type] || colors.info;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+      debugLog.appendChild(div);
+      debugLog.scrollTop = debugLog.scrollHeight;
+      console.log(message);
+    }
+    
+    function showStatus(type, message) {
+      const status = document.getElementById('uploadStatus');
+      const styles = {
+        loading: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+        success: 'bg-green-500/20 text-green-400 border border-green-500/30',
+        error: 'bg-red-500/20 text-red-400 border border-red-500/30'
+      };
+      status.className = `block mt-4 p-4 rounded-xl text-center text-sm font-medium ${styles[type]}`;
+      status.innerHTML = type === 'loading' 
+        ? `<span class="inline-block animate-spin mr-2">⏳</span>${message}`
+        : message;
+    }
+    
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const fileInput = document.getElementById('fileInput');
+    const selectedFilesContainer = document.getElementById('selectedFiles');
+    
+    fileUploadArea.addEventListener('click', () => fileInput.click());
+    
+    // Enhanced extraction function with improved level detection
+    function extractCourseInfo(filename) {
+      const nameWithoutExt = filename.replace(/\.(pdf|doc|docx)$/i, '');
+      
+      const courseMatch = nameWithoutExt.match(/([A-Z]{2,4})\s*(\d{3})/i);
+      const courseCode = courseMatch ? `${courseMatch[1]} ${courseMatch[2]}` : nameWithoutExt;
+      
+      let level = 'Unknown Level';
+      
+      if (courseMatch) {
+        const courseNumber = courseMatch[2];
+        const firstDigit = courseNumber.charAt(0);
+        
+        switch(firstDigit) {
+          case '1': level = '100 Level'; break;
+          case '2': level = '200 Level'; break;
+          case '3': level = '300 Level'; break;
+          case '4': level = '400 Level'; break;
+          case '5': level = '500 Level'; break;
+        }
+      } else {
+        if (/100|1st|first/i.test(nameWithoutExt)) level = '100 Level';
+        else if (/200|2nd|second/i.test(nameWithoutExt)) level = '200 Level';
+        else if (/300|3rd|third/i.test(nameWithoutExt)) level = '300 Level';
+        else if (/400|4th|fourth/i.test(nameWithoutExt)) level = '400 Level';
+        else if (/500|5th|fifth/i.test(nameWithoutExt)) level = '500 Level';
+      }
+      
+      return { courseCode, level };
+    }
+    
+    fileInput.addEventListener('change', (e) => {
+      selectedFilesArray = Array.from(e.target.files);
+      displaySelectedFiles();
+    });
+    
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+    
+    function displaySelectedFiles() {
+      selectedFilesContainer.innerHTML = '';
+      
+      if (selectedFilesArray.length === 0) {
+        selectedFilesContainer.classList.add('hidden');
+        return;
+      }
+      
+      const manualCourseTitle = document.getElementById('courseTitle').value.trim();
+      const manualCourseLevel = document.getElementById('courseLevel').value.trim();
+      
+      selectedFilesArray.forEach((file, index) => {
+        const { courseCode, level } = extractCourseInfo(file.name);
+        const displayTitle = manualCourseTitle || courseCode;
+        const displayLevel = manualCourseLevel || level;
+        
+        const fileItem = document.createElement('div');
+        fileItem.className = 'flex items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-4';
+        fileItem.innerHTML = `
+          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
+            <span class="material-symbols-outlined">description</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-slate-800 dark:text-white truncate">${file.name}</p>
+            <p class="text-sm text-slate-500 dark:text-slate-400">${formatFileSize(file.size)} | ${displayTitle} | ${displayLevel}</p>
+          </div>
+          <button type="button" class="text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors" data-index="${index}">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        `;
+        selectedFilesContainer.appendChild(fileItem);
+      });
+      
+      selectedFilesContainer.classList.remove('hidden');
+      
+      document.querySelectorAll('[data-index]').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const index = parseInt(this.getAttribute('data-index'));
+          selectedFilesArray.splice(index, 1);
+          displaySelectedFiles();
+          log(`Removed file at index ${index}`, 'info');
+        });
+      });
+      
+      log(`${selectedFilesArray.length} file(s) selected`, 'success');
+    }
+    
+    document.getElementById('courseTitle').addEventListener('input', displaySelectedFiles);
+    document.getElementById('courseLevel').addEventListener('change', displaySelectedFiles);
+    
+    // Admin toggle
+    document.getElementById('adminToggle').addEventListener('click', () => {
+      debugLog.classList.toggle('hidden');
+    });
+
+    // Success Modal Functions
+    function showSuccessModal(uploadedFiles) {
+      const modal = document.getElementById('successModal');
+      const message = document.getElementById('successMessage');
+      
+      if (uploadedFiles.length === 1) {
+        message.textContent = `Your document "${uploadedFiles[0]}" has been added to the library.`;
+      } else {
+        message.textContent = `${uploadedFiles.length} documents have been successfully added to the library.`;
+      }
+      
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function hideSuccessModal() {
+      const modal = document.getElementById('successModal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = 'auto';
+    }
+
+    // Modal Button Actions
+    document.getElementById('viewDocumentBtn').addEventListener('click', () => {
+      window.location.href = 'PastQuest.html';
+    });
+
+    document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
+      hideSuccessModal();
+      // Reset form
+      document.getElementById('uploadForm').reset();
+      selectedFilesArray = [];
+      displaySelectedFiles();
+      document.getElementById('uploadProgress').classList.add('hidden');
+      document.getElementById('uploadStatus').classList.add('hidden');
+      document.getElementById('uploadBtn').disabled = false;
+    });
+
+    document.getElementById('goToLibraryBtn').addEventListener('click', () => {
+      window.location.href = 'PastQuest.html';
+    });
+    
+    // Form submission
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (selectedFilesArray.length === 0) {
+        showStatus('error', '❌ No files selected');
+        return;
+      }
+      
+      debugLog.innerHTML = '';
+      debugLog.classList.remove('hidden');
+      
+      const uploadBtn = document.getElementById('uploadBtn');
+      const progressContainer = document.getElementById('uploadProgress');
+      const progressBar = document.getElementById('progressBar');
+      const progressPercent = document.getElementById('progressPercent');
+      const progressFileName = document.getElementById('progressFileName');
+      const uploadedCount = document.getElementById('uploadedCount');
+      const totalCount = document.getElementById('totalCount');
+      
+      uploadBtn.disabled = true;
+      progressContainer.classList.remove('hidden');
+      
+      totalCount.textContent = selectedFilesArray.length;
+      
+      log('🚀 Starting upload process...', 'info');
+      
+      const manualCourseTitle = document.getElementById('courseTitle').value.trim();
+      const manualCourseLevel = document.getElementById('courseLevel').value.trim();
+      const uploaderName = document.getElementById('uploaderName').value.trim();
+      
+      let successCount = 0;
+      let failCount = 0;
+      const uploadResults = [];
+      
+      for (let i = 0; i < selectedFilesArray.length; i++) {
+        const file = selectedFilesArray[i];
+        const { courseCode, level } = extractCourseInfo(file.name);
+        
+        const finalTitle = manualCourseTitle || courseCode;
+        const finalLevel = manualCourseLevel || level;
+        
+        const fileNumber = i + 1;
+        const percentComplete = Math.round(((i) / selectedFilesArray.length) * 100);
+        progressBar.style.width = percentComplete + '%';
+        progressPercent.textContent = percentComplete + '%';
+        progressFileName.textContent = file.name;
+        
+        log(`\n📤 [${fileNumber}/${selectedFilesArray.length}] Uploading: ${file.name}`, 'info');
+        log(`📋 Course: ${finalTitle} (${finalLevel})`, 'info');
+        log(`📦 Size: ${formatFileSize(file.size)}`, 'info');
+        
+        showStatus('loading', `Uploading ${fileNumber} of ${selectedFilesArray.length}...`);
+        
+        try {
+          log('📖 Reading file...', 'info');
+          const base64Data = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error('Failed to read file'));
+            reader.onload = () => resolve(reader.result.split(',')[1]);
+            reader.readAsDataURL(file);
+          });
+          
+          log('✓ File read successfully', 'success');
+          
+          const uploadData = {
+            title: finalTitle,
+            author: finalLevel,
+            fileName: file.name,
+            fileData: base64Data,
+            uploadDate: new Date().toISOString().split('T')[0],
+            description: uploaderName ? `Uploaded by ${uploaderName}` : 'Anonymous upload'
+          };
+          
+          log('🌐 Sending to server...', 'info');
+          
+          await fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(uploadData)
+          });
+          
+          log(`✅ File ${fileNumber} uploaded successfully`, 'success');
+          successCount++;
+          uploadedCount.textContent = successCount;
+          uploadResults.push({ file: file.name, title: finalTitle, success: true });
+          
+          await new Promise(resolve => setTimeout(resolve, 500));
+          
+        } catch (error) {
+          log(`❌ Error uploading file ${fileNumber}: ${error.message}`, 'error');
+          failCount++;
+          uploadResults.push({ file: file.name, title: finalTitle, success: false });
+        }
+      }
+      
+      progressBar.style.width = '100%';
+      progressPercent.textContent = '100%';
+      progressFileName.textContent = 'Upload Complete!';
+      
+      log('\n📊 Upload Summary:', 'info');
+      uploadResults.forEach(result => {
+        log(`${result.success ? '✅' : '❌'} ${result.title} (${result.file})`, result.success ? 'success' : 'error');
+      });
+      
+      if (failCount === 0) {
+        log(`\n🎉 Upload complete: ${successCount} successful`, 'success');
+        
+        // Collect uploaded file names
+        const uploadedFileNames = uploadResults
+          .filter(r => r.success)
+          .map(r => r.file);
+        
+        // Show success modal immediately - NO redirect
+        setTimeout(() => {
+          document.getElementById('uploadProgress').classList.add('hidden');
+          document.getElementById('uploadStatus').classList.add('hidden');
+          showSuccessModal(uploadedFileNames);
+        }, 800);
+      } else {
+        showStatus('error', `⚠️ ${successCount} succeeded, ${failCount} failed. Check log for details.`);
+        log(`\n⚠️ Upload complete: ${successCount} successful, ${failCount} failed`, 'error');
+        uploadBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -66,44 +66,43 @@ self.addEventListener('activate', (event) => {
 
 // Fetch - Network first, fallback to cache
 self.addEventListener('fetch', (event) => {
-  // Skip non-http requests
-  if (!event.request.url.startsWith('http')) {
-    return;
-  }
+  try {
+    const requestUrl = new URL(event.request.url);
 
-  event.respondWith(
-    fetch(event.request)
-      .then((response) => {
-        // Cache successful responses
-        if (response && response.status === 200) {
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, responseClone);
-          });
-        }
-        return response;
-      })
-      .catch(() => {
-        // Network failed, try cache
-        return caches.match(event.request)
-          .then((cachedResponse) => {
-            if (cachedResponse) {
-              return cachedResponse;
-            }
-            
-            // For navigation, return index
-            if (event.request.mode === 'navigate') {
-              return caches.match('/index.html');
-            }
-            
-            // Return offline response
-            return new Response('Offline', {
-              status: 503,
-              statusText: 'Service Unavailable'
+    // Only handle same-origin requests in the service worker. Let cross-origin
+    // requests (CDNs, analytics, fonts) go directly to network to avoid
+    // returning an 'Offline' text response for missing external assets.
+    if (requestUrl.origin !== self.location.origin) {
+      return event.respondWith(fetch(event.request));
+    }
+
+    // Network-first for same-origin requests, fallback to cache.
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          // Cache successful responses for offline use
+          if (response && response.status === 200) {
+            const responseClone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(event.request, responseClone);
             });
+          }
+          return response;
+        })
+        .catch(() => {
+          return caches.match(event.request).then((cachedResponse) => {
+            if (cachedResponse) return cachedResponse;
+            // For navigation requests, return cached index.html if available
+            if (event.request.mode === 'navigate') return caches.match('/index.html');
+            // If nothing found, return a generic Response with Service Unavailable
+            return new Response('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
           });
-      })
-  );
+        })
+    );
+  } catch (err) {
+    // If URL parsing fails for whatever reason, fall back to a normal fetch
+    return event.respondWith(fetch(event.request));
+  }
 });
 
 // Handle skip waiting message

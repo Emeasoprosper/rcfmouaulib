@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photos - RCF MOUAU Library</title>
+    <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+    <link rel="preconnect" href="https://cdn.tailwindcss.com">
+    <!-- Resource hints & SW unregister helper -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <script defer src="/sw-unregister.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</html></body><!-- trimmed -->                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        /* Toast notification */
+        .toast-enter {
+            animation: toastSlide 0.3s ease-out;
+        }
+        
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+        
+        /* Pagination at bottom */
+       .pagination-wrapper {
+            margin-top: 32px;
+            margin-bottom: 20px;
+            padding: 16px;
+        }
+        
+        .dark .pagination-wrapper {
+            background: rgba(16, 22, 34, 0.95);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+            from {            animation: modalEnter 0.3s ease-out;
+        }
+        
+        @keyframes modalEnter {            to { opacity: 1; }
+        }
+        
+        /* Modal animations */
+        .modal-enter {            from { opacity: 0; }            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {            100% { background-position: -200% 0; }
+        }
+        
+        .photo-loaded {            0% { background-position: 200% 0; }            background-size: 200% 100%;
+        }
+        
+        @keyframes shimmer {            background: linear-gradient(90deg, #1a1f2e 25%, #2a3041 50%, #1a1f2e 75%);            animation: shimmer 1.5s infinite;
+        }
+        
+        .dark .skeleton {            background-size: 200% 100%;            background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);        
+        /* Skeleton loader */
+        .skeleton {            padding-bottom: 80px;
+        }            min-height: 100vh;            font-family: 'Plus Jakarta Sans', sans-serif;        
+        body {        }            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;        .material-symbols-outlined {    
+    <style>    </script>        }            },                },                    },                        "display": ["Plus Jakarta Sans", "sans-serif"]                    fontFamily: {                    },                        "background-dark": "#101622",                        "background-light": "#f6f6f8",                        "primary": "#2b6cee",                    colors: {                extend: {            theme: {            darkMode: "class",        tailwind.config = {    <script>

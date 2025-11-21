@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Video | RCFMOUAU Digital Library</title>
   <link rel="icon" type="image/png" href="IMG/LOGO.png" />
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <!-- Resource hints & SW unregister helper -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <script defer src="/sw-unregister.js"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
   <style>
@@ -45,6 +48,7 @@
       animation: scaleIn 0.4s ease-out;
     }
   </style>
+  <script src="/app-ready.js" defer></script>
   <script>
     tailwind.config = {
       darkMode: "class",
@@ -224,10 +228,32 @@
 
     const fileUploadArea = document.getElementById('fileUploadArea');
     const fileInput = document.getElementById('fileInput');
+
+    // Buffer uploads until the app is fully ready
+    const uploadBtnEl = document.getElementById('uploadBtn');
+    if (uploadBtnEl) uploadBtnEl.disabled = true;
+    if (fileUploadArea) fileUploadArea.classList.add('opacity-60', 'pointer-events-none');
+    if (fileInput) fileInput.disabled = true;
+    if (window.waitForAppReady) {
+      waitForAppReady().then(() => {
+        if (uploadBtnEl) uploadBtnEl.disabled = false;
+        if (fileUploadArea) fileUploadArea.classList.remove('opacity-60', 'pointer-events-none');
+        if (fileInput) fileInput.disabled = false;
+        console.log('✅ App ready — video uploads enabled');
+      });
+    } else {
+      setTimeout(() => {
+        if (uploadBtnEl) uploadBtnEl.disabled = false;
+        if (fileUploadArea) fileUploadArea.classList.remove('opacity-60', 'pointer-events-none');
+        if (fileInput) fileInput.disabled = false;
+      }, 10000);
+    }
     const selectedFileDisplay = document.getElementById('selectedFileDisplay');
     const videoPreview = document.getElementById('videoPreview');
     const previewVideo = document.getElementById('previewVideo');
     let currentFile = null;
+
+    // (upload gating handled above once by app-ready)
 
     fileUploadArea.addEventListener('click', () => fileInput.click());
 
