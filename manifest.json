@@ -1,29 +1,127 @@
 {
   "name": "RCF MOUAU Digital Library",
-  "short_name": "RCFmouauLIB",
-  "description": "Digital Library for RCF MOUAU — books, sermons, and past questions.",
+  "short_name": "RCF Library",
+  "description": "Digital Library for MOUAU Students - Books, Past Questions, Sermons & More",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#ffffff",
-  "theme_color": "#2a4d8f",
+  "background_color": "#002366",
+  "theme_color": "#002366",
+  "categories": ["education", "books", "library"],
+  "lang": "en-NG",
+  "dir": "ltr",
   "icons": [
     {
-      "src": "/IMG/icon-192.png",
-      "sizes": "192x192",
+      "src": "/IMG/LOGO.png",
+      "sizes": "72x72",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/IMG/icon-512.png",
+      "src": "/IMG/LOGO.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any badge"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any badge"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any badge"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any badge"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any badge"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "384x384",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/IMG/LOGO.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/IMG/LOGO.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
-  "categories": ["education", "books", "library"],
-  "lang": "en-US",
-  "dir": "ltr",
+  "screenshots": [
+    {
+      "src": "/IMG/HeroImage.jpg",
+      "sizes": "540x720",
+      "type": "image/jpeg",
+      "form_factor": "narrow"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Past Questions",
+      "short_name": "Past Q",
+      "description": "Access past questions",
+      "url": "/PastQuest.html",
+      "icons": [
+        {
+          "src": "/IMG/LOGO.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Books",
+      "short_name": "Books",
+      "description": "Browse books",
+      "url": "/OtherBooks.html",
+      "icons": [
+        {
+          "src": "/IMG/LOGO.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Audios",
+      "short_name": "Audio",
+      "description": "Listen to sermons",
+      "url": "/Audios.html",
+      "icons": [
+        {
+          "src": "/IMG/LOGO.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
   "prefer_related_applications": false
 }

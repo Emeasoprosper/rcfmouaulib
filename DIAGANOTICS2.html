@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>News Diagnostics</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    padding: 20px;
+    background: #f5f5f5;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+  h1 { color: #333; margin-bottom: 24px; }
+  h2 { color: #555; margin-bottom: 16px; font-size: 18px; }
+  .status { 
+    padding: 12px 16px; 
+    border-radius: 8px; 
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .success { background: #d4edda; color: #155724; border-left: 4px solid #28a745; }
+  .error { background: #f8d7da; color: #721c24; border-left: 4px solid #dc3545; }
+  .warning { background: #fff3cd; color: #856404; border-left: 4px solid #ffc107; }
+  .info { background: #d1ecf1; color: #0c5460; border-left: 4px solid #17a2b8; }
+  button {
+    background: #007bff;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    margin-right: 8px;
+    margin-bottom: 8px;
+  }
+  button:hover { background: #0056b3; }
+  button:disabled { background: #ccc; cursor: not-allowed; }
+  pre {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 12px;
+    border: 1px solid #dee2e6;
+  }
+  .spinner {
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #007bff;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  .article-card {
+    background: #f8f9fa;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border-left: 4px solid #007bff;
+  }
+  .article-title { font-weight: 600; color: #333; margin-bottom: 8px; }
+  .article-meta { font-size: 13px; color: #666; }
+  .badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-right: 8px;
+  }
+  .badge-active { background: #28a745; color: white; }
+  .badge-draft { background: #6c757d; color: white; }
+  .badge-visible { background: #17a2b8; color: white; }
+  .badge-hidden { background: #dc3545; color: white; }
+</style>
+</head>
+<body>
+
+<h1>🔍 News System Diagnostics</h1>
+
+<div class="card">
+  <h2>1. Database Connection</h2>
+  <div id="connectionStatus">
+    <div class="spinner"></div> Testing connection...
+  </div>
+  <button onclick="testConnection()">Re-test Connection</button>
+</div>
+
+<div class="card">
+  <h2>2. Table Structure</h2>
+  <div id="tableStatus">
+    <div class="spinner"></div> Checking table...
+  </div>
+  <button onclick="checkTable()">Check Table</button>
+</div>
+
+<div class="card">
+  <h2>3. News Articles</h2>
+  <div id="articlesStatus">
+    <div class="spinner"></div> Loading articles...
+  </div>
+  <button onclick="loadArticles()">Reload Articles</button>
+  <button onclick="createTestArticle()">Create Test Article</button>
+</div>
+
+<div class="card">
+  <h2>4. Schedule Visibility Test</h2>
+  <div id="scheduleTest">
+    <p class="info">Click "Test Schedules" to check visibility logic</p>
+  </div>
+  <button onclick="testSchedules()">Test Schedules</button>
+</div>
+
+<div class="card">
+  <h2>5. RLS Policies</h2>
+  <div id="rlsStatus">
+    <p class="info">Checking Row Level Security...</p>
+  </div>
+  <button onclick="checkRLS()">Check RLS</button>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://srmipiwjzcbddlanmipt.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNybWlwaXdqemNiZGRsYW5taXB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ5NDU5ODEsImV4cCI6MjA4MDUyMTk4MX0.K69qmwxVhri_HtAbGXOKnSq1zx_50om3Nb5CMSf4pDM';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Auto-run diagnostics on load
+window.addEventListener('load', async () => {
+  await testConnection();
+  await checkTable();
+  await loadArticles();
+  await checkRLS();
+});
+
+async function testConnection() {
+  const status = document.getElementById('connectionStatus');
+  status.innerHTML = '<div class="spinner"></div> Testing...';
+  
+  try {
+    const { data, error } = await supabase.from('news').select('count', { count: 'exact', head: true });
+    
+    if (error) throw error;
+    
+    status.innerHTML = `<div class="status success">✅ <strong>Connection successful!</strong><br>Database is reachable</div>`;
+  } catch (error) {
+    status.innerHTML = `<div class="status error">❌ <strong>Connection failed!</strong><br>${error.message}</div>`;
+  }
+}
+
+async function checkTable() {
+  const status = document.getElementById('tableStatus');
+  status.innerHTML = '<div class="spinner"></div> Checking...';
+  
+  try {
+    // Try to get table info
+    const { data, error } = await supabase.from('news').select('*').limit(1);
+    
+    if (error) {
+      if (error.message.includes('does not exist')) {
+        status.innerHTML = `<div class="status error">❌ <strong>Table doesn't exist!</strong><br>The 'news' table is not found in your database.<br><br><strong>Fix:</strong> Create the table with this SQL:<br><pre>CREATE TABLE news (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  content TEXT NOT NULL,
+  category TEXT,
+  image_url TEXT,
+  external_link TEXT,
+  status TEXT DEFAULT 'draft',
+  schedule_data JSONB,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);</pre></div>`;
+        return;
+      }
+      throw error;
+    }
+    
+    // Check columns
+    const requiredColumns = ['id', 'title', 'content', 'status', 'created_at'];
+    const sample = data[0] || {};
+    const presentColumns = Object.keys(sample);
+    const missingColumns = requiredColumns.filter(col => !presentColumns.includes(col));
+    
+    if (missingColumns.length > 0) {
+      status.innerHTML = `<div class="status warning">⚠️ <strong>Missing columns:</strong><br>${missingColumns.join(', ')}<br><br>Present columns: ${presentColumns.join(', ')}</div>`;
+    } else {
+      status.innerHTML = `<div class="status success">✅ <strong>Table structure looks good!</strong><br>Columns: ${presentColumns.join(', ')}</div>`;
+    }
+  } catch (error) {
+    status.innerHTML = `<div class="status error">❌ <strong>Error:</strong><br>${error.message}</div>`;
+  }
+}
+
+async function loadArticles() {
+  const status = document.getElementById('articlesStatus');
+  status.innerHTML = '<div class="spinner"></div> Loading...';
+  
+  try {
+    const { data: allArticles, error: allError } = await supabase
+      .from('news')
+      .select('*')
+      .order('created_at', { ascending: false });
+    
+    if (allError) throw allError;
+    
+    const { data: activeArticles, error: activeError } = await supabase
+      .from('news')
+      .select('*')
+      .eq('status', 'active')
+      .order('created_at', { ascending: false });
+    
+    if (activeError) throw activeError;
+    
+    let html = `<div class="status info">📊 <strong>Total Articles:</strong> ${allArticles.length}<br><strong>Active:</strong> ${activeArticles.length} | <strong>Draft:</strong> ${allArticles.length - activeArticles.length}</div>`;
+    
+    if (allArticles.length === 0) {
+      html += `<div class="status warning">⚠️ <strong>No articles found!</strong><br>Your database is empty. Create a test article to continue.</div>`;
+    } else {
+      html += '<h3 style="margin: 16px 0 12px 0; color: #555;">Articles:</h3>';
+      
+      allArticles.forEach(article => {
+        const isVisible = isArticleVisible(article);
+        html += `
+          <div class="article-card">
+            <div class="article-title">${escapeHtml(article.title)}</div>
+            <div class="article-meta">
+              <span class="badge ${article.status === 'active' ? 'badge-active' : 'badge-draft'}">${article.status.toUpperCase()}</span>
+              <span class="badge ${isVisible ? 'badge-visible' : 'badge-hidden'}">${isVisible ? 'VISIBLE' : 'HIDDEN'}</span>
+              <br>
+              Category: ${article.category || 'None'}<br>
+              Created: ${new Date(article.created_at).toLocaleString()}<br>
+              ${article.schedule_data ? `Schedule: ${getScheduleInfo(article.schedule_data)}` : 'No schedule'}
+            </div>
+          </div>
+        `;
+      });
+      
+      if (activeArticles.length === 0) {
+        html += `<div class="status warning">⚠️ <strong>No active articles!</strong><br>All your articles are in draft status. Change status to 'active' to show them.</div>`;
+      } else {
+        const visibleCount = activeArticles.filter(isArticleVisible).length;
+        if (visibleCount === 0) {
+          html += `<div class="status warning">⚠️ <strong>No visible articles!</strong><br>You have ${activeArticles.length} active articles, but they're all hidden by schedules.<br><br>Check your schedule settings or current time.</div>`;
+        } else {
+          html += `<div class="status success">✅ <strong>${visibleCount} articles are visible now!</strong></div>`;
+        }
+      }
+    }
+    
+    status.innerHTML = html;
+  } catch (error) {
+    status.innerHTML = `<div class="status error">❌ <strong>Error loading articles:</strong><br>${error.message}</div>`;
+  }
+}
+
+function isArticleVisible(article) {
+  if (!article.schedule_data) return true;
+  
+  try {
+    const schedule = typeof article.schedule_data === 'string' 
+      ? JSON.parse(article.schedule_data) 
+      : article.schedule_data;
+    
+    const now = new Date();
+    
+    if (schedule.type === 'one-time') {
+      if (schedule.start_date && schedule.start_time) {
+        const startDateTime = new Date(`${schedule.start_date}T${schedule.start_time}`);
+        if (now < startDateTime) return false;
+        
+        if (schedule.end_date && schedule.end_time) {
+          const endDateTime = new Date(`${schedule.end_date}T${schedule.end_time}`);
+          if (now > endDateTime) return false;
+        }
+      }
+      return true;
+    } 
+    else if (schedule.type === 'recurring') {
+      const currentDay = now.getDay();
+      const currentMinutes = now.getHours() * 60 + now.getMinutes();
+      
+      const [startHour, startMin] = (schedule.start_time || '00:00').split(':').map(Number);
+      const [endHour, endMin] = (schedule.end_time || '23:59').split(':').map(Number);
+      
+      const startMinutes = startHour * 60 + startMin;
+      const endMinutes = endHour * 60 + endMin;
+      
+      const isDaySelected = schedule.days && schedule.days.includes(currentDay);
+      
+      if (schedule.hide_on_days) {
+        if (isDaySelected && currentMinutes >= startMinutes && currentMinutes < endMinutes) {
+          return false;
+        }
+        return true;
+      } else {
+        if (!isDaySelected) return false;
+        if (currentMinutes < startMinutes || currentMinutes > endMinutes) return false;
+        return true;
+      }
+    }
+    
+    return true;
+  } catch (e) {
+    return true;
+  }
+}
+
+function getScheduleInfo(scheduleData) {
+  try {
+    const schedule = typeof scheduleData === 'string' ? JSON.parse(scheduleData) : scheduleData;
+    
+    if (schedule.type === 'one-time') {
+      let info = schedule.start_date ? `${schedule.start_date} ${schedule.start_time || ''}` : 'Always active';
+      if (schedule.end_date) {
+        info += ` to ${schedule.end_date} ${schedule.end_time || ''}`;
+      }
+      return info;
+    } else if (schedule.type === 'recurring') {
+      const days = schedule.days ? schedule.days.map(d => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d]).join(',') : 'None';
+      return `${schedule.hide_on_days ? 'Hide' : 'Show'} on ${days} (${schedule.start_time || '00:00'}-${schedule.end_time || '23:59'})`;
+    }
+    
+    return 'Unknown';
+  } catch {
+    return 'Invalid';
+  }
+}
+
+async function createTestArticle() {
+  const status = document.getElementById('articlesStatus');
+  
+  try {
+    const testArticle = {
+      title: `Test Article - ${new Date().toLocaleTimeString()}`,
+      description: 'This is a test article created by the diagnostics tool',
+      content: 'This is test content. You can delete this article from the management panel.',
+      category: 'Technology',
+      status: 'active',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    
+    const { data, error } = await supabase.from('news').insert([testArticle]).select();
+    
+    if (error) throw error;
+    
+    status.innerHTML = `<div class="status success">✅ <strong>Test article created!</strong><br>ID: ${data[0].id}</div>`;
+    
+    setTimeout(loadArticles, 1000);
+  } catch (error) {
+    status.innerHTML = `<div class="status error">❌ <strong>Failed to create test article:</strong><br>${error.message}<br><br>This usually means you don't have insert permissions. Check RLS policies.</div>`;
+  }
+}
+
+async function testSchedules() {
+  const status = document.getElementById('scheduleTest');
+  status.innerHTML = '<div class="spinner"></div> Testing...';
+  
+  const now = new Date();
+  const tests = [
+    {
+      name: 'No Schedule (Always Visible)',
+      schedule: null,
+      expected: true
+    },
+    {
+      name: 'Future One-Time (Should be Hidden)',
+      schedule: {
+        type: 'one-time',
+        start_date: new Date(now.getTime() + 24*60*60*1000).toISOString().split('T')[0],
+        start_time: '10:00'
+      },
+      expected: false
+    },
+    {
+      name: 'Past One-Time (Should be Visible)',
+      schedule: {
+        type: 'one-time',
+        start_date: new Date(now.getTime() - 24*60*60*1000).toISOString().split('T')[0],
+        start_time: '10:00'
+      },
+      expected: true
+    },
+    {
+      name: 'Current Day Recurring',
+      schedule: {
+        type: 'recurring',
+        days: [now.getDay()],
+        start_time: '00:00',
+        end_time: '23:59',
+        hide_on_days: false
+      },
+      expected: true
+    }
+  ];
+  
+  let html = '<h3 style="margin: 16px 0 12px 0; color: #555;">Schedule Tests:</h3>';
+  
+  tests.forEach(test => {
+    const article = { schedule_data: JSON.stringify(test.schedule) };
+    const result = isArticleVisible(article);
+    const passed = result === test.expected;
+    
+    html += `
+      <div class="status ${passed ? 'success' : 'error'}">
+        ${passed ? '✅' : '❌'} <strong>${test.name}</strong><br>
+        Expected: ${test.expected ? 'Visible' : 'Hidden'} | Got: ${result ? 'Visible' : 'Hidden'}
+      </div>
+    `;
+  });
+  
+  status.innerHTML = html;
+}
+
+async function checkRLS() {
+  const status = document.getElementById('rlsStatus');
+  status.innerHTML = '<div class="spinner"></div> Checking...';
+  
+  try {
+    // Test read access
+    const { data: readData, error: readError } = await supabase.from('news').select('id').limit(1);
+    
+    // Test write access
+    const testArticle = {
+      title: 'RLS Test',
+      content: 'Test',
+      status: 'draft'
+    };
+    const { data: writeData, error: writeError } = await supabase.from('news').insert([testArticle]).select();
+    
+    // Clean up test
+    if (writeData && writeData[0]) {
+      await supabase.from('news').delete().eq('id', writeData[0].id);
+    }
+    
+    let html = '';
+    
+    if (readError) {
+      html += `<div class="status error">❌ <strong>Read access denied!</strong><br>${readError.message}<br><br>You need to enable RLS policies for SELECT.</div>`;
+    } else {
+      html += `<div class="status success">✅ <strong>Read access OK</strong></div>`;
+    }
+    
+    if (writeError) {
+      html += `<div class="status warning">⚠️ <strong>Write access denied</strong><br>${writeError.message}<br><br>This is OK for viewing news, but you won't be able to create articles.</div>`;
+    } else {
+      html += `<div class="status success">✅ <strong>Write access OK</strong></div>`;
+    }
+    
+    html += `<div class="status info">
+      <strong>Recommended RLS Policy:</strong><br>
+      <pre>-- Allow public to read active news
+CREATE POLICY "Public read active news"
+ON news FOR SELECT
+USING (status = 'active');
+
+-- Allow authenticated users to manage news
+CREATE POLICY "Authenticated manage news"
+ON news FOR ALL
+USING (auth.role() = 'authenticated');</pre>
+    </div>`;
+    
+    status.innerHTML = html;
+  } catch (error) {
+    status.innerHTML = `<div class="status error">❌ <strong>RLS check failed:</strong><br>${error.message}</div>`;
+  }
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+console.log('✅ Diagnostics tool loaded');
+</script>
+
+</body>
+</html>

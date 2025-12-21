@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Pending Uploads | Admin Panel</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    body {
+      min-height: 100vh;
+      font-family: 'Lexend', sans-serif;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .upload-card {
+      animation: slideIn 0.3s ease;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark">
+  <div class="relative flex min-h-screen w-full flex-col">
+    <!-- Header -->
+    <header class="flex shrink-0 items-center justify-between bg-background-light dark:bg-background-dark p-4 border-b border-slate-200 dark:border-slate-800">
+      <button onclick="history.back()" class="text-slate-800 dark:text-white flex size-12 items-center justify-center">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-slate-800 dark:text-white text-lg font-bold flex-1 text-center">Review Pending Uploads</h1>
+      <div class="size-12"></div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 max-w-6xl mx-auto w-full">
+      <!-- Stats -->
+      <div class="bg-primary/10 rounded-xl p-4 mb-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-slate-600 dark:text-slate-400 text-sm">Pending Uploads</p>
+            <p id="pendingCount" class="text-2xl font-bold text-primary">Loading...</p>
+          </div>
+          <button onclick="loadPendingUploads()" class="flex items-center gap-2 px-4 py-2 bg-primary text-black rounded-lg font-semibold hover:bg-primary/90 transition-colors">
+            <span class="material-symbols-outlined">refresh</span>
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+        <p class="text-slate-600 dark:text-slate-400 mt-4">Loading pending uploads...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-12">
+        <div class="text-6xl mb-4">✅</div>
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">All Caught Up!</h2>
+        <p class="text-slate-600 dark:text-slate-400">No pending uploads to review</p>
+      </div>
+
+      <!-- Pending Uploads List -->
+      <div id="uploadsList" class="space-y-4"></div>
+    </main>
+
+    <!-- Preview Modal -->
+    <div id="previewModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+      <div class="bg-white dark:bg-slate-900 rounded-xl max-w-6xl w-full max-h-[95vh] overflow-hidden flex flex-col">
+        <!-- Modal Header -->
+        <div class="sticky top-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 p-4 flex items-center justify-between">
+          <h2 class="text-xl font-bold text-slate-800 dark:text-white">Upload Preview</h2>
+          <button onclick="closePreview()" class="text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        
+        <!-- Modal Content -->
+        <div class="flex-1 overflow-y-auto">
+          <div id="previewContent" class="p-6"></div>
+        </div>
+
+        <!-- Modal Actions -->
+        <div id="previewActions" class="sticky bottom-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 p-4 flex gap-3 justify-end"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzodXA0uEhsZ1b8G3MF6lV8wyOqAJL3CiFaghK_oaCD-txgmiGqUaS-izw1cyb1O7pB/exec'; // ← Update this
+
+    let currentPreviewUpload = null;
+
+    // Check admin access
+    async function checkAdminAccess() {
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      
+      if (!userEmail) {
+        alert('❌ Please sign in first');
+        window.location.href = 'SignIn.html';
+        return false;
+      }
+
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'checkIfAdmin',
+            email: userEmail
+          })
+        });
+
+        const result = await response.json();
+        
+        if (!result.isAdmin) {
+          alert('❌ Unauthorized: Admin access required');
+          window.location.href = 'index.html';
+          return false;
+        }
+
+        return true;
+      } catch (error) {
+        console.error('Admin check error:', error);
+        alert('❌ Error checking admin status');
+        return false;
+      }
+    }
+
+    // Load pending uploads
+    async function loadPendingUploads() {
+      const isAdmin = await checkAdminAccess();
+      if (!isAdmin) return;
+
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('emptyState').classList.add('hidden');
+      document.getElementById('uploadsList').innerHTML = '';
+
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'getPendingUploads',
+            requesterEmail: userEmail
+          })
+        });
+
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.error);
+        }
+
+        const uploads = result.pendingUploads || [];
+        
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('pendingCount').textContent = uploads.length;
+
+        if (uploads.length === 0) {
+          document.getElementById('emptyState').classList.remove('hidden');
+          return;
+        }
+
+        renderUploads(uploads);
+
+      } catch (error) {
+        console.error('Load error:', error);
+        document.getElementById('loadingState').classList.add('hidden');
+        alert('❌ Failed to load pending uploads: ' + error.message);
+      }
+    }
+
+    // Render uploads
+    function renderUploads(uploads) {
+      const container = document.getElementById('uploadsList');
+      
+      container.innerHTML = uploads.map(upload => `
+        <div class="upload-card bg-white dark:bg-slate-900 rounded-xl p-6 border border-slate-200 dark:border-slate-700 hover:border-primary dark:hover:border-primary transition-all">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-primary">
+                  ${getIconForType(upload.type)}
+                </span>
+                <span class="text-xs font-bold text-primary uppercase">${upload.type}</span>
+                ${upload.fileSize ? `<span class="text-xs text-slate-500 dark:text-slate-400">• ${upload.fileSize}</span>` : ''}
+              </div>
+              <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1">${upload.title}</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mb-2">by ${upload.author}</p>
+              <div class="flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-400">
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">person</span>
+                  ${upload.uploaderEmail}
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">schedule</span>
+                  ${new Date(upload.uploadDate).toLocaleString()}
+                </div>
+                <div class="flex items-center gap-1">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">attachment</span>
+                  ${upload.fileName}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${upload.categories ? `
+          <div class="mb-4">
+            <div class="flex flex-wrap gap-2">
+              ${upload.categories.split(',').map(cat => `
+                <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">${cat.trim()}</span>
+              `).join('')}
+            </div>
+          </div>
+          ` : ''}
+
+          ${upload.description ? `
+          <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">${upload.description}</p>
+          ` : ''}
+
+          <div class="flex flex-wrap gap-3">
+            <button 
+              onclick='previewUpload(${JSON.stringify(upload).replace(/'/g, "&apos;")})'
+              class="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg font-semibold hover:bg-blue-600 transition-colors"
+            >
+              <span class="material-symbols-outlined">visibility</span>
+              Preview File
+            </button>
+            <button 
+              onclick='approveUpload("${upload.uploadId}")'
+              class="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg font-semibold hover:bg-green-600 transition-colors"
+            >
+              <span class="material-symbols-outlined">check_circle</span>
+              Approve
+            </button>
+            <button 
+              onclick='rejectUpload("${upload.uploadId}")'
+              class="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-colors"
+            >
+              <span class="material-symbols-outlined">cancel</span>
+              Reject
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getIconForType(type) {
+      const icons = {
+        video: 'videocam',
+        audio: 'audiotrack',
+        book: 'menu_book',
+        pastquest: 'description'
+      };
+      return icons[type] || 'description';
+    }
+
+    // Preview upload with embedded file viewer
+    function previewUpload(upload) {
+      currentPreviewUpload = upload;
+      
+      // Create button to open file in Google Drive
+            const fileEmbed = `
+            <div class="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-slate-800 dark:to-slate-700 rounded-lg p-8 mb-6 text-center">
+                <div class="text-6xl mb-4">📁</div>
+                <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2">Preview File in Google Drive</h3>
+                <p class="text-slate-600 dark:text-slate-400 mb-6">Click below to open and review this file directly in Google Drive</p>
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <a 
+                    href="https://drive.google.com/file/d/${upload.tempFileId}/view" 
+                    target="_blank"
+                    class="flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                >
+                    <span class="material-symbols-outlined">play_circle</span>
+                    Open & View in Drive
+                </a>
+                <a 
+                    href="https://drive.google.com/uc?export=download&id=${upload.tempFileId}" 
+                    download
+                    class="flex items-center justify-center gap-2 px-6 py-3 bg-slate-600 text-white rounded-lg font-semibold hover:bg-slate-700 transition-colors"
+                >
+                    <span class="material-symbols-outlined">download</span>
+                    Download File
+                </a>
+                </div>
+            </div>
+            `;
+      
+      const content = `
+        ${fileEmbed}
+        
+        <div class="space-y-4 border-t border-slate-200 dark:border-slate-700 pt-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Title</h3>
+              <p class="text-slate-800 dark:text-white font-semibold">${upload.title}</p>
+            </div>
+            
+            <div>
+              <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Author/Uploader</h3>
+              <p class="text-slate-800 dark:text-white">${upload.author}</p>
+            </div>
+            
+            <div>
+              <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Type</h3>
+              <p class="text-slate-800 dark:text-white">${upload.type}</p>
+            </div>
+            
+            <div>
+              <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">File Size</h3>
+              <p class="text-slate-800 dark:text-white">${upload.fileSize || 'Unknown'}</p>
+            </div>
+          </div>
+          
+          ${upload.categories ? `
+          <div>
+            <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Categories</h3>
+            <div class="flex flex-wrap gap-2">
+              ${upload.categories.split(',').map(cat => `
+                <span class="px-2 py-1 bg-primary/10 text-primary text-xs rounded-full">${cat.trim()}</span>
+              `).join('')}
+            </div>
+          </div>
+          ` : ''}
+          
+          ${upload.description ? `
+          <div>
+            <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Description</h3>
+            <p class="text-slate-800 dark:text-white">${upload.description}</p>
+          </div>
+          ` : ''}
+          
+          ${upload.duration ? `
+          <div>
+            <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Duration</h3>
+            <p class="text-slate-800 dark:text-white">${upload.duration} seconds</p>
+          </div>
+          ` : ''}
+          
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Uploaded By</h3>
+              <p class="text-slate-800 dark:text-white text-sm">${upload.uploaderEmail}</p>
+            </div>
+            
+            <div>
+              <h3 class="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-1">Upload Date</h3>
+              <p class="text-slate-800 dark:text-white text-sm">${new Date(upload.uploadDate).toLocaleString()}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById('previewContent').innerHTML = content;
+      
+      // Add action buttons to modal
+      document.getElementById('previewActions').innerHTML = `
+        <button 
+          onclick='approveUpload("${upload.uploadId}")'
+          class="flex items-center gap-2 px-6 py-3 bg-green-500 text-white rounded-lg font-semibold hover:bg-green-600 transition-colors"
+        >
+          <span class="material-symbols-outlined">check_circle</span>
+          Approve & Publish
+        </button>
+        <button 
+          onclick='rejectUpload("${upload.uploadId}")'
+          class="flex items-center gap-2 px-6 py-3 bg-red-500 text-white rounded-lg font-semibold hover:bg-red-600 transition-colors"
+        >
+          <span class="material-symbols-outlined">cancel</span>
+          Reject
+        </button>
+      `;
+      
+      document.getElementById('previewModal').classList.remove('hidden');
+    }
+
+    function closePreview() {
+      document.getElementById('previewModal').classList.add('hidden');
+      currentPreviewUpload = null;
+    }
+
+    // Approve upload
+    async function approveUpload(uploadId) {
+      if (!confirm('✅ Approve this upload?\n\nThis will publish the content to the library immediately.')) {
+        return;
+      }
+
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'approveUpload',
+            uploadId: uploadId,
+            approverEmail: userEmail
+          })
+        });
+
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.error);
+        }
+
+        alert('✅ Upload approved and published successfully!');
+        closePreview();
+        loadPendingUploads();
+
+      } catch (error) {
+        console.error('Approve error:', error);
+        alert('❌ Failed to approve upload: ' + error.message);
+      }
+    }
+
+    // Reject upload
+    async function rejectUpload(uploadId) {
+      const reason = prompt('❌ Reject this upload?\n\nPlease provide a reason for rejection:');
+      
+      if (!reason) {
+        return;
+      }
+
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'rejectUpload',
+            uploadId: uploadId,
+            rejectorEmail: userEmail,
+            reason: reason
+          })
+        });
+
+        const result = await response.json();
+
+        if (!result.success) {
+          throw new Error(result.error);
+        }
+
+        alert('✅ Upload rejected and file deleted');
+        closePreview();
+        loadPendingUploads();
+
+      } catch (error) {
+        console.error('Reject error:', error);
+        alert('❌ Failed to reject upload: ' + error.message);
+      }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      loadPendingUploads();
+    });
+  </script>
+
+  <script>
+// ===== COPYRIGHT PROTECTION SYSTEM =====
+(function() {
+  // Disable right-click
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    showCopyrightAlert();
+  });
+
+  // Disable text selection on sensitive content
+  document.addEventListener('selectstart', function(e) {
+    const target = e.target;
+    const protectedElements = ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SPAN', 'DIV'];
+    
+    if (protectedElements.includes(target.tagName)) {
+      if (!target.classList.contains('contact-input') && 
+          !target.classList.contains('contact-textarea') &&
+          !target.classList.contains('testimonial-form-input') &&
+          !target.classList.contains('testimonial-form-textarea') &&
+          !target.id.includes('input') &&
+          !target.id.includes('textarea')) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // Disable keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    // Ctrl+C, Cmd+C (Copy)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim().length > 0) {
+        e.preventDefault();
+        showCopyrightAlert();
+      }
+    }
+    
+    // Ctrl+U (View Source)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'u') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+S (Save Page)
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // F12 (Developer Tools)
+    if (e.key === 'F12') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+I (Inspect)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+J (Console)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'J') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+C (Inspect Element)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+  });
+
+  // Disable drag and drop of images
+  document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
+
+  // Console warning
+  console.log('%c⚠️ COPYRIGHT NOTICE', 'color: #e74c3c; font-size: 20px; font-weight: bold;');
+  console.log('%cThis website and its contents are protected by copyright law.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cUnauthorized copying, distribution, or modification is strictly prohibited.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%c© 2025 RCF MOUAU Digital Library. All rights reserved.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cDeveloped by Emeaso Prosper', 'color: #3498db; font-size: 12px; font-style: italic;');
+
+  // Copyright alert modal
+  function showCopyrightAlert() {
+    const existingAlert = document.querySelector('.copyright-alert-overlay');
+    if (existingAlert) return;
+
+    const alertOverlay = document.createElement('div');
+    alertOverlay.className = 'copyright-alert-overlay';
+    alertOverlay.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 10002; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease;';
+
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = 'background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-radius: 16px; padding: 2rem; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center;';
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.style.cssText = 'width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);';
+    iconWrapper.innerHTML = '<span class="material-symbols-outlined" style="font-size: 40px; color: white;">shield</span>';
+
+    const title = document.createElement('h3');
+    title.style.cssText = 'font-size: 1.5rem; font-weight: 700; color: #2c3e50; margin: 0 0 1rem 0;';
+    title.textContent = 'Content Protected';
+
+    const message = document.createElement('p');
+    message.style.cssText = 'color: #5a6c7d; font-size: 1rem; line-height: 1.6; margin: 0 0 1.5rem 0;';
+    message.textContent = 'This content is protected by copyright law. Unauthorized copying, reproduction, or distribution is prohibited.';
+
+    const copyright = document.createElement('p');
+    copyright.style.cssText = 'color: #7f8c8d; font-size: 0.875rem; margin: 0 0 1.5rem 0; font-weight: 500;';
+    copyright.innerHTML = '&copy; 2025 RCF MOUAU Digital Library<br>All rights reserved';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.style.cssText = 'width: 100%; padding: 0.875rem 1.5rem; border-radius: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); transition: all 0.3s ease;';
+    closeBtn.textContent = 'I Understand';
+
+    closeBtn.onclick = function() {
+      alertOverlay.style.animation = 'fadeOut 0.3s ease';
+      setTimeout(() => alertOverlay.remove(), 300);
+    };
+
+    closeBtn.onmouseover = function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.boxShadow = '0 6px 20px rgba(52, 152, 219, 0.4)';
+    };
+
+    closeBtn.onmouseout = function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.3)';
+    };
+
+    alertBox.appendChild(iconWrapper);
+    alertBox.appendChild(title);
+    alertBox.appendChild(message);
+    alertBox.appendChild(copyright);
+    alertBox.appendChild(closeBtn);
+    alertOverlay.appendChild(alertBox);
+    document.body.appendChild(alertOverlay);
+
+    alertOverlay.addEventListener('click', function(e) {
+      if (e.target === alertOverlay) {
+        alertOverlay.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => alertOverlay.remove(), 300);
+      }
+    });
+  }
+
+  // Add animations CSS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    body.dark-mode .copyright-alert-overlay > div {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%) !important;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+    body.dark-mode .copyright-alert-overlay h3 {
+      color: #D4AF37 !important;
+    }
+    body.dark-mode .copyright-alert-overlay p {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+    body.dark-mode .copyright-alert-overlay button {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+      color: #002366 !important;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3) !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  window.showCopyrightAlert = showCopyrightAlert;
+})();
+</script>
+<script src="js/copyright-protection.js"></script>
+
+</body>
+</html>

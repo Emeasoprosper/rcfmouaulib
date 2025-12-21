@@ -279,6 +279,40 @@
     </div>
 
     <script>
+        // ============================================
+// 🔒 FORCE AUTHENTICATION CHECK
+// Add this at the TOP of your script section
+// ============================================
+
+(function() {
+  'use strict';
+  
+  // Check BOTH localStorage and sessionStorage
+  const user = localStorage.getItem('rcfLibraryUser') || 
+               sessionStorage.getItem('rcfLibraryUser');
+  const email = localStorage.getItem('rcfLibraryEmail') || 
+                sessionStorage.getItem('rcfLibraryEmail');
+  
+  console.log('🔐 Auth Check:', { user, email });
+  
+  if (!user || !email) {
+    console.log('❌ Not authenticated - redirecting to sign in');
+    
+    // Show alert
+    alert('⚠️ Please sign in to access this content');
+    
+    // Redirect to sign in page
+    window.location.href = 'SignIn.html';
+    
+    // Stop page execution
+    throw new Error('Authentication required');
+  }
+  
+  console.log('✅ Authentication verified:', user);
+})();
+
+// Rest of your page code continues here...
+
         // Photo data with all images
         const photos = [
             'PHOTOS/Photos/1000381832.jpg',
@@ -775,6 +809,190 @@
         renderGrid();
     </script>
 
+    <script>
+// ===== COPYRIGHT PROTECTION SYSTEM =====
+(function() {
+  // Disable right-click
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    showCopyrightAlert();
+  });
+
+  // Disable text selection on sensitive content
+  document.addEventListener('selectstart', function(e) {
+    const target = e.target;
+    const protectedElements = ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SPAN', 'DIV'];
+    
+    if (protectedElements.includes(target.tagName)) {
+      if (!target.classList.contains('contact-input') && 
+          !target.classList.contains('contact-textarea') &&
+          !target.classList.contains('testimonial-form-input') &&
+          !target.classList.contains('testimonial-form-textarea') &&
+          !target.id.includes('input') &&
+          !target.id.includes('textarea')) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // Disable keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    // Ctrl+C, Cmd+C (Copy)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim().length > 0) {
+        e.preventDefault();
+        showCopyrightAlert();
+      }
+    }
+    
+    // Ctrl+U (View Source)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'u') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+S (Save Page)
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // F12 (Developer Tools)
+    if (e.key === 'F12') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+I (Inspect)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+J (Console)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'J') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+C (Inspect Element)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+  });
+
+  // Disable drag and drop of images
+  document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
+
+  // Console warning
+  console.log('%c⚠️ COPYRIGHT NOTICE', 'color: #e74c3c; font-size: 20px; font-weight: bold;');
+  console.log('%cThis website and its contents are protected by copyright law.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cUnauthorized copying, distribution, or modification is strictly prohibited.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%c© 2025 RCF MOUAU Digital Library. All rights reserved.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cDeveloped by Emeaso Prosper', 'color: #3498db; font-size: 12px; font-style: italic;');
+
+  // Copyright alert modal
+  function showCopyrightAlert() {
+    const existingAlert = document.querySelector('.copyright-alert-overlay');
+    if (existingAlert) return;
+
+    const alertOverlay = document.createElement('div');
+    alertOverlay.className = 'copyright-alert-overlay';
+    alertOverlay.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 10002; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease;';
+
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = 'background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-radius: 16px; padding: 2rem; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center;';
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.style.cssText = 'width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);';
+    iconWrapper.innerHTML = '<span class="material-symbols-outlined" style="font-size: 40px; color: white;">shield</span>';
+
+    const title = document.createElement('h3');
+    title.style.cssText = 'font-size: 1.5rem; font-weight: 700; color: #2c3e50; margin: 0 0 1rem 0;';
+    title.textContent = 'Content Protected';
+
+    const message = document.createElement('p');
+    message.style.cssText = 'color: #5a6c7d; font-size: 1rem; line-height: 1.6; margin: 0 0 1.5rem 0;';
+    message.textContent = 'This content is protected by copyright law. Unauthorized copying, reproduction, or distribution is prohibited.';
+
+    const copyright = document.createElement('p');
+    copyright.style.cssText = 'color: #7f8c8d; font-size: 0.875rem; margin: 0 0 1.5rem 0; font-weight: 500;';
+    copyright.innerHTML = '&copy; 2025 RCF MOUAU Digital Library<br>All rights reserved';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.style.cssText = 'width: 100%; padding: 0.875rem 1.5rem; border-radius: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); transition: all 0.3s ease;';
+    closeBtn.textContent = 'I Understand';
+
+    closeBtn.onclick = function() {
+      alertOverlay.style.animation = 'fadeOut 0.3s ease';
+      setTimeout(() => alertOverlay.remove(), 300);
+    };
+
+    closeBtn.onmouseover = function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.boxShadow = '0 6px 20px rgba(52, 152, 219, 0.4)';
+    };
+
+    closeBtn.onmouseout = function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.3)';
+    };
+
+    alertBox.appendChild(iconWrapper);
+    alertBox.appendChild(title);
+    alertBox.appendChild(message);
+    alertBox.appendChild(copyright);
+    alertBox.appendChild(closeBtn);
+    alertOverlay.appendChild(alertBox);
+    document.body.appendChild(alertOverlay);
+
+    alertOverlay.addEventListener('click', function(e) {
+      if (e.target === alertOverlay) {
+        alertOverlay.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => alertOverlay.remove(), 300);
+      }
+    });
+  }
+
+  // Add animations CSS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    body.dark-mode .copyright-alert-overlay > div {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%) !important;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+    body.dark-mode .copyright-alert-overlay h3 {
+      color: #D4AF37 !important;
+    }
+    body.dark-mode .copyright-alert-overlay p {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+    body.dark-mode .copyright-alert-overlay button {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+      color: #002366 !important;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3) !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  window.showCopyrightAlert = showCopyrightAlert;
+})();
+</script>
+
 <!-- Bottom Navigation -->
 <div class="bottom-nav-wrapper">
   <div class="bottom-nav">
@@ -797,5 +1015,7 @@
     </div>
   </div>
 </div>
+<script src="js/copyright-protection.js"></script>
+
 </body>
 </html>

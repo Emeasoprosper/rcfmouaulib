@@ -1,0 +1,5767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RCFMOUAU Digital Library</title>
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="/assets/manifest-DcsYYwG2.json">
+  <meta name="theme-color" content="#2a4d8f">
+  <link rel="apple-touch-icon" href="/assets/LOGO-BUSCxn2q.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RCFmouauLIB">
+  
+  <link rel="icon" type="image/png" href="/assets/LOGO-BUSCxn2q.png" />
+  
+  <!-- Resource hints & SW unregister helper to force clients to pick up new SW -->
+  <link rel="preconnect" href="https://cdn.tailwindcss.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <script defer src="/sw-unregister.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+  <style>
+    /* App loader styles */
+    #app-loader{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg,#002366 0%, #0a192f 100%);
+      z-index:9999;
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+      transition:opacity 400ms ease, visibility 400ms ease;
+    }
+    #app-loader[hidden]{
+      opacity:0; visibility:hidden; pointer-events:none;
+    }
+    .app-loader-inner{ text-align:center; padding:2rem; }
+    .app-loader-logo{ width:72px; height:72px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.4); margin-bottom:1rem; }
+    .app-loader-title{ font-size:1.125rem; font-weight:700; letter-spacing:0.4px; color:#FFD700; margin-bottom:0.75rem; }
+    .app-loader-spinner{ width:56px; height:56px; border-radius:50%; border:5px solid rgba(255,255,255,0.12); border-top-color:#FFD700; animation:app-spin 1s linear infinite; margin:0 auto 0.75rem; }
+    .app-loader-sub{ opacity:0.9; color:rgba(255,255,255,0.9); font-size:0.95rem; }
+    .app-loader-hidden{ opacity:0; visibility:hidden; pointer-events:none; transition:opacity 400ms ease; }
+    .app-loader-continue{ margin-top:12px; padding:10px 16px; border-radius:8px; background:#FFD700; color:#002366; border:none; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+    @keyframes app-spin{ to{ transform:rotate(360deg); } }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lexend', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Dark Mode Styles */
+    body.dark-mode {
+      background-color: #0A192F;
+      color: #ffffff;
+    }
+
+    body.dark-mode .hero-overlay {
+      background: linear-gradient(180deg, rgba(10, 25, 47, 0.85) 0%, rgba(10, 25, 47, 0.75) 50%, rgba(10, 25, 47, 0.90) 100%);
+    }
+
+    body.dark-mode .side-menu { background: #1a1f2e; }
+    body.dark-mode .menu-header { border-bottom: 1px solid #2d3748; }
+    body.dark-mode .menu-header-text .top,
+    body.dark-mode .menu-header-text .bottom { color: #ffffff; }
+    body.dark-mode .close-menu-btn { color: #ffffff; }
+    body.dark-mode .menu-item { color: #ffffff; }
+    body.dark-mode .menu-item:hover { background: rgba(255, 215, 0, 0.1); }
+    body.dark-mode .menu-item .material-symbols-outlined { color: #FFD700; }
+
+    /* Theme Toggle Button - Fixed Initial Position with Auto-Snap */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 35, 102, 0.1);
+      cursor: grab;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+      opacity: 1;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .theme-toggle.dragging {
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+      transform: scale(1.2);
+      cursor: grabbing;
+      transition: none;
+    }
+
+    body.dark-mode .theme-toggle {
+      background: rgba(26, 31, 46, 0.95);
+      border: 1px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .theme-toggle:hover:not(.dragging) {
+      transform: scale(1.1) rotate(15deg);
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-toggle .material-symbols-outlined {
+      color: #002366;
+      font-size: 24px;
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+
+    body.dark-mode .theme-toggle .material-symbols-outlined { color: #FFD700; }
+
+    /* Content Pages */
+    .content-page {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: white;
+      z-index: 50;
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+
+    body.dark-mode .content-page {
+      background: #0A192F;
+    }
+
+    .content-page.active { 
+      display: flex !important; 
+      flex-direction: column; 
+    }
+
+    .hero-background {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-background img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 35, 102, 0.85) 0%, rgba(0, 35, 102, 0.75) 50%, rgba(0, 35, 102, 0.90) 100%);
+    }
+
+    .main-container {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 80px;
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      gap: 0.75rem;
+      transition: transform 0.3s ease;
+    }
+
+    .top-nav.hidden { transform: translateY(-100%); }
+
+    .menu-icon {
+      font-size: 1.5rem;
+      color: white;
+      cursor: pointer;
+      padding: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .logo-section img {
+      width: 1.75rem;
+      height: 1.75rem;
+      object-fit: cover;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .logo-text {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      line-height: 1;
+    }
+
+    .logo-text .top-line,
+    .logo-text .bottom-line {
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .btn-signin {
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      border-radius: 9999px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-register {
+      background: #FFD700;
+      color: #002366;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.4rem 0.7rem;
+      border-radius: 9999px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+      white-space: nowrap;
+    }
+
+    /* Updates Marquee */
+    .updates-marquee {
+      background: rgba(0, 35, 102, 0.8);
+      overflow: hidden;
+      padding: 0.75rem 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 0;
+      animation: scroll-pause 40s linear infinite;
+    }
+
+    .update-card {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      padding: 0 2rem;
+      white-space: nowrap;
+      min-width: 100vw;
+    }
+
+    .update-icon {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: rgba(255, 215, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .update-icon .material-symbols-outlined {
+      color: #FFD700;
+      font-size: 1.25rem;
+    }
+
+    .update-text {
+      color: white;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    .update-text.highlight {
+      color: #FFD700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+    }
+
+    @keyframes scroll-pause {
+      0% { transform: translateX(0); }
+      23% { transform: translateX(0); }
+      25% { transform: translateX(-100vw); }
+      48% { transform: translateX(-100vw); }
+      50% { transform: translateX(-200vw); }
+      73% { transform: translateX(-200vw); }
+      75% { transform: translateX(-300vw); }
+      98% { transform: translateX(-300vw); }
+      100% { transform: translateX(-400vw); }
+    }
+
+    .hero-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+
+    .hero-content h1 {
+      color: white;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      line-height: 1.2;
+    }
+
+    .hero-content p {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      padding: 0 1rem;
+    }
+
+    .search-container {
+      position: sticky;
+      top: 80px;
+      z-index: 25;
+      max-width: 500px;
+      margin: 0 auto 2.5rem;
+      width: 100%;
+      padding: 0 1rem;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      gap: 0.75rem;
+    }
+
+    .search-icon {
+      color: #FFD700;
+      font-size: 1.5rem;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 0.95rem;
+      min-width: 0;
+    }
+
+    .search-input::placeholder { color: rgba(255, 255, 255, 0.7); }
+
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      padding: 0 1rem;
+      max-width: 500px;
+      width: calc(100% - 2rem);
+      margin: 0 auto;
+    }
+
+    .library-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 1rem;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      aspect-ratio: 1;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .library-card:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-5px);
+    }
+
+    .library-card .icon {
+      color: #FFD700;
+      font-size: 2.5rem;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    .library-card p {
+      color: white;
+      font-weight: 600;
+      font-size: 1rem;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      pointer-events: auto;
+    }
+
+    .bottom-nav {
+      background: rgba(0, 35, 102, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+      border-top-left-radius: 1.5rem;
+      border-top-right-radius: 1.5rem;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 20;
+    }
+
+    body.dark-mode .bottom-nav {
+      background: rgba(26, 31, 46, 0.95);
+      border-top: 1px solid rgba(255, 215, 0, 0.2);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .nav-expanded-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      padding: 1rem;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .nav-expanded-panel.active {
+      max-height: 400px;
+      opacity: 1;
+      visibility: visible;
+      overflow-y: auto;
+    }
+
+    .nav-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      color: white;
+      text-decoration: none;
+      padding: 0.5rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .nav-link:hover .nav-icon {
+      color: #FFD700;
+      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
+    }
+
+    .nav-icon {
+      color: #FFD700;
+      font-size: 1.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-text {
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 400;
+      text-align: center;
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 1rem;
+      display: none;
+    }
+
+    .nav-divider.active { display: block; }
+
+    .nav-primary {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0.75rem 0.5rem;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item .material-symbols-outlined {
+      color: #FFD700;
+      transition: color 0.2s ease;
+    }
+
+    .expand-btn {
+      background: rgba(255, 215, 0, 0.2);
+      border: none;
+      border-radius: 50%;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    body.dark-mode .expand-btn { background: rgba(255, 215, 0, 0.3); }
+
+    .expand-btn .material-symbols-outlined {
+      color: #FFD700;
+      font-size: 1.5rem;
+      transition: transform 0.3s ease;
+    }
+
+    .expand-btn.expanded .material-symbols-outlined { transform: rotate(180deg); }
+
+    .page-back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 35, 102, 0.1);
+      border-radius: 50%;
+      color: #002366;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    /* Only float for pages that need it */
+    .overview .page-back-btn,
+    .location-section .page-back-btn {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+    }
+
+    .page-back-btn:hover {
+      background: white;
+      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.15);
+      transform: scale(1.1) rotate(-5deg);
+    }
+
+    .page-back-btn .material-symbols-outlined { font-size: 24px; }
+
+    /* Side Menu */
+    .side-menu-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .side-menu-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .side-menu {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 85%;
+      max-width: 320px;
+      background: white;
+      z-index: 101;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      overflow-y: auto;
+      box-shadow: 5px 0 20px rgba(0, 0, 0, 0.3);
+      border-top-right-radius: 1.5rem;
+      border-bottom-right-radius: 1.5rem;
+    }
+
+    .side-menu.active { transform: translateX(0); }
+
+    .menu-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .menu-header img {
+      width: 2.5rem;
+      height: 2.5rem;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 35, 102, 0.2);
+    }
+
+    .menu-header-text {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      line-height: 1.2;
+    }
+
+    .menu-header-text .top {
+      color: #002366;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .menu-header-text .bottom {
+      color: #002366;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .close-menu-btn {
+      background: none;
+      border: none;
+      color: #002366;
+      cursor: pointer;
+      padding: 0.25rem;
+    }
+
+    .close-menu-btn .material-symbols-outlined { font-size: 1.75rem; }
+
+    .menu-list { padding: 1rem; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      color: #111827;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+
+    .menu-item:hover { background: rgba(0, 35, 102, 0.05); }
+    .menu-item.active {
+      background: rgba(0, 35, 102, 0.1);
+      color: #002366;
+    }
+
+    .menu-item .material-symbols-outlined {
+      font-size: 1.5rem;
+      color: #002366;
+    }
+
+    .menu-item p {
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    /* Overview Section - FIXED HEADER */
+    .overview {
+      padding: 0;
+      background: transparent;
+      min-height: 100vh;
+    }
+
+    .overview-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 110;
+      background: #002366;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .overview-header .back-btn {
+      position: absolute;
+      left: 1rem;
+      background: none;
+      border: none;
+      color: white;
+      cursor: pointer;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.3s ease;
+    }
+
+    .overview-header .back-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .overview-header .back-btn .material-symbols-outlined { font-size: 24px; }
+
+    .overview-header h2 {
+      color: white;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+      text-align: center;
+    }
+
+    body.dark-mode .overview-header {
+      background: #0A192F;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+    }
+
+    body.dark-mode .overview .overview-bg {
+      background: linear-gradient(180deg, #0A192F 0%, #111827 100%) !important;
+    }
+
+    body.dark-mode .overview h1 { color: #FFD700 !important; }
+    body.dark-mode .overview .overview-divider { background: #ffffff !important; }
+    body.dark-mode .overview .overview-text { color: #ffffff !important; }
+    body.dark-mode .overview .overview-wave path { fill: #152244 !important; }
+
+    /* Animations */
+    .gold-sparkle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      background-color: #FFD700;
+      border-radius: 50%;
+      opacity: 0.7;
+      box-shadow: 0 0 5px #FFD700;
+      z-index: 5;
+    }
+
+    @keyframes sparkle-anim {
+      0%, 100% { transform: scale(0.5); opacity: 0.5; }
+      50% { transform: scale(1.2); opacity: 1; }
+    }
+
+    .gold-sparkle.s1 { top: 15%; left: 10%; animation: sparkle-anim 2s infinite 0.5s; }
+    .gold-sparkle.s2 { top: 30%; right: 10%; animation: sparkle-anim 2.5s infinite 1s; }
+    .gold-sparkle.s3 { top: 80%; left: 20%; animation: sparkle-anim 3s infinite 0.2s; }
+
+    @keyframes fade-up-anim {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up-anim { animation: fade-up-anim 1s ease-out forwards; }
+
+    /* Other Sections */
+/* About Section - Updated Design */
+.about-section {
+  padding: 0;
+  min-height: 100vh;
+  background: #F8F9FA;
+  display: none;  /* ← CHANGED from 'flex' to 'none' */
+  flex-direction: column;
+}
+
+body.dark-mode .about-section {
+  background: #0A192F;
+}
+
+.about-section h1 {
+  color: #002366;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+body.dark-mode .about-section h1 {
+  color: #D4AF37;
+  text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+}
+
+.about-card-wrapper {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px);
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 30px rgba(0, 35, 102, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+body.dark-mode .about-card-wrapper {
+  background: rgba(16, 24, 42, 0.5);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.about-text {
+  color: rgba(10, 36, 114, 0.9);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+body.dark-mode .about-text {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.about-image-container {
+  height: 10rem;
+  width: 100%;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.about-image-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about-motto-section {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.motto-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #D4AF37;
+  margin-bottom: 0.25rem;
+}
+
+.motto-text {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #002366;
+  margin-top: 0.25rem;
+}
+
+body.dark-mode .motto-text {
+  color: #FFFFFF;
+}
+
+.find-us-btn {
+  width: 100%;
+  background: #FFFFFF;
+  border: 1px solid rgba(10, 36, 114, 0.2);
+  color: #002366;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.find-us-btn:hover {
+  background: rgba(10, 36, 114, 0.05);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.find-us-btn .material-symbols-outlined {
+  color: #D4AF37;
+}
+
+body.dark-mode .find-us-btn {
+  background: #0B122A;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  color: #D4AF37;
+}
+
+body.dark-mode .find-us-btn:hover {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+/* Spiritual Overlay Pattern for About Page */
+.about-section::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><filter id="glow"><feGaussianBlur stdDeviation="3.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M50 20 V80 M20 50 H80" stroke="%23D4AF37" stroke-width="0.3" filter="url(%23glow)" opacity="0.1"/></svg>');
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+body.dark-mode .about-section::before {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><filter id="glow"><feGaussianBlur stdDeviation="2.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M50 20 V80 M20 50 H80" stroke="%23D4AF37" stroke-width="0.5" stroke-linecap="round" filter="url(%23glow)" opacity="0.1"/></svg>');
+  background-size: 50px 50px;
+}
+
+.about-section main {
+  position: relative;
+  z-index: 1;
+}
+
+body.dark-mode .about-header {
+  background: rgba(10, 25, 47, 0.95) !important;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+body.dark-mode .about-header h1 {
+  color: #D4AF37 !important;
+}
+
+body.dark-mode .about-header .page-back-btn {
+  background: rgba(26, 31, 46, 0.95);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+body.dark-mode .about-header .page-back-btn .material-symbols-outlined {
+  color: #FFD700;
+}
+
+  /* ===== LOCATION SECTION - MODERN DESIGN ===== */
+.location-section {
+  background: #FFFFFF;
+  display: none;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 0;
+}
+
+.location-section.active {
+  display: flex !important;
+}
+
+body.dark-mode .location-section {
+  background: #0A192F;
+}
+
+/* Fixed Header */
+.location-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  padding: 1rem;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+body.dark-mode .location-header {
+  background: rgba(10, 25, 47, 0.95);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.location-header .page-back-btn {
+  position: static;
+  margin: 0;
+}
+
+.location-header-content {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+  justify-content: center;
+  margin-right: 48px; /* Compensate for back button */
+}
+
+.location-header-icon {
+  color: #D4AF37;
+  font-size: 1.875rem;
+}
+
+body.dark-mode .location-header-icon {
+  color: #D4AF37;
+}
+
+.location-header-title {
+  color: #0A2472;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+body.dark-mode .location-header-title {
+  color: #FFFFFF;
+}
+
+/* Main Content */
+.location-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.25rem;
+  padding-bottom: 180px; /* Space for bottom nav */
+  gap: 2rem;
+}
+
+/* Info Cards */
+.location-info-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.location-info-card {
+  background: #F7F9FC;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 4px 12px rgba(10, 36, 114, 0.08);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.location-info-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(10, 36, 114, 0.12);
+}
+
+body.dark-mode .location-info-card {
+  background: rgba(10, 25, 47, 0.5);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+body.dark-mode .location-info-card:hover {
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.2);
+}
+
+.location-card-icon-wrapper {
+  background: rgba(10, 36, 114, 0.1);
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.dark-mode .location-card-icon-wrapper {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.location-card-icon {
+  color: #D4AF37;
+  font-size: 1.5rem;
+}
+
+.location-card-content {
+  flex: 1;
+}
+
+.location-card-title {
+  color: #0A2472;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+body.dark-mode .location-card-title {
+  color: #FFFFFF;
+}
+
+.location-card-text {
+  color: rgba(10, 36, 114, 0.8);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+body.dark-mode .location-card-text {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Map Container */
+.location-map-container {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(10, 36, 114, 0.08);
+}
+
+body.dark-mode .location-map-container {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.location-map-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.location-map-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(2px);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+body.dark-mode .location-map-overlay {
+  background: rgba(10, 25, 47, 0.7);
+}
+
+.location-map-overlay:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+body.dark-mode .location-map-overlay:hover {
+  background: rgba(10, 25, 47, 0.5);
+}
+
+.location-map-text {
+  font-weight: 600;
+  color: #0A2472;
+  font-size: 1rem;
+}
+
+body.dark-mode .location-map-text {
+  color: #D4AF37;
+}
+
+/* Get Directions Button */
+.location-button-wrapper {
+  margin-top: auto;
+  padding-bottom: 1rem
+  
+}
+
+.location-directions-btn {
+  width: 100%;
+  background: #0A2472;
+  color: #FFFFFF;
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  font-weight: 700;
+  font-size: 1rem;
+  box-shadow: 0 10px 25px rgba(10, 36, 114, 0.2);
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 100px;
+}
+
+.location-directions-btn:hover {
+  background: rgba(10, 36, 114, 0.9);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(10, 36, 114, 0.3);
+}
+
+body.dark-mode .location-directions-btn {
+  background: #0A192F;
+  color: #D4AF37;
+  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+}
+
+body.dark-mode .location-directions-btn:hover {
+  background: rgba(10, 25, 47, 0.9);
+  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.3);
+}
+
+.location-directions-btn .material-symbols-outlined {
+  font-size: 1.25rem;
+  color: #D4AF37;
+}
+
+body.dark-mode .location-directions-btn .material-symbols-outlined {
+  color: #D4AF37;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .location-main {
+    padding: 1.5rem 1rem;
+  }
+
+  .location-header-title {
+    font-size: 1.25rem;
+  }
+
+  .location-card-title {
+    font-size: 0.875rem;
+  }
+
+  .location-card-text {
+    font-size: 0.8125rem;
+  }
+}
+
+    .info-item {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .info-item h4 {
+      color: #4a9eff;
+      margin-bottom: 10px;
+      font-size: 1.3rem;
+    }
+
+    .info-item p {
+      color: #b8c5d6;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    /* UPDATED CONTACT SECTION STYLES */
+    .contact-section {
+      background: #FFFFFF;
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .contact-section.active {
+      display: flex !important;
+    }
+
+    body.dark-mode .contact-section {
+      background: #0A192F;
+    }
+
+    .contact-header {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+      padding-bottom: 0.5rem;
+    }
+
+    body.dark-mode .contact-header {
+      background: rgba(10, 25, 47, 0.8);
+    }
+
+    .contact-header-inner {
+      display: flex;
+      align-items: center;
+      padding: 1rem;
+      justify-content: space-between;
+    }
+
+    .contact-header-content {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .contact-header-icon {
+      color: #0A2472;
+      font-size: 1.5rem;
+    }
+
+    body.dark-mode .contact-header-icon {
+      color: #D4AF37;
+    }
+
+    .contact-header-title {
+      color: #0A2472;
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+    }
+
+    body.dark-mode .contact-header-title {
+      color: #FFFFFF;
+    }
+
+    .contact-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      padding-bottom: 100px;
+    }
+
+    .contact-glass-card {
+      width: 100%;
+      max-width: 28rem;
+      background: rgba(10, 36, 114, 0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 1.5rem;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    body.dark-mode .contact-glass-card {
+      background: rgba(10, 25, 47, 0.7);
+    }
+
+    .contact-user-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #FDF8E8;
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+
+    body.dark-mode .contact-user-card {
+      background: #3A321B;
+    }
+
+    .contact-user-avatar {
+      width: 48px;
+      height: 48px;
+      background: rgba(225, 193, 110, 0.8);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.dark-mode .contact-user-avatar {
+      background: rgba(212, 175, 55, 0.8);
+    }
+
+    .contact-user-avatar .material-symbols-outlined {
+      color: #0A2472;
+      font-size: 1.5rem;
+    }
+
+    body.dark-mode .contact-user-avatar .material-symbols-outlined {
+      color: #0A192F;
+    }
+
+    .contact-user-name {
+      font-weight: 700;
+      color: #0A2472;
+      font-size: 0.875rem;
+      margin: 0;
+    }
+
+    body.dark-mode .contact-user-name {
+      color: #FFFFFF;
+    }
+
+    .contact-user-email {
+      color: rgba(10, 36, 114, 0.8);
+      font-size: 0.75rem;
+      opacity: 0.8;
+      margin: 0;
+    }
+
+    body.dark-mode .contact-user-email {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .contact-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #E1C16E;
+      margin-bottom: 0.375rem;
+    }
+
+    body.dark-mode .contact-label {
+      color: #D4AF37;
+    }
+
+    .contact-input-wrapper {
+      position: relative;
+    }
+
+    .contact-input-icon {
+      position: absolute;
+      top: 50%;
+      left: 0.75rem;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+    }
+
+    .contact-input-icon img {
+      height: 1.25rem;
+      width: 1.25rem;
+      border-radius: 0.125rem;
+    }
+
+    .contact-input-icon .material-symbols-outlined {
+      color: #E1C16E;
+      font-size: 1.25rem;
+    }
+
+    body.dark-mode .contact-input-icon .material-symbols-outlined {
+      color: #E1C16E;
+    }
+
+    .contact-input,
+    .contact-select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(10, 36, 114, 0.5);
+      color: #FFFFFF;
+      border: 0;
+      border-radius: 0.75rem;
+      outline: none;
+      font-size: 0.875rem;
+      transition: all 0.3s ease;
+    }
+
+    .contact-input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .contact-select {
+      padding-left: 2.5rem;
+    }
+
+    .contact-input {
+      padding-left: 2.75rem;
+    }
+
+    body.dark-mode .contact-input,
+    body.dark-mode .contact-select {
+      background: #172A46;
+    }
+
+    .contact-input:focus,
+    .contact-select:focus {
+      box-shadow: 0 0 0 2px #E1C16E;
+    }
+
+    body.dark-mode .contact-input:focus,
+    body.dark-mode .contact-select:focus {
+      box-shadow: 0 0 0 2px #D4AF37;
+    }
+
+    .contact-textarea-wrapper {
+      margin-top: 0.5rem;
+      border-radius: 0.75rem;
+      border: 2px solid rgba(10, 36, 114, 0.8);
+      background: rgba(10, 36, 114, 0.5);
+      transition: all 0.3s ease;
+    }
+
+    body.dark-mode .contact-textarea-wrapper {
+      border-color: #172A46;
+      background: #172A46;
+    }
+
+    .contact-textarea-wrapper:focus-within {
+      box-shadow: 0 0 15px 3px rgba(225, 193, 110, 0.4);
+      border-color: #E1C16E;
+    }
+
+    body.dark-mode .contact-textarea-wrapper:focus-within {
+      box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.4);
+      border-color: #D4AF37;
+    }
+
+    .contact-textarea {
+      width: 100%;
+      padding: 0.625rem 0.75rem;
+      resize: none;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+
+    .contact-textarea::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .contact-submit-btn {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: #0A2472;
+      box-shadow: 0 0 15px 3px rgba(225, 193, 110, 0.4);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 0.5rem;
+    }
+
+    body.dark-mode .contact-submit-btn {
+      background: #0A192F;
+      color: #D4AF37;
+      box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.4);
+    }
+
+    .contact-submit-btn:hover {
+      background: rgba(10, 36, 114, 0.9);
+      transform: translateY(-2px);
+    }
+
+    body.dark-mode .contact-submit-btn:hover {
+      background: rgba(10, 25, 47, 0.9);
+    }
+
+    .contact-submit-btn:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #E1C16E, 0 0 15px 3px rgba(225, 193, 110, 0.4);
+    }
+
+    body.dark-mode .contact-submit-btn:focus {
+      box-shadow: 0 0 0 2px #D4AF37, 0 0 15px 3px rgba(212, 175, 55, 0.4);
+    }
+
+    /* Donate Section Styles */
+    .donate-page-wrapper {
+      min-height: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #010B1A 0%, #002366 100%);
+      transition: background 0.3s ease;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    body.dark-mode .donate-page-wrapper {
+      background: linear-gradient(180deg, #0A192F 0%, #152244 100%);
+    }
+
+    donate-header-back {
+      color: #002366;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .donate-title {
+      color: #002366;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .gold-underline::after {
+      background: #002366;
+      box-shadow: 0 0 10px 2px rgba(0, 35, 102, 0.3);
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .donate-card-main {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 20px 1px rgba(0, 35, 102, 0.15);
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .heart-circle {
+      background: linear-gradient(135deg, #002366 0%, #D4AF37 100%);
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .donate-description {
+      color: #1a1f2e;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .bank-account-item {
+      background: rgba(0, 35, 102, 0.05);
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .bank-icon-box {
+      background: rgba(0, 35, 102, 0.1);
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .bank-icon {
+      color: #002366;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .account-name {
+      color: #1a1f2e;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .account-number {
+      color: #002366;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .bank-name-text {
+      color: #5a6c7d;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .copy-button {
+      background: rgba(0, 35, 102, 0.1);
+      color: #002366;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .copy-button:hover {
+      background: rgba(0, 35, 102, 0.2);
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .scan-title {
+      color: #5a6c7d;
+    }
+
+    body:not(.dark-mode) .donate-page-wrapper .footer-text {
+      color: #5a6c7d;
+    }
+
+    /* Copy Button Effects */
+    .copy-button {
+      transition: all 0.3s ease !important;
+    }
+
+    .copy-button:hover {
+      background: rgba(212, 175, 55, 0.2) !important;
+      color: #D4AF37 !important;
+    }
+
+    body.dark-mode .copy-button {
+      background: #010B1A !important;
+      color: white !important;
+    }
+
+    body.dark-mode .copy-button:hover {
+      background: rgba(212, 175, 55, 0.2) !important;
+      color: #D4AF37 !important;
+    }
+
+    .copy-button.copied {
+      background: #D4AF37 !important;
+      color: #010B1A !important;
+    }
+
+    #donatePage {
+      padding: 0 !important;
+      background: transparent !important;
+    }
+
+    .content-page {
+      padding-bottom: 0 !important;  /* Remove bottom padding */
+    }
+
+    /* Testimonials Section Styles */
+    #testimonialsPage {
+      background: #FFFFFF;
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+    }
+
+    #testimonialsPage.active {
+      display: flex !important;
+    }
+
+    body.dark-mode #testimonialsPage {
+      background: #020C1B;
+    }
+
+    .testimonials-header {
+      flex-shrink: 0;
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+    }
+
+    .testimonials-title-wrapper {
+      display: inline-block;
+    }
+
+    .testimonials-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: #002366;
+      margin-bottom: 0.25rem;
+    }
+
+    body.dark-mode .testimonials-title {
+      color: #D4AF37;
+    }
+
+    .testimonials-title-underline {
+      height: 4px;
+      width: 100%;
+      border-radius: 9999px;
+      background: #D4AF37;
+      margin-top: 0.25rem;
+    }
+
+    body.dark-mode .testimonials-title-underline {
+      background: #FFFFFF;
+    }
+
+    .testimonials-subtitle {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      color: #020C1B;
+      opacity: 0.7;
+    }
+
+    body.dark-mode .testimonials-subtitle {
+      color: #F8F9FA;
+    }
+
+    .testimonials-main {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 0 1.5rem 6rem;
+    }
+
+    .testimonials-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .testimonial-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      padding: 1.25rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 35, 102, 0.1);
+    }
+
+    body.dark-mode .testimonial-card {
+      background: rgba(10, 25, 47, 0.8);
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1);
+    }
+
+    .testimonial-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+
+    .testimonial-author {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #002366;
+    }
+
+    body.dark-mode .testimonial-author {
+      color: #D4AF37;
+    }
+
+    .testimonial-time {
+      font-size: 0.75rem;
+      color: #020C1B;
+      opacity: 0.5;
+    }
+
+    body.dark-mode .testimonial-time {
+      color: #F8F9FA;
+    }
+
+    .testimonial-text {
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: #020C1B;
+    }
+
+    body.dark-mode .testimonial-text {
+      color: #F8F9FA;
+    }
+
+    .testimonial-form-card {
+      margin-top: 2rem;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(0, 35, 102, 0.5);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    body.dark-mode .testimonial-form-card {
+      border-color: rgba(212, 175, 55, 0.5);
+      background: rgba(10, 25, 47, 0.8);
+    }
+
+    .testimonial-form-title {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #002366;
+      margin-bottom: 1rem;
+    }
+
+    body.dark-mode .testimonial-form-title {
+      color: #D4AF37;
+    }
+
+    .testimonial-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .testimonial-form-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: rgba(2, 12, 27, 0.8);
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    body.dark-mode .testimonial-form-label {
+      color: rgba(248, 249, 250, 0.8);
+    }
+
+    .testimonial-form-input,
+    .testimonial-form-textarea {
+      width: 100%;
+      padding: 0.75rem;
+      background: #FFFFFF;
+      border: 1px solid rgba(0, 35, 102, 0.3);
+      border-radius: 0.75rem;
+      color: #020C1B;
+      font-size: 0.875rem;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .testimonial-form-input::placeholder,
+    .testimonial-form-textarea::placeholder {
+      color: rgba(2, 12, 27, 0.4);
+    }
+
+    .testimonial-form-input:focus,
+    .testimonial-form-textarea:focus {
+      outline: none;
+      border-color: #002366;
+      box-shadow: 0 0 0 3px rgba(0, 35, 102, 0.1);
+    }
+
+    body.dark-mode .testimonial-form-input,
+    body.dark-mode .testimonial-form-textarea {
+      background: rgba(2, 12, 27, 0.5);
+      border-color: rgba(212, 175, 55, 0.3);
+      color: #F8F9FA;
+    }
+
+    body.dark-mode .testimonial-form-input::placeholder,
+    body.dark-mode .testimonial-form-textarea::placeholder {
+      color: rgba(248, 249, 250, 0.4);
+    }
+
+    body.dark-mode .testimonial-form-input:focus,
+    body.dark-mode .testimonial-form-textarea:focus {
+      border-color: #D4AF37;
+      background: rgba(2, 12, 27, 0.8);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+    }
+
+    .testimonial-textarea-wrapper {
+      position: relative;
+    }
+
+    .testimonial-char-count {
+      position: absolute;
+      bottom: 0.5rem;
+      right: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #D4AF37;
+    }
+
+    .testimonial-char-count .current {
+      color: rgba(2, 12, 27, 0.7);
+    }
+
+    body.dark-mode .testimonial-char-count .current {
+      color: rgba(248, 249, 250, 0.7);
+    }
+
+    .testimonial-submit-btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      background: #002366;
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 0 15px 3px rgba(0, 35, 102, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .testimonial-submit-btn:hover {
+      background: rgba(0, 35, 102, 0.9);
+      transform: translateY(-2px);
+    }
+
+    body.dark-mode .testimonial-submit-btn {
+      background: #020C1B;
+      color: #D4AF37;
+      box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.3);
+    }
+
+    body.dark-mode .testimonial-submit-btn:hover {
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .testimonial-submit-btn:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(0, 35, 102, 0.5);
+    }
+
+    body.dark-mode .testimonial-submit-btn:focus {
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Show More/Less Functionality */
+.testimonial-card {
+  display: none; /* Hide all by default */
+}
+
+.testimonial-card.visible {
+  display: block; /* Only show those with 'visible' class */
+}
+
+#showMoreBtn {
+  margin-top: 1.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  background: #002366;
+  color: #FFFFFF;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 15px 3px rgba(0, 35, 102, 0.3);
+}
+
+body.dark-mode #showMoreBtn {
+  background: #020C1B;
+  color: #D4AF37;
+  box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.3);
+}
+
+#showMoreBtn:hover {
+  transform: translateY(-2px);
+  background: rgba(0, 35, 102, 0.9);
+}
+
+body.dark-mode #showMoreBtn:hover {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+#showMoreBtn.hidden {
+  display: none;
+}
+
+    /* Responsive */
+    @media (max-width: 400px) {
+      .hero-content h1 { font-size: 1.75rem; padding: 0 1rem; }
+      .hero-content p { font-size: 0.9rem; }
+      .library-grid { gap: 0.75rem; padding: 0 0.75rem; width: calc(100% - 1.5rem); }
+      .library-card { padding: 1rem 0.5rem; }
+      .library-card .icon { font-size: 2rem; }
+      .library-card p { font-size: 0.875rem; }
+      .library-card:hover { transform: translateY(-3px); }
+    }
+
+    @media (max-width: 350px) {
+      .library-grid { gap: 0.5rem; padding: 0 0.5rem; width: calc(100% - 1rem); }
+      .library-card { padding: 0.75rem 0.5rem; border-radius: 0.75rem; }
+      .library-card .icon { font-size: 1.75rem; }
+      .library-card p { font-size: 0.8rem; }
+    }
+
+    @media (max-width: 640px) {
+      .overview h1 { font-size: 2rem; }
+      .overview .text-base { font-size: 0.95rem; }
+    }
+
+
+    
+
+
+    /* Loading State */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 35, 102, 0.1);
+  border-top-color: #002366;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+body.dark-mode .spinner {
+  border-color: rgba(212, 175, 55, 0.1);
+  border-top-color: #D4AF37;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-state p {
+  margin-top: 1rem;
+  color: rgba(0, 35, 102, 0.7);
+  font-size: 0.95rem;
+}
+
+body.dark-mode .loading-state p {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Empty State */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  text-align: center;
+  }
+
+/* SIGN OUT MODAL STYLES */
+.signout-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.signout-modal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.signout-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(6px);
+}
+
+.signout-modal-content {
+  position: relative;
+  background: linear-gradient(135deg,#ffffff 0%,#f8f9fa 100%);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  width: 92%;
+  max-width: 420px;
+  padding: 28px 22px;
+  text-align: center;
+  z-index: 10001;
+}
+
+.signout-modal-icon{
+  width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);box-shadow:0 8px 28px rgba(231,76,60,0.25);
+}
+
+.signout-modal-content h3{font-size:20px;margin:6px 0 8px;color:#2c3e50}
+.signout-modal-content p{color:#6b7280;margin:0 0 18px}
+.signout-modal-actions{display:flex;gap:10px;justify-content:center}
+.signout-cancel-btn,.signout-confirm-btn{padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
+.signout-cancel-btn{background:#ecf0f1;color:#2c3e50}
+.signout-confirm-btn{background:linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);color:white}
+
+/* ← Closing brace for signout modal styles was here */
+
+.empty-state svg {
+  color: rgba(0, 35, 102, 0.3);
+  margin-bottom: 1rem;
+}
+
+body.dark-mode .empty-state svg {
+  color: rgba(212, 175, 55, 0.3);
+}
+
+.empty-state p {
+  color: rgba(0, 35, 102, 0.6);
+  font-size: 0.95rem;
+}
+
+body.dark-mode .empty-state p {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+
+/* PWA Install Popup Styles */
+    .pwa-install-popup {
+      position: fixed;
+      bottom: -300px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 420px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 20px 20px 0 0;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
+      z-index: 10000;
+      transition: bottom 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      padding: 1.5rem;
+    }
+
+    .pwa-install-popup.show {
+      bottom: 0;
+    }
+
+    body.dark-mode .pwa-install-popup {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%);
+      border-top: 2px solid rgba(255, 215, 0, 0.3);
+    }
+
+    .pwa-popup-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .pwa-popup-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(0, 35, 102, 0.2);
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .pwa-popup-icon {
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    .pwa-popup-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .pwa-popup-text {
+      flex: 1;
+    }
+
+    .pwa-popup-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #002366;
+      margin-bottom: 0.25rem;
+    }
+
+    body.dark-mode .pwa-popup-title {
+      color: #FFD700;
+    }
+
+    .pwa-popup-subtitle {
+      font-size: 0.875rem;
+      color: rgba(0, 35, 102, 0.7);
+      line-height: 1.4;
+    }
+
+    body.dark-mode .pwa-popup-subtitle {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .pwa-popup-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      color: rgba(0, 35, 102, 0.5);
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: all 0.3s ease;
+    }
+
+    body.dark-mode .pwa-popup-close {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .pwa-popup-close:hover {
+      color: #002366;
+      transform: rotate(90deg);
+    }
+
+    body.dark-mode .pwa-popup-close:hover {
+      color: #FFD700;
+    }
+
+    .pwa-popup-features {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin: 1.25rem 0;
+      padding: 1rem;
+      background: rgba(0, 35, 102, 0.05);
+      border-radius: 12px;
+    }
+
+    body.dark-mode .pwa-popup-features {
+      background: rgba(255, 215, 0, 0.05);
+    }
+
+    .pwa-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .pwa-feature-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(0, 35, 102, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    body.dark-mode .pwa-feature-icon {
+      background: rgba(255, 215, 0, 0.1);
+    }
+
+    .pwa-feature-icon .material-symbols-outlined {
+      color: #002366;
+      font-size: 1.25rem;
+    }
+
+    body.dark-mode .pwa-feature-icon .material-symbols-outlined {
+      color: #FFD700;
+    }
+
+    .pwa-feature-text {
+      font-size: 0.875rem;
+      color: rgba(0, 35, 102, 0.8);
+      font-weight: 500;
+    }
+
+    body.dark-mode .pwa-feature-text {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .pwa-popup-buttons {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .pwa-btn-install,
+    .pwa-btn-later {
+      flex: 1;
+      padding: 0.875rem 1rem;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .pwa-btn-install {
+      background: linear-gradient(135deg, #002366 0%, #003d99 100%);
+      color: #FFFFFF;
+      box-shadow: 0 4px 15px rgba(0, 35, 102, 0.3);
+    }
+
+    .pwa-btn-install:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 35, 102, 0.4);
+    }
+
+    body.dark-mode .pwa-btn-install {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+      color: #002366;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+
+    body.dark-mode .pwa-btn-install:hover {
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+    }
+
+    .pwa-btn-later {
+      background: transparent;
+      color: rgba(0, 35, 102, 0.7);
+      border: 2px solid rgba(0, 35, 102, 0.2);
+    }
+
+    .pwa-btn-later:hover {
+      background: rgba(0, 35, 102, 0.05);
+      border-color: rgba(0, 35, 102, 0.3);
+    }
+
+    body.dark-mode .pwa-btn-later {
+      color: rgba(255, 255, 255, 0.7);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    body.dark-mode .pwa-btn-later:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .pwa-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    /* DOWNLOAD — mobile-style bottom sheet (native app look) */
+    .download-popup-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      z-index: 10999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .download-popup-overlay.show { opacity: 1; visibility: visible; }
+
+    /* Container placed at the bottom like a native sheet */
+    .download-popup {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      z-index: 11000;
+      pointer-events: none;
+    }
+
+    .download-popup-card {
+      width: 100%;
+      max-width: 720px;
+      background: linear-gradient(180deg,#fff 0%, #fbfdff 100%);
+      border-radius: 16px 16px 8px 8px; /* rounded top like a sheet */
+      box-shadow: 0 -8px 40px rgba(2,6,23,0.28);
+      padding: 18px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      transform: translateY(100%);
+      transition: transform 0.36s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease;
+      opacity: 0;
+      pointer-events: auto;
+    }
+
+    /* When the container has .show, slide the card up */
+    .download-popup.show .download-popup-card {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .download-hero {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      background: linear-gradient(135deg,#002366 0%, #003d99 100%);
+      color: white; display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;box-shadow:0 8px 20px rgba(0,35,102,0.16);
+    }
+
+    .download-body { flex:1; min-width: 0 }
+    .download-popup-title { margin:0; font-size:1.1rem; font-weight:800; color:#002366 }
+    .download-popup-sub { margin:6px 0 10px; color: rgba(0,35,102,0.72); font-size:0.95rem }
+
+    .download-popup-actions { display:flex; gap:8px }
+    .download-btn { padding:10px 14px; border-radius:12px; font-weight:700; border:none; cursor:pointer }
+    .download-btn.primary { background: linear-gradient(135deg,#002366 0%,#003d99 100%); color:white }
+    .download-btn.ghost { background: transparent; border: 2px solid rgba(0,35,102,0.08); color:#002366 }
+
+    .download-popup-close { position: absolute; right: 12px; top: 8px; background: transparent; border:none; color: rgba(0,35,102,0.6); font-size:1rem }
+
+    /* hiding animation: slide down */
+    .download-popup.hide .download-popup-card { transform: translateY(110%); opacity: 0 }
+
+    @media (max-width: 480px) {
+      .download-popup-card { padding: 16px; gap: 12px }
+      .download-hero { width:64px;height:64px;border-radius:12px }
+      .download-popup-title { font-size: 1rem }
+      .download-popup-sub { font-size: 0.95rem }
+      .download-popup-actions { flex-direction: column }
+      .download-popup-actions .download-btn { width:100% }
+    }
+
+    .pwa-popup-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Responsive */
+    @media (max-width: 400px) {
+      .hero-content h1 { font-size: 1.75rem; padding: 0 1rem; }
+      .hero-content p { font-size: 0.9rem; }
+      .library-grid { gap: 0.75rem; padding: 0 0.75rem; width: calc(100% - 1.5rem); }
+      .library-card { padding: 1rem 0.5rem; }
+      .library-card .icon { font-size: 2rem; }
+      .library-card p { font-size: 0.875rem; }
+      .library-card:hover { transform: translateY(-3px); }
+      
+      .pwa-install-popup {
+        width: 95%;
+        padding: 1.25rem;
+      }
+      
+      .pwa-popup-title {
+        font-size: 1rem;
+      }
+      
+      .pwa-popup-buttons {
+        flex-direction: column;
+      }
+    }
+    
+    /* Social Media Icons - Equal Sizes */
+    .nav-item svg,
+    .nav-link svg {
+      width: 24px !important;
+      height: 24px !important;
+      flex-shrink: 0;
+    }
+
+    .nav-item .material-symbols-outlined {
+      font-size: 24px !important;
+    }
+
+    /* Remove duplicate menu icon functionality */
+    .menu-icon {
+      display: none;
+    }
+
+    /* ========================================
+      CUSTOM ALERT MODAL STYLES
+      ======================================== */
+    .custom-alert-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .custom-alert-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .custom-alert-modal {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      width: 92%;
+      max-width: 420px;
+      padding: 28px 22px;
+      text-align: center;
+      animation: modalSlideUp 0.3s ease;
+    }
+
+    body.dark-mode .custom-alert-modal {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%);
+    }
+
+    @keyframes modalSlideUp {
+      from {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .custom-alert-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+      box-shadow: 0 8px 28px rgba(33, 150, 243, 0.25);
+    }
+
+    .custom-alert-icon.success {
+      background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%);
+      box-shadow: 0 8px 28px rgba(76, 175, 80, 0.25);
+    }
+
+    .custom-alert-icon.error {
+      background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+      box-shadow: 0 8px 28px rgba(231, 76, 60, 0.25);
+    }
+
+    .custom-alert-icon.warning {
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+      box-shadow: 0 8px 28px rgba(255, 152, 0, 0.25);
+    }
+
+    .custom-alert-icon .material-symbols-outlined {
+      color: white;
+      font-size: 32px;
+    }
+
+    .custom-alert-title {
+      font-size: 20px;
+      margin: 6px 0 8px;
+      color: #2c3e50;
+      font-weight: 700;
+    }
+
+    body.dark-mode .custom-alert-title {
+      color: #D4AF37;
+    }
+
+    .custom-alert-message {
+      color: #6b7280;
+      margin: 0 0 18px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    body.dark-mode .custom-alert-message {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .custom-alert-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .custom-alert-btn {
+      padding: 10px 24px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .custom-alert-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+    }
+
+    body.dark-mode .custom-alert-btn {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+      color: #002366;
+    }
+
+    /* Sign-In Required Modal */
+    .signin-required-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      z-index: 10002;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+
+    .signin-required-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .signin-required-modal {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      width: 92%;
+      max-width: 420px;
+      padding: 28px 22px;
+      text-align: center;
+      animation: modalSlideUp 0.3s ease;
+    }
+
+    body.dark-mode .signin-required-modal {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%);
+    }
+
+    .signin-required-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%);
+      box-shadow: 0 8px 28px rgba(255, 152, 0, 0.25);
+    }
+
+    .signin-required-icon .material-symbols-outlined {
+      color: white;
+      font-size: 32px;
+    }
+
+    .signin-required-modal h3 {
+      font-size: 20px;
+      margin: 6px 0 8px;
+      color: #2c3e50;
+      font-weight: 700;
+    }
+
+    body.dark-mode .signin-required-modal h3 {
+      color: #D4AF37;
+    }
+
+    .signin-required-modal p {
+      color: #6b7280;
+      margin: 0 0 18px;
+      font-size: 15px;
+    }
+
+    body.dark-mode .signin-required-modal p {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .signin-required-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .signin-cancel-btn,
+    .signin-confirm-btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .signin-cancel-btn {
+      background: #ecf0f1;
+      color: #2c3e50;
+    }
+
+    .signin-cancel-btn:hover {
+      background: #d5dbdc;
+    }
+
+    .signin-confirm-btn {
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+    }
+
+    .signin-confirm-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(33, 150, 243, 0.4);
+    }
+
+    body.dark-mode .signin-confirm-btn {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+      color: #002366;
+    }
+
+    .btn-profile {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.4rem 0.7rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+}
+
+.btn-signout {
+  background: rgba(231, 76, 60, 0.9);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.4rem 0.7rem;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-signout:hover {
+  background: #c0392b;
+}
+
+  </style>
+</head>
+<body>
+  <!-- App Loader: shown until Home is initialized -->
+  <div id="app-loader" aria-hidden="false">
+    <div class="app-loader-inner">
+      <img src="/assets/LOGO-BUSCxn2q.png" alt="logo" class="app-loader-logo"/>
+      <div class="app-loader-title">RCFMOUAU Digital Library</div>
+      <div class="app-loader-spinner" role="status" aria-label="Loading"></div>
+      <div class="app-loader-sub">Preparing your library…</div>
+    </div>
+  </div>
+  <!-- Side Menu Overlay -->
+  <div class="side-menu-overlay" id="sideMenuOverlay">
+    <div class="side-menu" id="sideMenu">
+      <div class="menu-header">
+        <img src="/assets/LOGO-BUSCxn2q.png" alt="RCF MOUAU Logo">
+        <div class="menu-header-text">
+          <span class="top">RCFMOUAU</span>
+          <span class="bottom">LIB</span>
+        </div>
+        <button class="close-menu-btn" id="closeMenuBtn">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      
+      <div class="menu-list">
+        <div class="menu-item active" onclick="goBackToHome(); closeMenu();">
+          <span class="material-symbols-outlined">home</span>
+          <p>Home</p>
+        </div>
+        <div class="menu-item" onclick="showPage('about'); closeMenu();">
+          <span class="material-symbols-outlined">person</span>
+          <p>About</p>
+        </div>
+        <div class="menu-item" onclick="showPage('overview'); closeMenu();">
+          <span class="material-symbols-outlined">info</span>
+          <p>Overview</p>
+        </div>
+        <a href="PastQuest.html" class="menu-item">
+          <span class="material-symbols-outlined">history_edu</span>
+          <p>Past Questions</p>
+        </a>
+        <a href="OtherBooks.html" class="menu-item">
+          <span class="material-symbols-outlined">auto_stories</span>
+          <p>Books</p>
+        </a>
+        <a href="Audios.html" class="menu-item">
+          <span class="material-symbols-outlined">graphic_eq</span>
+          <p>Audios</p>
+        </a>
+        <a href="videos.html" class="menu-item">
+          <span class="material-symbols-outlined">play_circle</span>
+          <p>Videos</p>
+        </a>
+        <a href="photos.html" class="menu-item">
+          <span class="material-symbols-outlined">photo_library</span>
+          <p>Photos</p>
+        </a>
+        <div class="menu-item" onclick="showPage('contact'); closeMenu();">
+          <span class="material-symbols-outlined">forum</span>
+          <p>Contact</p>
+        </div>
+        <div class="menu-item" onclick="showPage('location'); closeMenu();">
+          <span class="material-symbols-outlined">location_on</span>
+          <p>Find Us</p>
+        </div>
+        <div class="menu-item" onclick="showPage('testimonials'); closeMenu();">
+          <span class="material-symbols-outlined">volunteer_activism</span>
+          <p>Testimonials</p>
+        </div>
+        <div class="menu-item" onclick="showPage('donate'); closeMenu();">
+          <span class="material-symbols-outlined">volunteer_activism</span>
+          <p>Donate</p>
+        </div>
+        <!-- Sign Out Button (Only for signed-in users) -->
+        <div class="menu-item" id="signOutMenuItem" style="display: none;" onclick="showSignOutModal()">
+          <span class="material-symbols-outlined" style="color: #e74c3c;">logout</span>
+          <p style="color: #e74c3c;">Sign Out</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-background">
+    <img src="/assets/HeroImage-B2v5KSLi.jpg" alt="Library Background">
+    <div class="hero-overlay"></div>
+  </div>
+
+  <!-- Theme Toggle Button -->
+  <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
+    <span class="material-symbols-outlined">dark_mode</span>
+  </button>
+
+  <div class="main-container">
+    <div class="top-nav">
+      <span class="material-symbols-outlined menu-icon" id="menuToggle">menu</span>
+      <div class="logo-section">
+        <img src="/assets/LOGO-BUSCxn2q.png" alt="RCF MOUAU Logo">
+        <div class="logo-text">
+          <span class="top-line">RCFMOUAU</span>
+          <span class="bottom-line">LIB</span>
+        </div>
+      </div>
+      <div class="auth-buttons">
+        <!-- Signed Out View -->
+        <div id="authSignedOut" style="display: flex; gap: 0.4rem;">
+          <button class="btn-signin" onclick="location='SignIn.html'">Sign In</button>
+          <button class="btn-register" onclick="location='registration.html'">Register</button>
+        </div>
+        
+        <!-- Signed In View -->
+        <div id="authSignedIn" style="display: none; gap: 0.4rem;">
+          <button class="btn-profile" onclick="showUserProfile()" title="Profile">
+            <span class="material-symbols-outlined" style="font-size: 1.5rem; color: white;">account_circle</span>
+          </button>
+          <button class="btn-signout" onclick="showSignOutModal()">Sign Out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="updates-marquee">
+      <div class="marquee-track">
+        <div class="update-card">
+          <div class="update-icon">
+            <span class="material-symbols-outlined">auto_stories</span>
+          </div>
+          <span class="update-text highlight">New books available for 2025 session</span>
+        </div>
+        <div class="update-card">
+          <div class="update-icon">
+            <span class="material-symbols-outlined">graphic_eq</span>
+          </div>
+          <span class="update-text">Audio sermons available</span>
+        </div>
+        <div class="update-card">
+          <div class="update-icon">
+            <span class="material-symbols-outlined">history_edu</span>
+          </div>
+          <span class="update-text highlight">Past Questions now available</span>
+        </div>
+        <div class="update-card">
+          <div class="update-icon">
+            <span class="material-symbols-outlined">celebration</span>
+          </div>
+          <span class="update-text">Welcome to the new Digital Library experience</span>
+        </div>
+        <div class="update-card">
+          <div class="update-icon">
+            <span class="material-symbols-outlined">auto_stories</span>
+          </div>
+          <span class="update-text highlight">New books uploaded for 2025 session</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <h1>Welcome to RCF MOUAU</h1>
+      <p>Home for all mind illuminating materials</p>
+
+
+
+      <div class="library-grid">
+        <a href="OtherBooks.html" class="library-card">
+          <span class="material-symbols-outlined icon">auto_stories</span>
+          <p>Books</p>
+        </a>
+        <a href="Audios.html" class="library-card">
+          <span class="material-symbols-outlined icon">graphic_eq</span>
+          <p>Audios</p>
+        </a>
+        <a href="videos.html" class="library-card">
+          <span class="material-symbols-outlined icon">play_circle</span>
+          <p>Videos</p>
+        </a>
+        <a href="PastQuest.html" class="library-card">
+          <span class="material-symbols-outlined icon">history_edu</span>
+          <p>Past Questions</p>
+        </a>
+        <a href="photos.html" class="library-card">
+          <span class="material-symbols-outlined icon">photo_library</span>
+          <p>Photos</p>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav-wrapper">
+    <div class="bottom-nav">
+      <div class="nav-expanded-panel" id="navExpandedPanel">
+        <div class="nav-link" onclick="showPage('overview')">
+          <span class="material-symbols-outlined nav-icon">info</span>
+          <span class="nav-text">Overview</span>
+        </div>
+        <a href="PrivacyPolicy.html" class="nav-link">
+          <span class="material-symbols-outlined nav-icon">shield</span>
+          <span class="nav-text">Privacy</span>
+        </a>
+        <a href="Terms&Conditions.html" class="nav-link">
+          <span class="material-symbols-outlined nav-icon">gavel</span>
+          <span class="nav-text">Terms</span>
+        </a>
+        <div class="nav-link" onclick="showPage('contact')">
+          <span class="material-symbols-outlined nav-icon">forum</span>
+          <span class="nav-text">Contact</span>
+        </div>
+        <div class="nav-link" onclick="showPage('testimonials')">
+          <span class="material-symbols-outlined nav-icon">volunteer_activism</span>
+          <span class="nav-text">Testimonies</span>
+        </div>
+        <div class="nav-link" onclick="showPage('location')">
+          <span class="material-symbols-outlined nav-icon">location_on</span>
+          <span class="nav-text">Find Us</span>
+        </div>
+        <div class="nav-link" onclick="showPage('donate')">
+          <span class="material-symbols-outlined nav-icon">help</span>
+          <span class="nav-text">Donate</span>
+        </div>
+      </div>
+
+      <div class="nav-divider" id="navDivider"></div>
+
+      <div class="nav-primary">
+        <div class="nav-item" onclick="goBackToHome()">
+          <span class="material-symbols-outlined">home</span>
+        </div>
+        <a href="https://www.facebook.com/profile.php?id=100087814014261" target="_blank" class="nav-item" title="Facebook">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </a>
+        <button class="expand-btn" id="expandBtn">
+          <span class="material-symbols-outlined">expand_less</span>
+        </button>
+        <a href="https://www.instagram.com/_rcfmouau?igsh=MWNwMzhnZHJoa2k3Nw==" target="_blank" class="nav-item" title="Instagram">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+          </svg>
+        </a>
+        <a href="https://vm.tiktok.com/ZSH3vA12nv29s-tSWHm/" target="_blank" class="nav-item" title="TikTok">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN CONTENT PAGES -->
+  <div class="content-sections" id="contentSections">
+    
+    <!-- OVERVIEW SECTION -->
+    <section class="content-page overview" id="overviewPage">
+      <!-- Header Bar -->
+      <div class="overview-header">
+        <button class="back-btn" onclick="goBackToHome()">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </button>
+        <h2>Overview</h2>
+      </div>
+
+      <div class="overview-bg" style="position: relative; min-height: 100vh; width: 100%; overflow-y: auto; background: linear-gradient(180deg, #ffffff 0%, #F0F4FF 100%); padding-top: 60px;">
+        <!-- Gold Sparkles -->
+        <div class="gold-sparkle s1"></div>
+        <div class="gold-sparkle s2"></div>
+        <div class="gold-sparkle s3"></div>
+        
+        <!-- Content - CENTERED -->
+        <div style="position: relative; z-index: 10; display: flex; flex-direction: column; min-height: calc(100vh - 60px); padding-bottom: 100px;">
+          <div style="flex-grow: 1; padding: 40px 24px 32px; display: flex; flex-direction: column; justify-content: center; align-items: center;" class="fade-up-anim">
+            <div style="text-align: center; max-width: 800px;">
+              <h1 style="color: #002366; font-size: 2.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 8px;">Welcome to RCF MOUAU Library</h1>
+              <div class="overview-divider" style="margin: 8px auto 0; height: 6px; width: 96px; background: #FFD700; border-radius: 9999px;"></div>
+            </div>
+            <div class="overview-text" style="margin-top: 24px; color: #0A192F; font-size: 1rem; line-height: 1.7; text-align: center; max-width: 800px;">
+              <p style="margin-bottom: 16px;">Welcome to the RCF MOUAU Digital Library, a dedicated platform designed to enrich your academic and spiritual journey. Our mission is to provide seamless access to a wealth of resources that support your pursuit of faith, knowledge, and excellence.</p>
+              <p style="margin-bottom: 16px;">Explore our extensive collection of past questions, academic books, inspiring audio messages, and uplifting videos. We are committed to fostering a vibrant community of learners and believers. For any inquiries or support, please do not hesitate to <span style="color: #FFD700; font-weight: 600; cursor: pointer; text-shadow: 0 0 8px rgba(255, 215, 0, 0.7); transition: all 0.3s ease;" onclick="showPage('contact')">Contact us</span>.</p>
+            </div>
+          </div>
+          
+          <!-- Bottom Wave and Image -->
+          <div style="position: relative; width: 100%; height: 400px; flex-shrink: 0; margin-top: auto; ">
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 75%; ">
+              <svg class="overview-wave" style="width: 100%; height: 100%;" fill="none" preserveAspectRatio="none" viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,224L120,213.3C240,203,480,181,720,186.7C960,192,1200,224,1320,240L1440,256L1440,320L1320,320C1200,320,960,320,720,320C480,320,240,320,120,320L0,320Z" fill="#EBF4FF"></path>
+              </svg>
+            </div>
+            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 0 16px;">
+              <img alt="Students collaborating in library" style="width: 100%; height: auto; max-height: 100%; border-radius: 10px; object-fit: contain; object-position: bottom; margin-bottom: 50px;" src="/assets/study-group-african-people-DVP9ABLX.jpg"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+<!-- About Section -->
+<section class="content-page about-section" id="aboutPage">
+  <!-- FIXED HEADER -->
+  <div class="about-header" style="position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
+    <button class="page-back-btn" onclick="goBackToHome()" style="position: absolute; left: 1rem;">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <h1 style="color: #002366; font-size: 1.25rem; font-weight: 700; margin: 0;">About RCF MOUAU</h1>
+  </div>
+  
+  <main style="flex: 1; padding: 2.5rem 2rem 8rem 2rem; display: flex; flex-direction: column; gap: 2rem;">
+    <section class="flex-grow space-y-6">      
+      <div class="about-card-wrapper">
+        <div class="space-y-2">
+          <p class="about-text">
+            The Redeemed Christian Fellowship at Michael Okpara University of Agriculture, Umudike (MOUAU), is a vibrant community of believers dedicated to fostering spiritual growth and fellowship among students.
+          </p>
+        </div>
+        
+        <div class="about-image-container">
+          <img alt="Students reading and studying in a library" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE5QEDo6AhSA6MZ0XZOB1Hm7CUyQfYDuFBkq86xEjew67b6J8r8RtGjbbKnMbHN2WF3CI7_B8I2n9e3NYbVzlOfcEFp53Z2r5YN9m8teenMuXu66Rwu_yBpFASyCGobgLIgeLH9jtHr2VLSd1uZWiiLPjOR_CHb17f0upzVGH0YmifyyI5PtBtC8n7yoGAiM1-Cfws1XYjK3ljOUIy-rOu2xXYsi0qg778s3FAM4X3UXWjz0gxoZrw6lKMqrIHSf1dbOMv44yjmZsj"/>
+        </div>
+        
+        <div class="about-motto-section">
+          <p class="motto-label">Motto</p>
+          <p class="motto-text">Holiness and Aggressive Evangelism</p>
+        </div>
+      </div>
+    </section>
+    
+    <div style="padding: 0 0 1.5rem 0; margin-top: auto;">
+      <button onclick="showPage('location')" class="find-us-btn">
+        <span class="material-symbols-outlined text-xl">location_on</span>
+        Find Us
+      </button>
+    </div>
+  </main>
+</section>
+
+    <!-- Location Section -->
+<!-- Location Section - NEW MODERN DESIGN -->
+<section class="content-page location-section" id="locationPage">
+  <!-- Fixed Header -->
+  <div class="location-header">
+    <button class="page-back-btn" onclick="goBackToHome()">
+      <span class="material-symbols-outlined">arrow_back</span>
+    </button>
+    <div class="location-header-content">
+      <span class="material-symbols-outlined location-header-icon">location_pin</span>
+      <h2 class="location-header-title">Find Us</h2>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="location-main">
+    <!-- Info Cards -->
+    <div class="location-info-cards">
+      <!-- Address Card -->
+      <div class="location-info-card">
+        <div class="location-card-icon-wrapper">
+          <span class="material-symbols-outlined location-card-icon">location_on</span>
+        </div>
+        <div class="location-card-content">
+          <h3 class="location-card-title">Address</h3>
+          <p class="location-card-text">RCF MOUAU Chapter, ETF hall, Michael Okpara University of Agriculture Umudike, Umudike, Umuahia, Abia State, Nigeria.</p>
+        </div>
+      </div>
+
+      <!-- Phone Card -->
+      <div class="location-info-card">
+        <div class="location-card-icon-wrapper">
+          <span class="material-symbols-outlined location-card-icon">call</span>
+        </div>
+        <div class="location-card-content">
+          <h3 class="location-card-title">Phone</h3>
+          <p class="location-card-text"> 0902 480 4570 | 0806 930 5651<br> 0916 616 9561 | 0703 499 6195</p>
+        </div>
+      </div>
+
+      <!-- Service Times Card -->
+      <div class="location-info-card">
+        <div class="location-card-icon-wrapper">
+          <span class="material-symbols-outlined location-card-icon">schedule</span>
+        </div>
+        <div class="location-card-content">
+          <h3 class="location-card-title">Service Times</h3>
+          <p class="location-card-text">Sundays:  8:00 AM - 12:00 PM | Tuesdays: 6:00 PM | Fridays: 6:00 PM</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Map Container -->
+<!-- Map Container with Interactive Embed - FIXED OVERLAY -->
+<div class="location-map-container">
+  <!-- Static image (shows by default) -->
+  <img 
+    alt="Map showing location of RCF MOUAU" 
+    class="location-map-image" 
+    id="staticMapImage"
+    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDz5AaB2uUmtgRNYw4sTXW3AQ-VfGW0ZJaDdOdBmr-UeB0ayLB4_895tMlIGhpG3FC-txj5WJwFoAVdJGMZSuLgroQLFO70hI16cihjh1MujmCabeveC1bksLIknNNYv_dSPyOrAk4QIlE_5IzlLEdY4PUcRSyGujtNm8kg3fIxqzd86NcbqE946ZDAlf932ZXHPDVqSE88gekrzUxKGgYMZNe-jf19jaPZ28T44mS7EywpJRXRg80D9qqev9mce4zek7pOPtaL9odQ"
+  />
+  
+  <!-- Interactive Google Maps Embed (hidden by default) -->
+  <iframe 
+    id="interactiveMap"
+    style="display: none; width: 100%; height: 100%; border: 0; border-radius: 0.75rem;"
+    loading="lazy"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3970.5896784567!2d7.543991706866725!3d5.477602820270632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNcKwMjgnMzkuNCJOIDfCsDMyJzM4LjQiRQ!5e0!3m2!1sen!2sng!4v1234567890">
+  </iframe>
+  
+  <!-- Overlay with "Tap to interact" - FIXED POINTER EVENTS -->
+  <div class="location-map-overlay" id="mapOverlay" onclick="activateMap()" style="pointer-events: auto;">
+    <span class="location-map-text" style="pointer-events: none;">Tap to interact with map</span>
+  </div>
+</div>
+
+
+    <!-- Get Directions Button -->
+    <div class="location-button-wrapper">
+      <button class="location-directions-btn" onclick="openDirections()">
+        Get Directions
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+  </main>
+</section>
+
+    <!-- UPDATED CONTACT SECTION -->
+    <section class="content-page contact-section" id="contactPage">
+      <!-- Header -->
+      <div class="contact-header">
+        <div class="contact-header-inner">
+          <button class="page-back-btn" onclick="goBackToHome()" style="position: static; margin: 0;">
+            <span class="material-symbols-outlined">arrow_back</span>
+          </button>
+          <div class="contact-header-content" style="flex: 1; justify-content: center;">
+            <span class="material-symbols-outlined contact-header-icon">contact_mail</span>
+            <h2 class="contact-header-title">Contact Us</h2>
+          </div>
+          <div style="width: 48px;"></div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <main class="contact-main" style="padding-bottom: 120px;">
+        <div class="contact-glass-card">
+          
+          <!-- User Card - Shows when signed in -->
+          <div class="contact-user-card" id="signedInInfo" style="display: none;">
+            <div class="contact-user-avatar">
+              <span class="material-symbols-outlined">person</span>
+            </div>
+            <div>
+              <p class="contact-user-name" id="signedInName">Name: Guest User</p>
+              <p class="contact-user-email" id="signedInEmail">Email: guest@example.com</p>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form class="contact-form" id="contactForm" action="#" method="POST">
+            
+            <!-- Name Fields - Shows when NOT signed in -->
+            <div id="notSignedInFields">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div>
+                  <label class="contact-label" for="firstName">First Name</label>
+                  <input class="contact-input" id="firstName" name="firstName" type="text" placeholder="John" required style="padding-left: 1rem;">
+                </div>
+                <div>
+                  <label class="contact-label" for="lastName">Last Name</label>
+                  <input class="contact-input" id="lastName" name="lastName" type="text" placeholder="Doe" required style="padding-left: 1rem;">
+                </div>
+              </div>
+              
+              <div style="margin-top: 1.25rem;">
+                <label class="contact-label" for="email">Email Address</label>
+                <input class="contact-input" id="email" name="email" type="email" placeholder="john.doe@example.com" required style="padding-left: 1rem;">
+              </div>
+            </div>
+
+            <!-- Country Code Select -->
+            <div>
+              <label class="contact-label" for="countrySelect">Country Code</label>
+              <div class="contact-input-wrapper">
+                <span class="contact-input-icon">
+                  <img alt="Nigeria Flag" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACfSURBVEhLY2AYaoAEYUhv96sYGBgY1DI4C7EBF4sYHBiZ/3+ACRsbG+b/GxsbsjEQYGBjAASwAQODg4MR4HqgDcj/n5GRYf4fOUgMEv8/ZWX9HwT5/zdwcPD/J7A8A3eA+H8O+v5fA/X/L8gAGBsbG1n///9fBvT/H6gPMP9/YGBgZPD/f5CE/58g/v9/IG1hAADZALbYBlQ+3AAAAABJRU5ErkJggg=="/>
+                </span>
+                <select class="contact-select" id="countrySelect" name="countryCode">
+                  <option value="+234">+234 (Nigeria)</option>
+                  <option value="+233">+233 (Ghana)</option>
+                  <option value="+1">+1 (USA)</option>
+                  <option value="+44">+44 (UK)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Phone -->
+            <div>
+              <label class="contact-label" for="phone">Phone Number</label>
+              <div class="contact-input-wrapper">
+                <div class="contact-input-icon">
+                  <span class="material-symbols-outlined">call</span>
+                </div>
+                <input class="contact-input" id="phone" name="phone" type="tel" placeholder="080 1234 5678" required>
+              </div>
+            </div>
+
+            <!-- Message -->
+            <div>
+              <label class="contact-label" for="message">Message</label>
+              <div class="contact-textarea-wrapper">
+                <textarea class="contact-textarea" id="message" name="message" placeholder="Write your message here..." rows="5" required></textarea>
+              </div>
+            </div>
+
+            <!-- Privacy Policy Checkbox -->
+            <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
+              <input type="checkbox" id="privacy" name="privacy" required style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;">
+              <label for="privacy" style="font-size: 0.875rem; color: rgba(255, 255, 255, 0.8); cursor: pointer;">
+                I agree to the <a href="PrivacyPolicy.html" style="color: #E1C16E; text-decoration: underline;" target="_blank">Privacy Policy</a>
+              </label>
+            </div>
+
+            <!-- Submit Button -->
+            <div style="padding-top: 0.5rem;">
+              <button type="submit" class="contact-submit-btn">
+                Send Message
+              </button>
+            </div>
+
+          </form>
+        </div>
+      </main>
+    </section>
+
+    <!-- Donate Section -->
+<section class="content-page" id="donatePage" style="padding: 0;">
+  <div class="donate-page-wrapper">
+        <!-- Header -->
+        <div style="display: flex; align-items: center; padding: 1rem; justify-content: space-between; position: sticky; top: 0; z-index: 100; background: transparent;">
+          <button onclick="goBackToHome()" class="donate-header-back" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: white; cursor: pointer;">
+            <span class="material-symbols-outlined" style="font-size: 24px;">arrow_back</span>
+          </button>
+          <div style="flex: 1; text-align: center; padding-right: 48px;">
+            <h1 class="donate-title" style="color: white; font-size: 1.25rem; font-weight: 700; position: relative; display: inline-block; padding-bottom: 8px;">
+              Donate
+              <span class="gold-underline" style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 50%; height: 2px; background: #D4AF37; box-shadow: 0 0 10px 2px #D4AF37; border-radius: 2px;"></span>
+            </h1>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem 120px 1rem;">
+          <!-- Donation Card -->
+          <div class="donate-card-main" style="width: 100%; max-width: 28rem; background: rgba(13, 26, 43, 0.7); backdrop-filter: blur(20px); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0 15px 1px rgba(212, 175, 55, 0.4);">
+            
+            <!-- Heart Icon -->
+            <div class="heart-circle" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #0d1a2b 0%, #D4AF37 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); border: 1px solid rgba(212, 175, 55, 0.2);">
+              <span class="material-symbols-outlined" style="color: white; font-size: 2.5rem;">favorite</span>
+            </div>
+
+            <!-- Description -->
+            <p class="donate-description" style="color: white; text-align: center; margin-bottom: 1.5rem; font-size: 1rem; line-height: 1.5;">Your generous support helps us grow. Sow a seed today.</p>
+
+            <!-- Bank Accounts -->
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
+              
+              <!-- Fellowship Account -->
+              <div class="bank-account-item" style="background: rgba(1, 11, 26, 0.8); border-radius: 0.75rem; padding: 1rem;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem;">
+                  <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                    <div class="bank-icon-box" style="width: 48px; height: 48px; background: rgba(255, 255, 255, 0.05); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <span class="material-symbols-outlined bank-icon" style="color: #D4AF37; font-size: 1.875rem;">account_balance</span>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                      <p class="account-name" style="color: white; font-weight: 500; font-size: 1rem; margin-bottom: 0.25rem;">Fellowship Account</p>
+                      <p id="account1" class="account-number" style="color: #D4AF37; font-weight: 700; font-size: 0.875rem; letter-spacing: 0.05em;">2075650700</p>
+                    </div>
+                  </div>
+                  <button onclick="copyAccountNumber('account1', this)" class="copy-button" style="min-width: 84px; height: 40px; background: rgba(1, 11, 26, 1); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 500; font-size: 0.875rem; transition: all 0.3s ease;">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <p class="bank-name-text" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; padding-left: 64px;">Kuda Bank</p>
+              </div>
+
+              <!-- Chapel Building Account -->
+              <div class="bank-account-item" style="background: rgba(1, 11, 26, 0.8); border-radius: 0.75rem; padding: 1rem;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem;">
+                  <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                    <div class="bank-icon-box" style="width: 48px; height: 48px; background: rgba(255, 255, 255, 0.05); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                      <span class="material-symbols-outlined bank-icon" style="color: #D4AF37; font-size: 1.875rem;">account_balance</span>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                      <p class="account-name" style="color: white; font-weight: 500; font-size: 1rem; margin-bottom: 0.25rem;">RCF MOUAU Project</p>
+                      <p id="account2" class="account-number" style="color: #D4AF37; font-weight: 700; font-size: 0.875rem; letter-spacing: 0.05em;">9137723325</p>
+                    </div>
+                  </div>
+                  <button onclick="copyAccountNumber('account2', this)" class="copy-button" style="min-width: 84px; height: 40px; background: rgba(1, 11, 26, 1); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 500; font-size: 0.875rem; transition: all 0.3s ease;">
+                    <span>Copy</span>
+                  </button>
+                </div>
+                <p class="bank-name-text" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; padding-left: 64px;">Palmpay</p>
+              </div>
+
+            </div>
+
+            <!-- QR Code Section -->
+            <h4 class="scan-title" style="color: rgba(255, 255, 255, 0.8); font-weight: 700; font-size: 0.875rem; text-align: center; margin-bottom: 1rem;">Scan to Pay</h4>
+            <div style="background: white; padding: 0.75rem; border-radius: 0.75rem; width: fit-content; margin: 0 auto;">
+              <img src="/assets/PAYMENQRCODE-t6FIWCx2.jpg" alt="QR code for payment" style="width: 200px; height: 200px; border-radius: 0.5rem; display: block;">
+            </div>
+
+          </div>
+
+          <!-- Footer Text -->
+          <p class="footer-text" style="color: rgba(255, 255, 255, 0.7); font-size: 0.75rem; text-align: center; margin-top: 2rem; padding: 0 1rem;">For inquiries or confirmation, please contact us at +234 810 570 3077</p>
+        </main>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="content-page" id="testimonialsPage">
+      <!-- Header -->
+      <div class="testimonials-header">
+        <button class="page-back-btn" onclick="goBackToHome()">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </button>
+        <div class="testimonials-title-wrapper">
+          <h1 class="testimonials-title">Testimonials</h1>
+          <div class="testimonials-title-underline"></div>
+        </div>
+        <p class="testimonials-subtitle">Read what our users say about the digital library.</p>
+      </div>
+
+          <!-- Main Content -->
+<main class="testimonials-main">
+  <div class="testimonials-grid" id="testimonialsContainer">
+    
+    <!-- Loading indicator -->
+    <div id="loadingTestimonials" class="loading-state" style="display: none;">
+      <div class="spinner"></div>
+      <p>Loading testimonials...</p>
+    </div>
+    
+    <!-- Empty state -->
+    <div id="noTestimonials" class="empty-state" style="display: none;">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <p>No testimonials yet. Be the first to share your experience!</p>
+    </div>
+    
+    <!-- Dynamic testimonials will be inserted here by JavaScript -->
+         <!-- Dynamic testimonials list -->
+    <div id="testimonialsList"></div>
+    
+    <!-- Show More Button (appears between testimonials and form) -->
+    <button id="showMoreBtn" class="hidden" style="display: none;">
+      <span id="showMoreText">Show More</span>
+    </button>
+    
+    <!-- Keep your existing form card here -->
+    <div class="testimonial-form-card">
+      <h2 class="testimonial-form-title">Share Your Experience</h2>
+      <form class="testimonial-form" id="testimonialForm">
+        <!-- Your existing form fields stay exactly the same -->
+        <div>
+          <label class="testimonial-form-label" for="testimonial-name">Your Name</label>
+          <input class="testimonial-form-input" id="testimonial-name" type="text" placeholder="e.g., @YourName" required>
+        </div>
+        <div>
+          <label class="testimonial-form-label" for="testimonial-text">Your Testimonial</label>
+          <div class="testimonial-textarea-wrapper">
+            <textarea class="testimonial-form-textarea" id="testimonial-text" placeholder="Tell us about your experience..." rows="4" maxlength="250" required></textarea>
+            <span class="testimonial-char-count">
+              <span class="current" id="charCount">0</span>/250
+            </span>
+          </div>
+        </div>
+        <button class="testimonial-submit-btn" type="submit">
+          Submit Testimonial
+        </button>
+      </form>
+    </div>
+    
+  </div>
+</main>
+          
+
+  </div>
+
+
+
+<!-- DOWNLOAD FULLSCREEN POPUP (shows after a delay) -->
+<div class="download-popup-overlay" id="downloadPopupOverlay" aria-hidden="true"></div>
+<div class="download-popup" id="downloadPopup" role="dialog" aria-modal="true" aria-labelledby="downloadPopupTitle" aria-describedby="downloadPopupDesc">
+  <div class="download-popup-card" role="document">
+    <button class="download-popup-close" id="downloadPopupClose" aria-label="Close download popup">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+
+    <div class="download-hero" aria-hidden="true">
+      <span class="material-symbols-outlined">download</span>
+    </div>
+
+    <div class="download-body">
+      <h3 id="downloadPopupTitle" class="download-popup-title">Download Our App</h3>
+      <p id="downloadPopupDesc" class="download-popup-sub">Get faster access and offline features. Tap the button to download the app or add it to your home screen.</p>
+
+      <div class="download-popup-actions">
+        <button class="download-btn primary" id="downloadNowBtn"><span class="material-symbols-outlined">file_download</span>&nbsp;Download</button>
+        <button class="download-btn ghost" id="downloadLaterBtn">Maybe Later</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+ <!-- JAVASCRIPT -->
+<script>
+// ===== SIDE MENU FUNCTIONALITY =====
+const menuToggle = document.getElementById('menuToggle');
+const sideMenuOverlay = document.getElementById('sideMenuOverlay');
+const sideMenu = document.getElementById('sideMenu');
+const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+function openMenu() {
+  sideMenuOverlay.classList.add('active');
+  sideMenu.classList.add('active');
+}
+
+function closeMenu() {
+  sideMenuOverlay.classList.remove('active');
+  sideMenu.classList.remove('active');
+}
+
+if (menuToggle) menuToggle.addEventListener('click', openMenu);
+if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+if (sideMenuOverlay) {
+  sideMenuOverlay.addEventListener('click', (e) => {
+    if (e.target === sideMenuOverlay) closeMenu();
+  });
+}
+
+// ===== EXPAND BUTTON FUNCTIONALITY =====
+const expandBtn = document.getElementById('expandBtn');
+const navExpandedPanel = document.getElementById('navExpandedPanel');
+const navDivider = document.getElementById('navDivider');
+
+if (expandBtn) {
+  expandBtn.addEventListener('click', () => {
+    expandBtn.classList.toggle('expanded');
+    navExpandedPanel.classList.toggle('active');
+    if (navDivider) navDivider.classList.toggle('active');
+  });
+}
+
+// ===== TOP NAV AUTO-HIDE ON SCROLL =====
+const topNav = document.querySelector('.top-nav');
+let lastScrollTop = 0;
+let scrollTimeout;
+
+window.addEventListener('scroll', () => {
+  clearTimeout(scrollTimeout);
+  scrollTimeout = setTimeout(() => {
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    if (scrollTop > lastScrollTop && scrollTop > 100) {
+      topNav.classList.add('hidden');
+    } else {
+      topNav.classList.remove('hidden');
+    }
+    lastScrollTop = scrollTop;
+  }, 10);
+});
+
+// ===== PAGE NAVIGATION SYSTEM =====
+function showPage(pageName) {
+  const mainContainer = document.querySelector('.main-container');
+  const bottomNav = document.querySelector('.bottom-nav-wrapper');
+  
+  if (mainContainer) mainContainer.style.display = 'none';
+  if (bottomNav) {
+    bottomNav.style.display = 'block';
+    bottomNav.style.position = 'fixed';
+    bottomNav.style.zIndex = '100';
+  }
+  
+  document.querySelectorAll('.content-page').forEach(page => {
+    page.classList.remove('active');
+    page.style.display = 'none';
+  });
+  
+  const targetPage = document.getElementById(pageName + 'Page');
+  if (targetPage) {
+    targetPage.classList.add('active');
+    targetPage.style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+  
+  if (navExpandedPanel) navExpandedPanel.classList.remove('active');
+  if (expandBtn) expandBtn.classList.remove('expanded');
+}
+
+function goBackToHome() {
+  const mainContainer = document.querySelector('.main-container');
+  const bottomNav = document.querySelector('.bottom-nav-wrapper');
+  
+  if (mainContainer) mainContainer.style.display = 'flex';
+  if (bottomNav) {
+    bottomNav.style.display = 'block';
+    bottomNav.style.position = 'fixed';
+  }
+  
+  document.querySelectorAll('.content-page').forEach(page => {
+    page.classList.remove('active');
+    page.style.display = 'none';
+  });
+  
+  window.scrollTo(0, 0);
+}
+
+// ===== DARK MODE TOGGLE - WITH AUTO-SNAP TO SIDES =====
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = themeToggle ? themeToggle.querySelector('.material-symbols-outlined') : null;
+
+if (themeToggle && themeIcon) {
+  // Load saved theme
+  const savedTheme = localStorage.getItem('theme') || 'light';
+  const savedPosition = JSON.parse(localStorage.getItem('themeTogglePosition') || '{"top": 20, "right": 20}');
+  
+  // Apply saved position
+  themeToggle.style.top = savedPosition.top + 'px';
+  if (savedPosition.left !== undefined) {
+    themeToggle.style.left = savedPosition.left + 'px';
+    themeToggle.style.right = 'auto';
+  } else {
+    themeToggle.style.right = savedPosition.right + 'px';
+    themeToggle.style.left = 'auto';
+  }
+  
+  if (savedTheme === 'dark') {
+    document.body.classList.add('dark-mode');
+    themeIcon.textContent = 'light_mode';
+  }
+
+  // Enhanced draggable with better sensitivity
+  let isDragging = false;
+  let hasMoved = false;
+  let startX, startY, startTop, startLeft;
+  let currentX, currentY;
+
+  function startDrag(e) {
+    const touch = e.type === 'touchstart' ? e.touches[0] : e;
+    e.preventDefault();
+    
+    isDragging = true;
+    hasMoved = false;
+    
+    startX = touch.clientX;
+    startY = touch.clientY;
+    
+    const rect = themeToggle.getBoundingClientRect();
+    startTop = rect.top;
+    startLeft = rect.left;
+    
+    currentX = startLeft;
+    currentY = startTop;
+    
+    themeToggle.classList.add('dragging');
+  }
+
+  function doDrag(e) {
+    if (!isDragging) return;
+    e.preventDefault();
+    
+    const touch = e.type === 'touchmove' ? e.touches[0] : e;
+    const deltaX = touch.clientX - startX;
+    const deltaY = touch.clientY - startY;
+    
+    if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
+      hasMoved = true;
+    }
+    
+    currentX = startLeft + deltaX;
+    currentY = startTop + deltaY;
+    
+    currentX = Math.max(10, Math.min(window.innerWidth - 58, currentX));
+    currentY = Math.max(10, Math.min(window.innerHeight - 58, currentY));
+    
+    themeToggle.style.left = currentX + 'px';
+    themeToggle.style.right = 'auto';
+    themeToggle.style.top = currentY + 'px';
+  }
+
+  function stopDrag(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    
+    setTimeout(() => {
+      themeToggle.classList.remove('dragging');
+    }, 150);
+    
+    if (!hasMoved) {
+      toggleTheme();
+    } else {
+      const centerX = currentX + 24;
+      const screenCenter = window.innerWidth / 2;
+      
+      let position = {};
+      themeToggle.style.transition = 'left 0.3s ease, right 0.3s ease';
+      
+      if (centerX < screenCenter) {
+        themeToggle.style.left = '20px';
+        themeToggle.style.right = 'auto';
+        position = { top: currentY, left: 20 };
+      } else {
+        themeToggle.style.right = '20px';
+        themeToggle.style.left = 'auto';
+        position = { top: currentY, right: 20 };
+      }
+      
+      setTimeout(() => {
+        themeToggle.style.transition = 'box-shadow 0.2s ease, transform 0.2s ease';
+      }, 300);
+      
+      localStorage.setItem('themeTogglePosition', JSON.stringify(position));
+    }
+    
+    hasMoved = false;
+  }
+
+  function toggleTheme() {
+    document.body.classList.toggle('dark-mode');
+    
+    if (document.body.classList.contains('dark-mode')) {
+      themeIcon.textContent = 'light_mode';
+      localStorage.setItem('theme', 'dark');
+    } else {
+      themeIcon.textContent = 'dark_mode';
+      localStorage.setItem('theme', 'light');
+    }
+  }
+
+  themeToggle.addEventListener('mousedown', startDrag);
+  themeToggle.addEventListener('touchstart', startDrag, { passive: false });
+  
+  document.addEventListener('mousemove', doDrag);
+  document.addEventListener('touchmove', doDrag, { passive: false });
+  
+  document.addEventListener('mouseup', stopDrag);
+  document.addEventListener('touchend', stopDrag);
+  document.addEventListener('touchcancel', stopDrag);
+}
+
+// ===== COPY ACCOUNT NUMBER FUNCTIONALITY =====
+function copyAccountNumber(accountId, button) {
+  const accountElement = document.getElementById(accountId);
+  const accountNumber = accountElement.textContent;
+  
+  navigator.clipboard.writeText(accountNumber).then(() => {
+    const buttonText = button.querySelector('span');
+    const originalText = buttonText.textContent;
+    
+    buttonText.textContent = 'Copied!';
+    button.classList.add('copied');
+    
+    setTimeout(() => {
+      buttonText.textContent = originalText;
+      button.classList.remove('copied');
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy:', err);
+    alert('Failed to copy account number');
+  });
+}
+
+// ===== TESTIMONIALS WITH GOOGLE SHEETS BACKEND =====
+let allTestimonials = [];
+let displayedCount = 0;
+let isShowingAll = false;
+const TESTIMONIALS_PER_PAGE = 5;
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzyXiR7q50JIVvzEAWt3cbf8qONf-jItKi_9XNjYW0OrNuugrxxZyWR3OLC0CkC8fnk/exec';
+
+function loadTestimonials() {
+  const loading = document.getElementById('loadingTestimonials');
+  const noTestimonials = document.getElementById('noTestimonials');
+  
+  if (loading) loading.style.display = 'flex';
+  
+  fetch(GOOGLE_SCRIPT_URL)
+    .then(response => response.json())
+    .then(data => {
+      allTestimonials = Array.isArray(data) ? data : [];
+      displayedCount = 0;
+      isShowingAll = false;
+      if (loading) loading.style.display = 'none';
+      displayTestimonials();
+    })
+    .catch(error => {
+      console.error('Error loading testimonials:', error);
+      if (loading) {
+        loading.innerHTML = '<p style="color: #e74c3c;">Failed to load testimonials. Retrying...</p>';
+      }
+      setTimeout(loadTestimonials, 3000);
+    });
+}
+
+function displayTestimonials(showMore = false) {
+  const list = document.getElementById('testimonialsList');
+  const noTestimonials = document.getElementById('noTestimonials');
+  const showMoreBtn = document.getElementById('showMoreBtn');
+  
+  if (!list) return;
+  
+  if (allTestimonials.length === 0) {
+    if (noTestimonials) noTestimonials.style.display = 'flex';
+    if (showMoreBtn) showMoreBtn.style.display = 'none';
+    return;
+  }
+  
+  if (noTestimonials) noTestimonials.style.display = 'none';
+  
+  if (!showMore) {
+    list.innerHTML = '';
+    displayedCount = 0;
+  }
+  
+  const endIndex = Math.min(displayedCount + TESTIMONIALS_PER_PAGE, allTestimonials.length);
+  
+  for (let i = displayedCount; i < endIndex; i++) {
+    const testimonial = allTestimonials[i];
+    const card = document.createElement('div');
+    card.className = 'testimonial-card visible';
+    
+    const cleanName = testimonial.name.toLowerCase().replace(/\s+/g, '');
+    const timeText = formatTimeAgo(testimonial.timestamp);
+    
+    card.innerHTML = `
+      <div class="testimonial-header">
+        <h3 class="testimonial-author">@${escapeHtml(cleanName)}</h3>
+        <span class="testimonial-time" data-timestamp="${testimonial.timestamp}">${timeText}</span>
+      </div>
+      <p class="testimonial-text">${escapeHtml(testimonial.comment)}</p>
+    `;
+    
+    list.appendChild(card);
+  }
+  
+  displayedCount = endIndex;
+  
+  if (showMoreBtn) {
+    const showMoreText = document.getElementById('showMoreText');
+    
+    if (displayedCount >= allTestimonials.length) {
+      isShowingAll = true;
+      showMoreBtn.style.display = 'block';
+      showMoreBtn.classList.remove('hidden');
+      showMoreText.textContent = 'Show Less';
+    } else if (allTestimonials.length > TESTIMONIALS_PER_PAGE) {
+      isShowingAll = false;
+      showMoreBtn.style.display = 'block';
+      showMoreBtn.classList.remove('hidden');
+      const remaining = allTestimonials.length - displayedCount;
+      showMoreText.textContent = `Show More (${Math.min(remaining, TESTIMONIALS_PER_PAGE)} more)`;
+    } else {
+      showMoreBtn.style.display = 'none';
+      showMoreBtn.classList.add('hidden');
+    }
+  }
+}
+
+function formatTimeAgo(dateString) {
+  const now = new Date();
+  const date = new Date(dateString);
+  const seconds = Math.floor((now - date) / 1000);
+
+  if (seconds < 60) return 'Just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  if (days < 30) return `${Math.floor(days / 7)}w ago`;
+  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
+  return `${Math.floor(days / 365)}y ago`;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+const showMoreBtn = document.getElementById('showMoreBtn');
+if (showMoreBtn) {
+  showMoreBtn.addEventListener('click', () => {
+    if (isShowingAll) {
+      displayedCount = 0;
+      isShowingAll = false;
+      displayTestimonials(false);
+      document.getElementById('testimonialsPage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      displayTestimonials(true);
+    }
+  });
+}
+
+setInterval(() => {
+  document.querySelectorAll('[data-timestamp]').forEach(el => {
+    const timestamp = el.getAttribute('data-timestamp');
+    el.textContent = formatTimeAgo(timestamp);
+  });
+}, 60000);
+
+const testimonialForm = document.getElementById('testimonialForm');
+if (testimonialForm) {
+  testimonialForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('testimonial-name').value.trim();
+    const text = document.getElementById('testimonial-text').value.trim();
+    const submitBtn = testimonialForm.querySelector('.testimonial-submit-btn');
+    
+    if (!name || !text) {
+      alert('⚠️ Please fill in all fields');
+      return;
+    }
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+    
+    try {
+      const response = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ name: name, comment: text })
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        showCustomAlert('Thank you! Your testimonial has been submitted.', 'Success!', 'success');
+        testimonialForm.reset();
+        document.getElementById('charCount').textContent = '0';
+        await loadTestimonials();
+      } else {
+        throw new Error(result.error || 'Submission failed');
+      }
+    } catch (error) {
+      console.error('Error submitting testimonial:', error);
+      showCustomAlert('Failed to submit. Please try again.', 'Error', 'error');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Testimonial';
+    }
+  });
+}
+
+const testimonialTextarea = document.getElementById('testimonial-text');
+const charCountDisplay = document.getElementById('charCount');
+
+if (testimonialTextarea && charCountDisplay) {
+  testimonialTextarea.addEventListener('input', () => {
+    charCountDisplay.textContent = testimonialTextarea.value.length;
+  });
+}
+
+document.addEventListener('DOMContentLoaded', loadTestimonials);
+
+const originalShowPage = window.showPage;
+if (originalShowPage) {
+  window.showPage = function(pageName) {
+    originalShowPage(pageName);
+    if (pageName === 'testimonials') {
+      setTimeout(loadTestimonials, 100);
+    }
+  };
+}
+
+// ===== DIRECTIONS =====
+function openDirections() {
+  const destination = "5.477602820270632,7.543991706866725";
+  const label = "RCF MOUAU Chapter, ETF Hall, Umudike";
+  const userAgent = navigator.userAgent.toLowerCase();
+  
+  if (/android/.test(userAgent)) {
+    window.location.href = `geo:0,0?q=${destination}(${encodeURIComponent(label)})`;
+    setTimeout(() => {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
+    }, 1000);
+  } else if (/iphone|ipad|ipod/.test(userAgent)) {
+    window.location.href = `maps://maps.apple.com/?daddr=${destination}&q=${encodeURIComponent(label)}`;
+    setTimeout(() => {
+      window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
+    }, 1000);
+  } else {
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
+  }
+}
+
+function activateMap() {
+  const staticImage = document.getElementById('staticMapImage');
+  const interactiveMap = document.getElementById('interactiveMap');
+  const overlay = document.getElementById('mapOverlay');
+  
+  if (staticImage && interactiveMap && overlay) {
+    staticImage.style.display = 'none';
+    overlay.style.display = 'none';
+    interactiveMap.style.display = 'block';
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const mapContainer = document.querySelector('.location-map-container');
+  if (mapContainer && !mapContainer.contains(e.target)) {
+    const staticImage = document.getElementById('staticMapImage');
+    const interactiveMap = document.getElementById('interactiveMap');
+    const overlay = document.getElementById('mapOverlay');
+    
+    if (staticImage && interactiveMap && overlay) {
+      staticImage.style.display = 'block';
+      overlay.style.display = 'flex';
+      interactiveMap.style.display = 'none';
+    }
+  }
+});
+
+// ===== CONTACT FORM WITH EMAILJS =====
+const contactForm = document.getElementById("contactForm");
+const notSignedInFields = document.getElementById("notSignedInFields");
+const signedInInfo = document.getElementById("signedInInfo");
+
+function updateContactForm() {
+  const userName = sessionStorage.getItem("rcfLibraryUser") || localStorage.getItem("rcfLibraryUser");
+  const userEmail = sessionStorage.getItem("rcfLibraryEmail") || localStorage.getItem("rcfLibraryEmail");
+
+  if (userName && userEmail) {
+    if (notSignedInFields) notSignedInFields.style.display = "none";
+    if (signedInInfo) {
+      signedInInfo.style.display = "block";
+      document.getElementById("signedInName").textContent = "Name: " + userName;
+      document.getElementById("signedInEmail").textContent = "Email: " + userEmail;
+    }
+
+    if (document.getElementById("firstName")) {
+      document.getElementById("firstName").value = userName.split(" ")[0] || userName;
+      document.getElementById("firstName").required = false;
+    }
+    if (document.getElementById("lastName")) {
+      document.getElementById("lastName").value = userName.split(" ").slice(1).join(" ") || "";
+      document.getElementById("lastName").required = false;
+    }
+    if (document.getElementById("email")) {
+      document.getElementById("email").value = userEmail;
+      document.getElementById("email").required = false;
+    }
+  } else {
+    if (notSignedInFields) notSignedInFields.style.display = "block";
+    if (signedInInfo) signedInInfo.style.display = "none";
+    if (document.getElementById("firstName")) document.getElementById("firstName").required = true;
+    if (document.getElementById("lastName")) document.getElementById("lastName").required = true;
+    if (document.getElementById("email")) document.getElementById("email").required = true;
+  }
+}
+
+if (contactForm) {
+  contactForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const privacyCheck = document.getElementById("privacy");
+    if (!privacyCheck.checked) {
+      showCustomAlert('You must agree to the Privacy Policy before sending.', 'Privacy Required', 'warning');
+      return;
+    }
+
+    const firstName = document.getElementById("firstName").value.trim();
+    const lastName = document.getElementById("lastName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const countryCode = document.getElementById("countrySelect").value;
+    const phone = document.getElementById("phone").value.trim();
+    const message = document.getElementById("message").value.trim();
+
+    if (!phone || !message) {
+      showCustomAlert('Please fill in all required fields.', 'Missing Information', 'warning');
+      return;
+    }
+
+    const fullPhone = countryCode + phone;
+    const fullName = firstName && lastName ? firstName + " " + lastName : firstName || lastName;
+
+    const templateParams = {
+      to_email: "emeasoprosper@gmail.com",
+      from_name: fullName,
+      from_email: email,
+      phone: fullPhone,
+      message: message
+    };
+
+    emailjs.send("service_8dt2e69", "template_t60uhhe", templateParams)
+      .then((response) => {
+        showCustomAlert("Message sent successfully! We'll get back to you soon.", 'Success!', 'success');
+        contactForm.reset();
+        updateContactForm();
+      })
+      .catch((error) => {
+        console.error("Error sending email:", error);
+        showCustomAlert('Error sending message. Please try again later.', 'Error', 'error');
+      });
+  });
+}
+
+window.addEventListener('DOMContentLoaded', updateContactForm);
+
+// ===== ADMIN VERIFICATION SYSTEM =====
+const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
+const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbx768100dDw29LajLrayNY3Bm19pmvz-5NtUQ5T2mBTFJCeQCTFNz9mv1GFcVIRblfsBQ/exec';
+
+function isUserAdmin() {
+  const userEmail = sessionStorage.getItem('rcfLibraryEmail') || localStorage.getItem('rcfLibraryEmail');
+  const isAdmin = sessionStorage.getItem('isAdmin') || localStorage.getItem('isAdmin');
+  const adminVerified = sessionStorage.getItem('adminVerified') || localStorage.getItem('adminVerified');
+  
+  if (!userEmail || !isAdmin || !adminVerified) {
+    return false;
+  }
+  
+  if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+    return false;
+  }
+  
+  const verifiedTime = parseInt(adminVerified);
+  const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
+  
+  if (hoursSinceVerification > 24) {
+    sessionStorage.removeItem('isAdmin');
+    sessionStorage.removeItem('adminVerified');
+    localStorage.removeItem('isAdmin');
+    localStorage.removeItem('adminVerified');
+    return false;
+  }
+  
+  return true;
+}
+
+function updateNavbarForAdmin() {
+  const navExpandedPanel = document.getElementById('navExpandedPanel');
+  if (!navExpandedPanel) return;
+  
+  let adminLink = navExpandedPanel.querySelector('a[href="Admin.html"]');
+  
+  if (isUserAdmin()) {
+    if (!adminLink) {
+      const newLink = document.createElement('a');
+      newLink.href = 'Admin.html';
+      newLink.className = 'nav-link';
+      newLink.innerHTML = `
+        <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
+        <span class="nav-text">Admin Panel</span>
+      `;
+      navExpandedPanel.appendChild(newLink);
+    }
+  } else {
+    if (adminLink) {
+      adminLink.remove();
+    }
+  }
+}
+
+window.isUserAdmin = isUserAdmin;
+window.updateNavbarForAdmin = updateNavbarForAdmin;
+
+// ===== PWA INSTALL FUNCTIONALITY - FIXED =====
+let deferredPrompt = null;
+const pwaPopup = document.getElementById('pwaInstallPopup');
+const pwaOverlay = document.getElementById('pwaPopupOverlay');
+const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+const pwaLaterBtn = document.getElementById('pwaLaterBtn');
+const pwaCloseBtn = document.getElementById('pwaPopupClose');
+
+function shouldShowInstallPopup() {
+  // Check if currently installed (using matchMedia API)
+  const isInstalled = window.matchMedia('(display-mode: standalone)').matches || 
+                      window.navigator.standalone === true;
+  
+  if (isInstalled) {
+    console.log('📱 App is currently running as installed');
+    return false;
+  }
+  
+  // Check if user clicked "Later" recently (reduced to 3 days)
+  const lastDismissed = localStorage.getItem('pwaPopupDismissed');
+  if (lastDismissed) {
+    const daysSinceDismissed = (Date.now() - parseInt(lastDismissed)) / (1000 * 60 * 60 * 24);
+    if (daysSinceDismissed < 3) { // Changed from 7 to 3 days
+      console.log(`⏰ User clicked "Later" ${Math.floor(daysSinceDismissed)} days ago`);
+      return false;
+    } else {
+      // Clear the dismissed flag after 3 days
+      localStorage.removeItem('pwaPopupDismissed');
+      console.log('✅ Cleared old dismissal - will show popup again');
+    }
+  }
+  
+  return true;
+}
+
+function showInstallPopup() {
+  if (pwaPopup && pwaOverlay && deferredPrompt && shouldShowInstallPopup()) {
+    setTimeout(() => {
+      pwaOverlay.classList.add('show');
+      pwaPopup.classList.add('show');
+      console.log('📥 Install popup shown');
+    }, 3000);
+  }
+}
+
+function hideInstallPopup() {
+  if (pwaPopup && pwaOverlay) {
+    pwaOverlay.classList.remove('show');
+    pwaPopup.classList.remove('show');
+  }
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  console.log('📥 PWA ready to install');
+  e.preventDefault();
+  deferredPrompt = e;
+  // Clear old install flag when new install prompt available
+  localStorage.removeItem('pwaInstalled');
+  showInstallPopup();
+});
+
+if (pwaInstallBtn) {
+  pwaInstallBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) {
+      alert('⚠️ Installation is not available on this device/browser.');
+      return;
+    }
+
+    deferredPrompt.prompt();
+    
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(`User response: ${outcome}`);
+    
+    if (outcome === 'accepted') {
+      console.log('✅ User accepted install');
+      // Don't set permanent flag - let appinstalled event handle it
+    }
+    
+    deferredPrompt = null;
+    hideInstallPopup();
+  });
+}
+
+if (pwaLaterBtn) {
+  pwaLaterBtn.addEventListener('click', () => {
+    localStorage.setItem('pwaPopupDismissed', Date.now().toString());
+    console.log('⏰ User clicked "Later" - will show again in 7 days');
+    hideInstallPopup();
+  });
+}
+
+if (pwaCloseBtn) {
+  pwaCloseBtn.addEventListener('click', () => {
+    localStorage.setItem('pwaPopupDismissed', Date.now().toString());
+    console.log('⏰ User closed popup - will show again in 7 days');
+    hideInstallPopup();
+  });
+}
+
+if (pwaOverlay) {
+  pwaOverlay.addEventListener('click', () => {
+    localStorage.setItem('pwaPopupDismissed', Date.now().toString());
+    hideInstallPopup();
+  });
+}
+
+window.addEventListener('appinstalled', () => {
+  console.log('✅ PWA installed successfully');
+  hideInstallPopup();
+  // Clear dismissal so popup can show again if user uninstalls
+  localStorage.removeItem('pwaPopupDismissed');
+  alert('✅ App installed successfully! You can now access it from your home screen.');
+});
+
+// Check if running as installed PWA
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  console.log('✅ Running as installed PWA');
+  if (pwaPopup) pwaPopup.style.display = 'none';
+}
+
+window.triggerPWAInstall = function() {
+  if (deferredPrompt) {
+    showInstallPopup();
+  } else {
+    alert('⚠️ Installation is not available. The app may already be installed or your browser does not support installation.');
+  }
+};
+
+// ===== DOWNLOAD FULLSCREEN POPUP =====
+(function() {
+  const downloadOverlay = document.getElementById('downloadPopupOverlay');
+  const downloadPopup = document.getElementById('downloadPopup');
+  const downloadClose = document.getElementById('downloadPopupClose');
+  const downloadNowBtn = document.getElementById('downloadNowBtn');
+  const downloadLaterBtn = document.getElementById('downloadLaterBtn');
+
+  function showDownloadPopup() {
+    if (!downloadPopup || !downloadOverlay) return;
+    downloadOverlay.classList.add('show');
+    requestAnimationFrame(() => downloadPopup.classList.add('show'));
+    console.log('📥 Download popup shown');
+  }
+
+  function hideDownloadPopup() {
+    if (!downloadPopup || !downloadOverlay) return;
+    downloadPopup.classList.add('hide');
+    downloadOverlay.classList.remove('show');
+    setTimeout(() => downloadPopup.classList.remove('show', 'hide'), 320);
+  }
+
+  // Close button - save dismissal
+  if (downloadClose) downloadClose.addEventListener('click', () => {
+    localStorage.setItem('downloadPopupDismissed', Date.now().toString());
+    console.log('⏰ Download popup closed - will show again in 3 days');
+    hideDownloadPopup();
+  });
+
+  // Later button - save dismissal
+  if (downloadLaterBtn) downloadLaterBtn.addEventListener('click', () => {
+    localStorage.setItem('downloadPopupDismissed', Date.now().toString());
+    console.log('⏰ Download popup dismissed - will show again in 3 days');
+    hideDownloadPopup();
+  });
+
+  // Overlay click - save dismissal
+  if (downloadOverlay) downloadOverlay.addEventListener('click', () => {
+    localStorage.setItem('downloadPopupDismissed', Date.now().toString());
+    hideDownloadPopup();
+  });
+
+  // Download Now button
+  if (downloadNowBtn) downloadNowBtn.addEventListener('click', () => {
+    if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(choice => {
+        console.log('Download prompt result:', choice.outcome);
+        if (choice.outcome === 'accepted') {
+          console.log('✅ User accepted the install prompt');
+        }
+      }).catch(() => {});
+      hideDownloadPopup();
+    } else if (window.triggerPWAInstall) {
+      window.triggerPWAInstall();
+      hideDownloadPopup();
+    } else {
+      // Fallback: show instructions
+      alert('📱 To install this app:\n\n1. Tap the menu button in your browser\n2. Select "Add to Home Screen"\n3. Tap "Add"');
+      hideDownloadPopup();
+    }
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (!downloadPopup) return;
+    const isVisible = downloadPopup.classList.contains('show');
+    if (!isVisible) return;
+    if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') {
+      localStorage.setItem('downloadPopupDismissed', Date.now().toString());
+      hideDownloadPopup();
+    }
+  });
+
+  // Schedule the popup to show
+  function scheduleDownloadPopup() {
+    // Check if dismissed recently
+    const lastDismissed = localStorage.getItem('downloadPopupDismissed');
+    
+    if (lastDismissed) {
+      const daysSinceDismissed = (Date.now() - parseInt(lastDismissed)) / (1000 * 60 * 60 * 24);
+      if (daysSinceDismissed < 3) {
+        console.log(`📥 Download popup dismissed ${Math.floor(daysSinceDismissed)} days ago - waiting`);
+        return;
+      } else {
+        // Clear old dismissal
+        localStorage.removeItem('downloadPopupDismissed');
+        console.log('✅ Cleared old dismissal - will show popup');
+      }
+    }
+    
+    // Show after 5 seconds
+    const start = () => setTimeout(() => {
+      showDownloadPopup();
+    }, 5000);
+
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+  }
+  
+  // Run the scheduler
+  scheduleDownloadPopup();
+})();
+
+// ===== SERVICE WORKER REGISTRATION =====
+if ('serviceWorker' in navigator) {
+window.addEventListener('load', () => {
+navigator.serviceWorker.register('/service-worker.js')
+.then((registration) => {
+console.log('✅ Service Worker registered');
+})
+.catch((error) => {
+console.error('❌ Service Worker registration failed:', error);
+});
+});
+}
+// ===== SCROLL REVEAL ANIMATIONS =====
+function revealOnScroll() {
+const reveals = document.querySelectorAll(".reveal");
+const windowHeight = window.innerHeight;
+const revealPoint = 100;
+reveals.forEach((reveal) => {
+const revealTop = reveal.getBoundingClientRect().top;
+if (revealTop < windowHeight - revealPoint) {
+reveal.classList.add("active");
+}
+});
+}
+document.addEventListener("scroll", revealOnScroll);
+window.addEventListener("load", revealOnScroll);
+console.log('✅ All systems loaded successfully');
+// ===== SIGN OUT FUNCTIONALITY =====
+function showSignOutModal() {
+const modal = document.getElementById('signoutModal');
+if (modal) {
+modal.classList.add('show');
+closeMenu();
+}
+}
+function hideSignOutModal() {
+const modal = document.getElementById('signoutModal');
+if (modal) {
+modal.classList.remove('show');
+}
+}
+function confirmSignOut() {
+sessionStorage.clear();
+localStorage.removeItem('rcfLibraryUser');
+localStorage.removeItem('rcfLibraryEmail');
+localStorage.removeItem('rcfLibraryAgreed');
+localStorage.removeItem('rcfLibraryNotify');
+localStorage.removeItem('isAdmin');
+localStorage.removeItem('adminVerified');
+alert('✅ You have been signed out successfully.');
+window.location.href = 'index.html';
+}
+function updateSignOutButton() {
+const signOutBtn = document.getElementById('signOutMenuItem');
+const userSession = sessionStorage.getItem('rcfLibraryUser') || localStorage.getItem('rcfLibraryUser');
+if (signOutBtn && userSession) {
+signOutBtn.style.display = 'flex';
+} else if (signOutBtn) {
+signOutBtn.style.display = 'none';
+}
+}
+document.addEventListener('DOMContentLoaded', updateSignOutButton);
+window.addEventListener('storage', updateSignOutButton);
+</script>
+<script>
+// ===== SAFE INITIALIZATION & SECURITY =====
+(function(){
+  window.appReady = window.appReady || false;
+
+  function isSignedIn(){
+    return !!(sessionStorage.getItem('rcfLibraryUser') || localStorage.getItem('rcfLibraryUser'));
+  }
+
+  window.initHome = window.initHome || function(){
+    try{
+      const mainContainer = document.querySelector('.main-container');
+      if(mainContainer) mainContainer.style.display = 'flex';
+      setTimeout(()=>{ try{ window.markAppReady(); }catch(e){} }, 250);
+    }catch(err){ 
+      console.error('initHome error', err); 
+      try{ window.markAppReady(); }catch(e){} 
+    }
+  };
+
+  window.__securityHelpers = { isSignedIn };
+})();
+</script>
+<script>
+// ===== LOADER CONTROL =====
+(function(){
+  const loader = document.getElementById('app-loader');
+  if(!loader) return;
+
+  function hideLoader(){
+    if(!loader) return;
+    loader.setAttribute('aria-hidden','true');
+    loader.classList.add('app-loader-hidden');
+    setTimeout(()=>{ try{ loader.remove(); }catch(e){} }, 600);
+  }
+
+  window.markAppReady = function(){
+    window.appReady = true;
+    hideLoader();
+  };
+
+  function waitForHomeAssets(){
+    try{
+      const main = document.querySelector('.main-container');
+      if(!main) return;
+      const imgs = Array.from(main.querySelectorAll('img'));
+      const pending = imgs.filter(i=>!i.complete);
+      const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+
+      function done(){
+        if(!window.appReady){
+          setTimeout(()=>{ if(!window.appReady) window.markAppReady(); }, 150);
+        }
+      }
+
+      if(pending.length === 0){
+        fontsReady.then(done).catch(done);
+        return;
+      }
+
+      let remaining = pending.length;
+      pending.forEach(img => {
+        img.addEventListener('load', ()=>{ if(--remaining <= 0) fontsReady.then(done).catch(done); });
+        img.addEventListener('error', ()=>{ if(--remaining <= 0) fontsReady.then(done).catch(done); });
+      });
+    }catch(e){}
+  }
+
+  document.addEventListener('DOMContentLoaded', waitForHomeAssets);
+
+  window.addEventListener('load', ()=>{
+    const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(()=>{
+      setTimeout(()=>{
+        if(!window.appReady){
+          const sub = loader.querySelector('.app-loader-sub');
+          if(sub) sub.textContent = 'Finalizing UI…';
+          const btn = document.createElement('button');
+          btn.className = 'app-loader-continue';
+          btn.textContent = 'Continue to site';
+          btn.onclick = function(){ window.markAppReady(); };
+          loader.querySelector('.app-loader-inner').appendChild(btn);
+        }
+      }, 3000);
+    }).catch(()=>{});
+  });
+
+  if(window.appReady) hideLoader();
+})();
+</script>
+<script>
+// ===== DOWNLOAD HELPER =====
+(function(){
+  function extractDriveId(url){
+    if(!url || typeof url !== 'string') return null;
+    const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+    if(m1) return m1[1];
+    const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+    if(m2) return m2[1];
+    return null;
+  }
+
+  async function downloadFile(urlOrId, filename='file', btn){
+    let origHTML;
+    try{
+      if(btn){ 
+        btn.disabled = true; 
+        origHTML = btn.innerHTML; 
+        btn.innerHTML = '<span class="material-symbols-outlined" style="animation:app-spin 1s linear infinite">refresh</span> Downloading...'; 
+      }
+
+      let url = urlOrId;
+      const id = extractDriveId(urlOrId);
+      if(id){ url = `https://drive.google.com/uc?export=download&id=${id}`; }
+
+      window.open(url, '_blank');
+    }catch(finalErr){ 
+      console.error('Download error', finalErr); 
+      alert('Download failed. Try opening the file link.'); 
+    }
+    finally{ 
+      if(btn){ 
+        btn.disabled = false; 
+        btn.innerHTML = origHTML || 'Download'; 
+      } 
+    }
+  }
+
+  window.downloadFile = downloadFile;
+
+  document.addEventListener('click', function(e){
+    try{
+      const el = e.target.closest('button, a');
+      if(!el) return;
+      const url = el.dataset?.url || el.getAttribute('data-pdfurl') || el.getAttribute('href');
+      if(!url) return;
+      const cls = (el.className||'');
+      const isDownload = cls.includes('download') || cls.includes('Download') || el.dataset?.download === '1';
+      if(!isDownload) return;
+      e.preventDefault(); 
+      e.stopPropagation();
+      downloadFile(url, el.dataset?.title || 'download', el);
+    }catch(err){}
+  }, true);
+})();
+</script>
+<script>
+// ===== CUSTOM ALERT SYSTEM =====
+function showCustomAlert(message, title = 'Alert', type = 'info') {
+  const overlay = document.getElementById('customAlertOverlay');
+  if(!overlay) return;
+  
+  const modal = overlay.querySelector('.custom-alert-modal');
+  const icon = document.getElementById('customAlertIcon');
+  const titleEl = document.getElementById('customAlertTitle');
+  const messageEl = document.getElementById('customAlertMessage');
+  const btn = document.getElementById('customAlertBtn');
+
+  titleEl.textContent = title;
+  messageEl.textContent = message;
+
+  icon.className = `custom-alert-icon ${type}`;
+  const iconText = { success: 'check_circle', error: 'error', warning: 'warning', info: 'info' };
+  icon.querySelector('.material-symbols-outlined').textContent = iconText[type] || 'info';
+
+  overlay.classList.add('show');
+
+  btn.onclick = function() { overlay.classList.remove('show'); };
+  overlay.onclick = function(e) { if (e.target === overlay) overlay.classList.remove('show'); };
+}
+
+function showSignInModal() {
+  const overlay = document.getElementById('signinRequiredOverlay');
+  if (overlay) overlay.classList.add('show');
+}
+
+function hideSignInModal() {
+  const overlay = document.getElementById('signinRequiredOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+
+function goToSignIn() {
+  window.location.href = 'SignIn.html';
+}
+</script>
+<script>
+// ============================================
+// COMPLETE AUTHENTICATION SYSTEM - UNIFIED
+// ============================================
+
+const AUTH_CONFIG = {
+  GOOGLE_SHEETS_URL: 'https://script.google.com/macros/s/AKfycbxJYUyj9ISZJTzqXOZAxNL_VDs1eGClAvehUbkJsubn6cpbsn0n837xSrLLiAGjMiwe/exec',
+  ADMIN_EMAIL: 'emeasoprosper@gmail.com'
+};
+
+// ===== 1. CHECK AUTH STATUS =====
+function checkAuthStatus() {
+  const userName = localStorage.getItem('rcfLibraryUser') || sessionStorage.getItem('rcfLibraryUser');
+  const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+  
+  return {
+    isSignedIn: !!(userName && userEmail),
+    userName: userName,
+    userEmail: userEmail,
+    isAdmin: userEmail && userEmail.toLowerCase() === AUTH_CONFIG.ADMIN_EMAIL.toLowerCase()
+  };
+}
+
+// ===== 2. VERIFY ADMIN STATUS FROM SERVER =====
+async function verifyAdminStatus() {
+  const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+  
+  if (!userEmail) {
+    return { isAdmin: false, verified: false };
+  }
+  
+  try {
+    console.log('🔐 Verifying admin status with server...');
+    
+    const response = await fetch(AUTH_CONFIG.GOOGLE_SHEETS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain',
+      },
+      body: JSON.stringify({
+        action: 'verifyAdmin',
+        email: userEmail,
+        timestamp: Date.now()
+      })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success && result.isAdmin) {
+      const verifiedData = {
+        isAdmin: true,
+        verified: Date.now(),
+        token: result.adminToken
+      };
+      
+      sessionStorage.setItem('adminVerified', JSON.stringify(verifiedData));
+      console.log('✅ Admin status verified by server');
+      return { isAdmin: true, verified: true };
+    } else {
+      console.log('❌ Not an admin user');
+      clearAdminStatus();
+      return { isAdmin: false, verified: true };
+    }
+    
+  } catch (error) {
+    console.error('❌ Admin verification failed:', error);
+    clearAdminStatus();
+    return { isAdmin: false, verified: false };
+  }
+}
+
+// ===== 3. CHECK IF USER IS ADMIN (LOCAL CHECK) =====
+function isUserAdmin() {
+  try {
+    const adminData = sessionStorage.getItem('adminVerified');
+    
+    if (!adminData) {
+      console.log('❌ No admin data in session');
+      return false;
+    }
+    
+    const data = JSON.parse(adminData);
+    const hoursSinceVerification = (Date.now() - data.verified) / (1000 * 60 * 60);
+    
+    if (hoursSinceVerification > 2) {
+      console.log('⚠️ Admin verification expired (>2 hours)');
+      clearAdminStatus();
+      return false;
+    }
+    
+    console.log('✅ Admin check passed:', data.role);
+    return data.isAdmin === true;
+    
+  } catch (error) {
+    console.error('Error checking admin status:', error);
+    return false;
+  }
+}
+
+// ===== 4. CLEAR ADMIN STATUS =====
+function clearAdminStatus() {
+  sessionStorage.removeItem('adminVerified');
+  localStorage.removeItem('adminVerified');
+  sessionStorage.removeItem('isAdmin');
+  localStorage.removeItem('isAdmin');
+}
+
+// ===== 5. UPDATE NAVBAR FOR ADMIN (ENHANCED) =====
+async function updateNavbarForAdmin() {
+  const navExpandedPanel = document.getElementById('navExpandedPanel');
+  if (!navExpandedPanel) return;
+  
+  let adminLink = navExpandedPanel.querySelector('a[href="Admin.html"]');
+  
+  const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+  
+  if (!userEmail) {
+    if (adminLink) adminLink.remove();
+    return;
+  }
+  
+  // Check cache first
+  const cachedAdminStatus = sessionStorage.getItem('adminVerified');
+  
+  if (cachedAdminStatus) {
+    try {
+      const adminData = JSON.parse(cachedAdminStatus);
+      const hoursSinceVerification = (Date.now() - adminData.verified) / (1000 * 60 * 60);
+      
+      if (hoursSinceVerification < 2 && adminData.isAdmin) {
+        if (!adminLink) {
+          const newLink = document.createElement('a');
+          newLink.href = 'Admin.html';
+          newLink.className = 'nav-link';
+          newLink.innerHTML = `
+            <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
+            <span class="nav-text">Admin Panel</span>
+          `;
+          navExpandedPanel.appendChild(newLink);
+        }
+        return;
+      }
+    } catch (e) {}
+  }
+  
+  // ✅ VERIFY WITH SERVER
+  try {
+    const response = await fetch(AUTH_CONFIG.GOOGLE_SHEETS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'verifyAdmin',
+        email: userEmail,
+        timestamp: Date.now()
+      })
+    });
+    
+    const result = await response.json();
+    
+    // ✅ TRUST THE SERVER!
+    if (result.success && result.isAdmin) {
+      sessionStorage.setItem('adminVerified', JSON.stringify({
+        isAdmin: true,
+        verified: Date.now(),
+        token: result.adminToken,
+        role: result.role
+      }));
+      
+      if (!adminLink) {
+        const newLink = document.createElement('a');
+        newLink.href = 'Admin.html';
+        newLink.className = 'nav-link';
+        newLink.innerHTML = `
+          <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
+          <span class="nav-text">Admin Panel</span>
+        `;
+        navExpandedPanel.appendChild(newLink);
+      }
+      
+      console.log('✅ Admin button added for:', result.role);
+    } else {
+      if (adminLink) adminLink.remove();
+      clearAdminStatus();
+    }
+  } catch (error) {
+    console.error('❌ Admin verification failed:', error);
+    if (adminLink) adminLink.remove();
+  }
+}
+
+// Helper function to add admin link
+function addAdminLink(panel) {
+  const newLink = document.createElement('a');
+  newLink.href = 'Admin.html';
+  newLink.className = 'nav-link';
+  newLink.innerHTML = `
+    <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
+    <span class="nav-text">Admin Panel</span>
+  `;
+  panel.appendChild(newLink);
+}
+
+// ===== 6. UPDATE AUTH UI =====
+function updateAuthUI() {
+  const auth = checkAuthStatus();
+  
+  const authSignedOut = document.getElementById('authSignedOut');
+  const authSignedIn = document.getElementById('authSignedIn');
+  const signOutMenuItem = document.getElementById('signOutMenuItem');
+  
+  console.log('🔄 Updating auth UI...', { isSignedIn: auth.isSignedIn, userName: auth.userName });
+  
+  if (!authSignedOut || !authSignedIn) {
+    console.warn('⚠️ Auth UI elements not found');
+    return;
+  }
+  
+  if (auth.isSignedIn) {
+    authSignedOut.style.display = 'none';
+    authSignedIn.style.display = 'flex';
+    
+    const profileBtn = authSignedIn.querySelector('.btn-profile');
+    if (profileBtn) {
+      profileBtn.title = auth.userName;
+      profileBtn.style.display = 'flex';
+    }
+    
+    const signOutBtn = authSignedIn.querySelector('.btn-signout');
+    if (signOutBtn) signOutBtn.style.display = 'block';
+    
+    if (signOutMenuItem) signOutMenuItem.style.display = 'flex';
+    
+    console.log('✅ Signed in as:', auth.userName);
+  } else {
+    authSignedOut.style.display = 'flex';
+    authSignedIn.style.display = 'none';
+    
+    if (signOutMenuItem) signOutMenuItem.style.display = 'none';
+    
+    console.log('ℹ️ Not signed in');
+  }
+  
+  updateNavbarForAdmin();
+}
+
+// ============================================
+// FIXED: Prevent Multiple Profile Modals
+// Replace the setupAuthButtons function in your index.html
+// ============================================
+
+// ===== 7. SETUP BUTTON CLICK HANDLERS (FIXED) =====
+function setupAuthButtons() {
+  console.log('🔧 Setting up auth buttons...');
+  
+  // ✅ PREVENT MULTIPLE SETUPS
+  if (window.__authButtonsSetup) {
+    console.log('⚠️ Auth buttons already setup, skipping...');
+    return;
+  }
+  window.__authButtonsSetup = true;
+  
+  // Sign In Buttons - Use event delegation instead of cloning
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.btn-signin')) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🔵 Sign In button clicked');
+      window.location.href = 'SignIn.html';
+    }
+  });
+  
+  // Register Buttons
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.btn-register')) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🟢 Register button clicked');
+      window.location.href = 'registration.html';
+    }
+  });
+  
+  // Profile Button
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.btn-profile')) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('👤 Profile button clicked');
+      showUserProfile();
+    }
+  });
+  
+  // Sign Out Button (top navbar)
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.btn-signout')) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🚪 Sign Out button clicked');
+      showSignOutModal();
+    }
+  });
+  
+  // Sign Out Menu Item
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('#signOutMenuItem')) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🚪 Sign Out menu item clicked');
+      showSignOutModal();
+      if (typeof closeMenu === 'function') closeMenu();
+    }
+  });
+  
+  console.log('✅ Auth buttons setup complete');
+}
+
+// ===== ALSO FIX showUserProfile to prevent duplicates =====
+async function showUserProfile() {
+  const auth = checkAuthStatus();
+  
+  if (!auth.isSignedIn) {
+    showSignInRequiredModal();
+    return;
+  }
+  
+  // ✅ PREVENT MULTIPLE MODALS
+  const existingModal = document.querySelector('.profile-modal-overlay');
+  if (existingModal) {
+    console.log('⚠️ Modal already open, skipping...');
+    return; // Don't open another one!
+  }
+  
+  console.log('🔄 Opening profile for:', auth.userEmail);
+  
+  // ✅ VERIFY ADMIN STATUS FIRST
+  let isVerifiedAdmin = false;
+  let adminRole = 'user';
+  
+  try {
+    console.log('📡 Verifying admin status...');
+    
+    const response = await fetch('https://script.google.com/macros/s/AKfycbx768100dDw29LajLrayNY3Bm19pmvz-5NtUQ5T2mBTFJCeQCTFNz9mv1GFcVIRblfsBQ/exec', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'verifyAdmin',
+        email: auth.userEmail,
+        timestamp: Date.now()
+      })
+    });
+    
+    const result = await response.json();
+    console.log('📋 Verification result:', result);
+    
+    if (result.success && result.isAdmin === true) {
+      isVerifiedAdmin = true;
+      adminRole = result.role || 'admin';
+      
+      sessionStorage.setItem('adminVerified', JSON.stringify({
+        isAdmin: true,
+        verified: Date.now(),
+        token: result.adminToken,
+        role: adminRole
+      }));
+      
+      console.log('✅ Admin confirmed:', adminRole);
+    } else {
+      console.log('ℹ️ Not an admin');
+      isVerifiedAdmin = false;
+      clearAdminStatus();
+    }
+  } catch (error) {
+    console.error('❌ Verification failed:', error);
+    isVerifiedAdmin = false;
+  }
+  
+  console.log('🎯 Building modal. isAdmin:', isVerifiedAdmin);
+  
+  // ✅ BUILD THE MODAL
+  const modal = document.createElement('div');
+  modal.className = 'custom-alert-overlay profile-modal-overlay show';
+  modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); z-index: 10001; display: flex; align-items: center; justify-content: center;';
+  
+  const modalCard = document.createElement('div');
+  modalCard.className = 'custom-alert-modal';
+  modalCard.style.cssText = 'max-width: 420px; background: linear-gradient(135deg, #0A192F 0%, #152244 100%); border: 2px solid rgba(255, 215, 0, 0.3); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);';
+  
+  const contentWrapper = document.createElement('div');
+  contentWrapper.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 2rem;';
+  
+  // Avatar
+  const avatar = document.createElement('div');
+  avatar.style.cssText = 'width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);';
+  avatar.innerHTML = '<span class="material-symbols-outlined" style="font-size: 48px; color: #002366;">person</span>';
+  
+  // User Info
+  const userInfo = document.createElement('div');
+  userInfo.style.cssText = 'text-align: center; width: 100%;';
+  
+  const userName = document.createElement('h3');
+  userName.style.cssText = 'font-size: 1.5rem; font-weight: 700; color: #FFFFFF; margin: 0 0 0.5rem 0;';
+  userName.textContent = auth.userName;
+  
+  const userEmail = document.createElement('p');
+  userEmail.style.cssText = 'color: rgba(255, 255, 255, 0.9); font-size: 0.95rem; word-break: break-all; margin: 0;';
+  userEmail.textContent = auth.userEmail;
+  
+  userInfo.appendChild(userName);
+  userInfo.appendChild(userEmail);
+  
+  // Admin Badge
+  if (isVerifiedAdmin) {
+    console.log('👑 Adding admin badge');
+    
+    const adminBadge = document.createElement('div');
+    adminBadge.style.cssText = 'margin-top: 0.75rem; padding: 0.5rem 1rem; background: rgba(255, 215, 0, 0.2); border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.4);';
+    
+    const badgeText = document.createElement('p');
+    badgeText.style.cssText = 'color: #FFD700; font-weight: 700; font-size: 0.875rem; margin: 0;';
+    badgeText.innerHTML = '👑 ' + (adminRole === 'super_admin' ? 'Super Admin Account' : 'Admin Account');
+    
+    adminBadge.appendChild(badgeText);
+    userInfo.appendChild(adminBadge);
+  }
+  
+  // Buttons Container
+  const buttonsContainer = document.createElement('div');
+  buttonsContainer.style.cssText = 'width: 100%; display: flex; flex-direction: column; gap: 0.75rem;';
+  
+  // Admin Button
+  if (isVerifiedAdmin) {
+    console.log('🔵 Adding Admin Panel button');
+    
+    const adminButton = document.createElement('button');
+    adminButton.className = 'custom-alert-btn';
+    adminButton.style.cssText = 'width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 15px; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #002366; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease;';
+    adminButton.innerHTML = '<span class="material-symbols-outlined" style="font-size: 20px;">admin_panel_settings</span> Admin Panel';
+    
+    adminButton.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🎯 Redirecting to Admin...');
+      window.location.href = 'Admin.html';
+    };
+    
+    adminButton.onmouseover = function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.boxShadow = '0 6px 20px rgba(255, 215, 0, 0.4)';
+    };
+    
+    adminButton.onmouseout = function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '0 4px 15px rgba(255, 215, 0, 0.3)';
+    };
+    
+    buttonsContainer.appendChild(adminButton);
+  }
+  
+  // Sign Out Button
+  const signOutBtn = document.createElement('button');
+  signOutBtn.className = 'custom-alert-btn';
+  signOutBtn.style.cssText = 'width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 15px; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3); border: none; cursor: pointer; transition: all 0.3s ease;';
+  signOutBtn.textContent = 'Sign Out';
+  
+  signOutBtn.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    showSignOutModal();
+    modal.remove();
+  };
+  
+  signOutBtn.onmouseover = function() {
+    this.style.transform = 'translateY(-2px)';
+    this.style.boxShadow = '0 6px 20px rgba(231, 76, 60, 0.4)';
+  };
+  
+  signOutBtn.onmouseout = function() {
+    this.style.transform = 'translateY(0)';
+    this.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.3)';
+  };
+  
+  // Close Button
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'custom-alert-btn';
+  closeBtn.style.cssText = 'width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 15px; background: rgba(255, 255, 255, 0.15); color: white; border: none; cursor: pointer; transition: all 0.3s ease;';
+  closeBtn.textContent = 'Close';
+  
+  closeBtn.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    modal.remove();
+  };
+  
+  closeBtn.onmouseover = function() {
+    this.style.background = 'rgba(255, 255, 255, 0.2)';
+  };
+  
+  closeBtn.onmouseout = function() {
+    this.style.background = 'rgba(255, 255, 255, 0.15)';
+  };
+  
+  // Assemble
+  buttonsContainer.appendChild(signOutBtn);
+  buttonsContainer.appendChild(closeBtn);
+  
+  contentWrapper.appendChild(avatar);
+  contentWrapper.appendChild(userInfo);
+  contentWrapper.appendChild(buttonsContainer);
+  
+  modalCard.appendChild(contentWrapper);
+  modal.appendChild(modalCard);
+  
+  // Add to page
+  document.body.appendChild(modal);
+  
+  // Click outside to close
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      e.stopPropagation();
+      modal.remove();
+    }
+  });
+  
+  modalCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+  
+  console.log('✅ Profile modal displayed');
+}
+
+// ===== 8. LIBRARY ACCESS CONTROL =====
+function setupLibraryAccess() {
+  console.log('📚 Setting up library access control...');
+  
+  const libraryCards = document.querySelectorAll('.library-card');
+  libraryCards.forEach(card => {
+    const newCard = card.cloneNode(true);
+    card.parentNode.replaceChild(newCard, card);
+    
+    newCard.addEventListener('click', function(e) {
+      const auth = checkAuthStatus();
+      
+      if (!auth.isSignedIn) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('🚫 Library access blocked - not signed in');
+        showSignInRequiredModal();
+        return false;
+      }
+      
+      console.log('✅ Library access granted');
+    });
+  });
+  
+  const libraryLinks = document.querySelectorAll('a[href*="Past"], a[href*="Books"], a[href*="Audio"], a[href*="video"], a[href*="photo"]');
+  libraryLinks.forEach(link => {
+    const newLink = link.cloneNode(true);
+    link.parentNode.replaceChild(newLink, link);
+    
+    newLink.addEventListener('click', function(e) {
+      const auth = checkAuthStatus();
+      
+      if (!auth.isSignedIn) {
+        e.preventDefault();
+        e.stopPropagation();
+        console.log('🚫 Library link blocked');
+        showSignInRequiredModal();
+        return false;
+      }
+    });
+  });
+}
+
+// ===== 9. SHOW SIGN-IN REQUIRED MODAL =====
+function showSignInRequiredModal() {
+  const overlay = document.getElementById('signinRequiredOverlay');
+  if (overlay) {
+    overlay.classList.add('show');
+  } else {
+    if (confirm('📚 You need to sign in to access library materials.\n\nWould you like to sign in now?')) {
+      window.location.href = 'SignIn.html';
+    }
+  }
+}
+
+function hideSignInRequiredModal() {
+  const overlay = document.getElementById('signinRequiredOverlay');
+  if (overlay) {
+    overlay.classList.remove('show');
+  }
+}
+
+// ============================================
+// COMPLETE FIX FOR ADMIN BUTTON ACCESS
+// Replace the entire showUserProfile function in index.html
+// ============================================
+
+async function showUserProfile() {
+  const auth = checkAuthStatus();
+  
+  if (!auth.isSignedIn) {
+    showSignInRequiredModal();
+    return;
+  }
+  
+  // Remove any existing modal
+  const existingModal = document.querySelector('.profile-modal-overlay');
+  if (existingModal) existingModal.remove();
+  
+  console.log('🔄 Opening profile for:', auth.userEmail);
+  
+  // ✅ STEP 1: VERIFY ADMIN STATUS FIRST (BEFORE SHOWING MODAL)
+  let isVerifiedAdmin = false;
+  let adminRole = 'user';
+  
+  try {
+    console.log('📡 Verifying admin status with server...');
+    
+    const response = await fetch('https://script.google.com/macros/s/AKfycbx768100dDw29LajLrayNY3Bm19pmvz-5NtUQ5T2mBTFJCeQCTFNz9mv1GFcVIRblfsBQ/exec', {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'verifyAdmin',
+        email: auth.userEmail,
+        timestamp: Date.now()
+      })
+    });
+    
+    const result = await response.json();
+    console.log('📋 Admin verification result:', result);
+    
+    // ✅ CHECK IF USER IS ADMIN
+    if (result.success && result.isAdmin === true) {
+      isVerifiedAdmin = true;
+      adminRole = result.role || 'admin';
+      
+      // Save admin status
+      sessionStorage.setItem('adminVerified', JSON.stringify({
+        isAdmin: true,
+        verified: Date.now(),
+        token: result.adminToken,
+        role: adminRole
+      }));
+      
+      console.log('✅ Admin status confirmed:', adminRole);
+    } else {
+      console.log('ℹ️ User is not an admin');
+      isVerifiedAdmin = false;
+      clearAdminStatus();
+    }
+    
+  } catch (error) {
+    console.error('❌ Admin verification error:', error);
+    isVerifiedAdmin = false;
+  }
+  
+  console.log('🎯 Building profile modal. isAdmin:', isVerifiedAdmin);
+  
+  // ✅ STEP 2: NOW BUILD THE MODAL WITH CORRECT ADMIN BUTTON
+  const modal = document.createElement('div');
+  modal.className = 'custom-alert-overlay profile-modal-overlay show';
+  modal.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); z-index: 10001; display: flex; align-items: center; justify-content: center;';
+  
+  const modalCard = document.createElement('div');
+  modalCard.className = 'custom-alert-modal';
+  modalCard.style.cssText = 'max-width: 420px; background: linear-gradient(135deg, #0A192F 0%, #152244 100%); border: 2px solid rgba(255, 215, 0, 0.3); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);';
+  
+  const contentWrapper = document.createElement('div');
+  contentWrapper.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 1.5rem; padding: 2rem;';
+  
+  // Avatar
+  const avatar = document.createElement('div');
+  avatar.style.cssText = 'width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(255, 215, 0, 0.4);';
+  avatar.innerHTML = '<span class="material-symbols-outlined" style="font-size: 48px; color: #002366;">person</span>';
+  
+  // User Info Container
+  const userInfo = document.createElement('div');
+  userInfo.style.cssText = 'text-align: center; width: 100%;';
+  
+  // Name
+  const userName = document.createElement('h3');
+  userName.style.cssText = 'font-size: 1.5rem; font-weight: 700; color: #FFFFFF; margin: 0 0 0.5rem 0;';
+  userName.textContent = auth.userName;
+  
+  // Email
+  const userEmail = document.createElement('p');
+  userEmail.style.cssText = 'color: rgba(255, 255, 255, 0.9); font-size: 0.95rem; word-break: break-all; margin: 0;';
+  userEmail.textContent = auth.userEmail;
+  
+  userInfo.appendChild(userName);
+  userInfo.appendChild(userEmail);
+  
+  // ✅ ADMIN BADGE - ONLY IF VERIFIED
+  if (isVerifiedAdmin) {
+    console.log('👑 Adding admin badge to profile');
+    
+    const adminBadge = document.createElement('div');
+    adminBadge.style.cssText = 'margin-top: 0.75rem; padding: 0.5rem 1rem; background: rgba(255, 215, 0, 0.2); border-radius: 8px; border: 1px solid rgba(255, 215, 0, 0.4);';
+    
+    const badgeText = document.createElement('p');
+    badgeText.style.cssText = 'color: #FFD700; font-weight: 700; font-size: 0.875rem; margin: 0;';
+    badgeText.innerHTML = '👑 ' + (adminRole === 'super_admin' ? 'Super Admin Account' : 'Admin Account');
+    
+    adminBadge.appendChild(badgeText);
+    userInfo.appendChild(adminBadge);
+  }
+  
+  // Buttons Container
+  const buttonsContainer = document.createElement('div');
+  buttonsContainer.style.cssText = 'width: 100%; display: flex; flex-direction: column; gap: 0.75rem;';
+  
+  // ✅ ADMIN BUTTON - ONLY IF VERIFIED
+  if (isVerifiedAdmin) {
+    console.log('🔵 Creating Admin Panel button');
+    
+    const adminButton = document.createElement('button');
+    adminButton.className = 'custom-alert-btn';
+    adminButton.style.cssText = 'width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 15px; background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #002366; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; transition: all 0.3s ease;';
+    adminButton.innerHTML = '<span class="material-symbols-outlined" style="font-size: 20px;">admin_panel_settings</span> Admin Panel';
+    
+    adminButton.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log('🎯 Admin button clicked! Redirecting...');
+      window.location.href = 'Admin.html';
+    };
+    
+    adminButton.onmouseover = function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.boxShadow = '0 6px 20px rgba(255, 215, 0, 0.4)';
+    };
+    
+    adminButton.onmouseout = function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '0 4px 15px rgba(255, 215, 0, 0.3)';
+    };
+    
+    buttonsContainer.appendChild(adminButton);
+  } else {
+    console.log('ℹ️ No admin button - user is not an admin');
+  }
+  
+  // Sign Out Button
+  const signOutBtn = document.createElement('button');
+  signOutBtn.className = 'custom-alert-btn';
+  signOutBtn.style.cssText = 'width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 15px; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3); border: none; cursor: pointer; transition: all 0.3s ease;';
+  signOutBtn.textContent = 'Sign Out';
+  
+  signOutBtn.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    showSignOutModal();
+    modal.remove();
+  };
+  
+  signOutBtn.onmouseover = function() {
+    this.style.transform = 'translateY(-2px)';
+    this.style.boxShadow = '0 6px 20px rgba(231, 76, 60, 0.4)';
+  };
+  
+  signOutBtn.onmouseout = function() {
+    this.style.transform = 'translateY(0)';
+    this.style.boxShadow = '0 4px 15px rgba(231, 76, 60, 0.3)';
+  };
+  
+  // Close Button
+  const closeBtn = document.createElement('button');
+  closeBtn.className = 'custom-alert-btn';
+  closeBtn.style.cssText = 'width: 100%; padding: 0.75rem 1rem; border-radius: 10px; font-weight: 600; font-size: 15px; background: rgba(255, 255, 255, 0.15); color: white; border: none; cursor: pointer; transition: all 0.3s ease;';
+  closeBtn.textContent = 'Close';
+  
+  closeBtn.onclick = function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    modal.remove();
+  };
+  
+  closeBtn.onmouseover = function() {
+    this.style.background = 'rgba(255, 255, 255, 0.2)';
+  };
+  
+  closeBtn.onmouseout = function() {
+    this.style.background = 'rgba(255, 255, 255, 0.15)';
+  };
+  
+  // Assemble everything
+  buttonsContainer.appendChild(signOutBtn);
+  buttonsContainer.appendChild(closeBtn);
+  
+  contentWrapper.appendChild(avatar);
+  contentWrapper.appendChild(userInfo);
+  contentWrapper.appendChild(buttonsContainer);
+  
+  modalCard.appendChild(contentWrapper);
+  modal.appendChild(modalCard);
+  
+  // Add to page
+  document.body.appendChild(modal);
+  
+  // Click outside to close
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      e.stopPropagation();
+      modal.remove();
+    }
+  });
+  
+  // Prevent card clicks from closing
+  modalCard.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+  
+  console.log('✅ Profile modal displayed successfully');
+}
+// ===== 11. SIGN OUT FUNCTIONALITY =====
+function showSignOutModal() {
+  const modal = document.getElementById('signoutModal');
+  if (modal) {
+    modal.classList.add('show');
+    if (typeof closeMenu === 'function') closeMenu();
+  }
+}
+
+function hideSignOutModal() {
+  const modal = document.getElementById('signoutModal');
+  if (modal) {
+    modal.classList.remove('show');
+  }
+}
+
+function confirmSignOut() {
+  sessionStorage.clear();
+  localStorage.removeItem('rcfLibraryUser');
+  localStorage.removeItem('rcfLibraryEmail');
+  localStorage.removeItem('rcfLibraryAgreed');
+  localStorage.removeItem('rcfLibraryNotify');
+  clearAdminStatus();
+  
+  alert('✅ You have been signed out successfully.');
+  window.location.href = 'index.html';
+}
+
+// ===== 12. GO TO SIGN IN =====
+function goToSignIn() {
+  window.location.href = 'SignIn.html';
+}
+
+// ===== 13. INITIALIZE ON LOAD (ENHANCED) =====
+function initializeAuth() {
+  console.log('🚀 Initializing authentication system...');
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setupAuthButtons();
+      setupLibraryAccess();
+      updateAuthUI();
+      
+      // Auto-verify admin status for signed-in users
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      if (userEmail) {
+        verifyAdminStatus().then(() => {
+          updateAuthUI();
+          updateNavbarForAdmin(); // ← This will show admin button if verified
+        });
+      }
+    });
+  } else {
+    setupAuthButtons();
+    setupLibraryAccess();
+    updateAuthUI();
+    
+    const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+    if (userEmail) {
+      verifyAdminStatus().then(() => {
+        updateAuthUI();
+        updateNavbarForAdmin(); // ← This will show admin button if verified
+      });
+    }
+  }
+  
+  console.log('✅ Authentication system ready');
+}
+
+// Run initialization
+initializeAuth();
+
+// Listen for storage changes (multi-tab sync)
+window.addEventListener('storage', updateAuthUI);
+
+// Update on window focus
+window.addEventListener('focus', updateAuthUI);
+
+// ===== 14. EXPORT FUNCTIONS GLOBALLY =====
+window.checkAuthStatus = checkAuthStatus;
+window.verifyAdminStatus = verifyAdminStatus;
+window.isUserAdmin = isUserAdmin;
+window.clearAdminStatus = clearAdminStatus;
+window.updateNavbarForAdmin = updateNavbarForAdmin;
+window.updateAuthUI = updateAuthUI;
+window.setupAuthButtons = setupAuthButtons;
+window.showUserProfile = showUserProfile;
+window.confirmSignOut = confirmSignOut;
+window.showSignOutModal = showSignOutModal;
+window.hideSignOutModal = hideSignOutModal;
+window.showSignInRequiredModal = showSignInRequiredModal;
+window.hideSignInRequiredModal = hideSignInRequiredModal;
+window.goToSignIn = goToSignIn;
+
+console.log('✅ Authentication system loaded successfully');
+
+// ===== AUTO-CHECK ADMIN STATUS =====
+// Check admin status every 5 minutes
+setInterval(() => {
+  const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+  if (userEmail) {
+    updateNavbarForAdmin();
+  }
+}, 5 * 60 * 1000); // 5 minutes
+
+// Also check when window regains focus
+window.addEventListener('focus', () => {
+  const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+  if (userEmail) {
+    updateNavbarForAdmin();
+  }
+});
+</script>
+<!-- Firebase SDK for Push Notifications -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
+<script>
+// ============================================
+// FIREBASE CONFIGURATION
+// ============================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBqL9vYxGxH0T7EqVc8YnKZJXm3UZHwKjg",
+  authDomain: "rcf-mouau-library.firebaseapp.com",
+  projectId: "rcf-mouau-library",
+  storageBucket: "rcf-mouau-library.firebasestorage.app",
+  messagingSenderId: "398854451528",
+  appId: "1:398854451528:web:5a1cfde98f7e95c5c3e4d2"
+};
+
+firebase.initializeApp(firebaseConfig);
+const messaging = firebase.messaging();
+
+async function requestPushNotification() {
+  try {
+    console.log('📱 Requesting notification permission...');
+    
+    const permission = await Notification.requestPermission();
+    
+    if (permission === 'granted') {
+      console.log('✅ Notification permission granted!');
+      
+      const token = await messaging.getToken({
+        vapidKey: 'YOUR_VAPID_KEY_HERE'
+      });
+      
+      console.log('🔑 FCM Token:', token);
+      
+      const userName = sessionStorage.getItem('rcfLibraryUser') || localStorage.getItem('rcfLibraryUser') || 'Guest';
+      const userEmail = sessionStorage.getItem('rcfLibraryEmail') || localStorage.getItem('rcfLibraryEmail') || '';
+      
+      if (userEmail && token) {
+        const response = await fetch(AUTH_CONFIG.GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain',
+          },
+          body: JSON.stringify({
+            action: 'saveFCMToken',
+            email: userEmail,
+            name: userName,
+            token: token,
+            timestamp: new Date().toISOString()
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          console.log('✅ FCM token saved to Google Sheets!');
+          showToast('🔔 Push notifications enabled!');
+        } else {
+          console.error('Failed to save token:', result.error);
+        }
+      }
+      
+      return token;
+    } else {
+      console.log('❌ Notification permission denied');
+      showToast('⚠️ Enable notifications to get updates');
+    }
+  } catch (error) {
+    console.error('❌ Error requesting notification permission:', error);
+  }
+}
+
+messaging.onMessage((payload) => {
+  console.log('📬 Message received:', payload);
+  
+  const notificationTitle = payload.notification.title;
+  const notificationOptions = {
+    body: payload.notification.body,
+    icon: '/IMG/LOGO.png',
+    badge: '/IMG/LOGO.png',
+    vibrate: [200, 100, 200],
+    data: {
+      url: payload.data.url || 'https://rcfmouaulibrary.netlify.app/'
+    }
+  };
+  
+  if (Notification.permission === 'granted') {
+    const notification = new Notification(notificationTitle, notificationOptions);
+    
+    notification.onclick = function(event) {
+      event.preventDefault();
+      window.open(payload.data.url || 'https://rcfmouaulibrary.netlify.app/', '_blank');
+      notification.close();
+    };
+  }
+});
+
+function showToast(message) {
+  const toast = document.createElement('div');
+  toast.style.cssText = `
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, #0a2a6b 0%, #1a3a7b 100%);
+    color: white;
+    padding: 15px 25px;
+    border-radius: 12px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    z-index: 10000;
+    font-family: 'Lexend', sans-serif;
+    font-weight: 600;
+    animation: slideInUp 0.3s ease;
+  `;
+  toast.textContent = message;
+  document.body.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.style.animation = 'slideOutDown 0.3s ease';
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const userEmail = sessionStorage.getItem('rcfLibraryEmail') || localStorage.getItem('rcfLibraryEmail');
+    
+    if (userEmail && Notification.permission === 'default') {
+      if (confirm('📱 Enable push notifications to get instant updates about new resources?')) {
+        requestPushNotification();
+      }
+    }
+  }, 3000);
+});
+
+window.requestPushNotification = requestPushNotification;
+</script>
+<!-- SIGN OUT MODAL -->
+<div class="signout-modal" id="signoutModal">
+  <div class="signout-modal-overlay" onclick="hideSignOutModal()"></div>
+  <div class="signout-modal-content">
+    <div class="signout-modal-icon">
+      <span class="material-symbols-outlined" style="font-size: 32px; color: white;">logout</span>
+    </div>
+    <h3>Sign Out?</h3>
+    <p>Are you sure you want to sign out of your account?</p>
+    <div class="signout-modal-actions">
+      <button class="signout-cancel-btn" onclick="hideSignOutModal()">Cancel</button>
+      <button class="signout-confirm-btn" onclick="confirmSignOut()">Sign Out</button>
+    </div>
+  </div>
+</div>
+<!-- CUSTOM ALERT MODAL SYSTEM -->
+<div class="custom-alert-overlay" id="customAlertOverlay">
+  <div class="custom-alert-modal">
+    <div class="custom-alert-icon" id="customAlertIcon">
+      <span class="material-symbols-outlined">info</span>
+    </div>
+    <h3 class="custom-alert-title" id="customAlertTitle">Alert</h3>
+    <p class="custom-alert-message" id="customAlertMessage">Message here</p>
+    <div class="custom-alert-actions">
+      <button class="custom-alert-btn" id="customAlertBtn">OK</button>
+    </div>
+  </div>
+</div>
+<!-- Sign-In Required Modal -->
+<div class="signin-required-overlay" id="signinRequiredOverlay">
+  <div class="signin-required-modal">
+    <div class="signin-required-icon">
+      <span class="material-symbols-outlined">lock</span>
+    </div>
+    <h3>Sign In Required</h3>
+    <p>You need to sign in to access library materials</p>
+    <div class="signin-required-actions">
+      <button class="signin-cancel-btn" onclick="hideSignInRequiredModal()">Cancel</button>
+      <button class="signin-confirm-btn" onclick="goToSignIn()">Sign In</button>
+    </div>
+  </div>
+</div>

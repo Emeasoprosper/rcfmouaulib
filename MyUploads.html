@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Uploads | RCFMOUAU Library</title>
+  <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Lexend', sans-serif; min-height: 100vh; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-slide-up { animation: slideUp 0.4s ease-out; }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#2bee4b",
+            "background-light": "#f6f8f6",
+            "background-dark": "#102213",
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark">
+  <div class="relative flex min-h-screen w-full flex-col">
+    <!-- Header -->
+    <header class="flex items-center justify-between p-4 border-b border-slate-200 dark:border-slate-800">
+      <button onclick="history.back()" class="text-slate-800 dark:text-white flex size-12 items-center justify-center">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <h1 class="text-lg font-bold text-slate-800 dark:text-white flex-1 text-center">My Uploads</h1>
+      <button onclick="showClearHistoryModal()" class="text-slate-800 dark:text-white flex size-12 items-center justify-center" title="Clear All">
+        <span class="material-symbols-outlined">delete_sweep</span>
+      </button>
+    </header>
+
+    <!-- Main -->
+    <main class="flex-1 p-4 max-w-4xl mx-auto w-full pb-24">
+      <!-- Loading State -->
+      <div id="loadingState" class="text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+        <p class="text-slate-600 dark:text-slate-400 mt-4">Loading your uploads...</p>
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-12">
+        <div class="text-6xl mb-4">📤</div>
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">No Uploads Yet</h2>
+        <p class="text-slate-600 dark:text-slate-400 mb-6">Start contributing to the library!</p>
+        <div class="flex flex-col gap-3 max-w-xs mx-auto">
+          <button onclick="goBackToLastUploadPage()" class="px-6 py-3 bg-primary text-black rounded-lg font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">upload</span>
+            Continue Uploading
+          </button>
+          <button onclick="window.location.href='UploadVideo.html'" class="px-6 py-3 bg-primary/20 text-primary rounded-lg font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">videocam</span>
+            Upload Video
+          </button>
+          <button onclick="window.location.href='UploadAudio.html'" class="px-6 py-3 bg-primary/20 text-primary rounded-lg font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">audiotrack</span>
+            Upload Audio
+          </button>
+          <button onclick="window.location.href='UploadOtherBooks.html'" class="px-6 py-3 bg-primary/20 text-primary rounded-lg font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">book</span>
+            Upload Other Books
+          </button>
+          <button onclick="window.location.href='UploadPastQuestion.html'" class="px-6 py-3 bg-primary/20 text-primary rounded-lg font-semibold flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined">quiz</span>
+            Upload Past Question
+          </button>
+        </div>
+      </div>
+
+      <!-- Uploads List -->
+      <div id="uploadsList" class="space-y-4"></div>
+    </main>
+
+    <!-- Clear Single Upload Modal -->
+    <div id="clearSingleModal" class="hidden fixed inset-0 z-[100] flex items-end justify-center bg-black/60 backdrop-blur-sm">
+      <div class="w-full bg-background-light dark:bg-background-dark rounded-t-3xl shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+        <div class="p-6 space-y-4">
+          <div class="flex justify-center -mt-2 mb-2">
+            <div class="w-12 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+          </div>
+          
+          <div class="flex justify-center">
+            <div class="flex size-20 items-center justify-center rounded-full bg-orange-500/20">
+              <span class="material-symbols-outlined text-5xl text-orange-500">notifications_off</span>
+            </div>
+          </div>
+          
+          <h2 class="text-xl font-bold text-center text-slate-800 dark:text-white">Clear This Notification?</h2>
+          
+          <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <p class="text-center">This will remove this upload notification from your history.</p>
+            
+            <div class="bg-blue-500/10 border border-blue-500/30 rounded-lg p-3">
+              <p class="text-xs">
+                <span class="material-symbols-outlined text-sm align-middle">info</span>
+                This only clears YOUR notification. Your upload record remains in the system.
+              </p>
+            </div>
+          </div>
+          
+          <div class="space-y-2 pt-2">
+            <button onclick="confirmClearSingle()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-orange-500 text-white text-base font-bold">
+              Clear Notification
+            </button>
+            <button onclick="closeClearSingleModal()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-base font-bold">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear All History Modal -->
+    <div id="clearHistoryModal" class="hidden fixed inset-0 z-[100] flex items-end justify-center bg-black/60 backdrop-blur-sm">
+      <div class="w-full bg-background-light dark:bg-background-dark rounded-t-3xl shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+        <div class="p-6 space-y-4">
+          <div class="flex justify-center -mt-2 mb-2">
+            <div class="w-12 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+          </div>
+          
+          <div class="flex justify-center">
+            <div class="flex size-20 items-center justify-center rounded-full bg-red-500/20">
+              <span class="material-symbols-outlined text-5xl text-red-500">delete_forever</span>
+            </div>
+          </div>
+          
+          <h2 class="text-xl font-bold text-center text-slate-800 dark:text-white">Clear All Upload History?</h2>
+          
+          <div class="space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <p class="text-center">This will clear ALL your upload notifications from this device.</p>
+            
+            <div class="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
+              <p class="font-semibold text-yellow-500 mb-2 flex items-center gap-2">
+                <span class="material-symbols-outlined">info</span>
+                <span>Important:</span>
+              </p>
+              <ul class="text-xs space-y-1">
+                <li>• Clears only YOUR upload notifications</li>
+                <li>• Your uploads remain in the system</li>
+                <li>• Admins can still see your submissions</li>
+                <li>• This action cannot be undone</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="space-y-2 pt-2">
+            <button onclick="confirmClearHistory()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-red-500 text-white text-base font-bold">
+              Clear All History
+            </button>
+            <button onclick="closeClearHistoryModal()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-base font-bold">
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div class="bg-background-light dark:bg-background-dark rounded-3xl shadow-2xl p-8 max-w-sm mx-4 text-center animate-slide-up">
+        <div class="flex justify-center mb-4">
+          <div class="flex size-20 items-center justify-center rounded-full bg-green-500/20">
+            <span class="material-symbols-outlined text-5xl text-green-500" style="font-variation-settings: 'FILL' 1">check_circle</span>
+          </div>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2" id="successTitle">Success!</h2>
+        <p class="text-slate-600 dark:text-slate-400 mb-6" id="successMessage">Action completed successfully.</p>
+        <button onclick="closeSuccessModal()" class="w-full px-6 py-3 bg-primary text-black rounded-xl font-bold">
+          Got It
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzodXA0uEhsZ1b8G3MF6lV8wyOqAJL3CiFaghK_oaCD-txgmiGqUaS-izw1cyb1O7pB/exec';
+    const UPLOAD_HISTORY_KEY = 'rcfLibraryUploadHistory';
+    
+    let currentClearUploadId = null;
+
+    // Load uploads from server (only for this user)
+    async function loadMyUploads() {
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      
+      if (!userEmail) {
+        alert('Please sign in first');
+        window.location.href = 'SignIn.html';
+        return;
+      }
+
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'getMyUploads',
+            email: userEmail
+          })
+        });
+
+        const result = await response.json();
+        
+        document.getElementById('loadingState').classList.add('hidden');
+
+        if (!result.success || result.uploads.length === 0) {
+          document.getElementById('emptyState').classList.remove('hidden');
+          return;
+        }
+
+        renderUploads(result.uploads);
+
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('emptyState').classList.remove('hidden');
+      }
+    }
+
+    function renderUploads(uploads) {
+      const container = document.getElementById('uploadsList');
+      
+      container.innerHTML = uploads.map(upload => {
+        const statusColors = {
+          pending: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+          approved: 'bg-green-500/20 text-green-400 border-green-500/30',
+          rejected: 'bg-red-500/20 text-red-400 border-red-500/30'
+        };
+        
+        const statusIcons = {
+          pending: 'schedule',
+          approved: 'check_circle',
+          rejected: 'cancel'
+        };
+        
+        const statusText = {
+          pending: '⏳ Pending Approval',
+          approved: '✅ Approved',
+          rejected: '❌ Rejected'
+        };
+
+        const uploadType = upload.type || 'video';
+        const typeIcons = {
+          video: 'videocam',
+          book: 'book',
+          audio: 'audiotrack',
+          pastquest: 'quiz'
+        };
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-start gap-3 mb-3">
+              <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
+                <span class="material-symbols-outlined">${typeIcons[uploadType] || 'description'}</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-bold text-slate-800 dark:text-white mb-1 truncate">${upload.title}</h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 truncate mb-2">${upload.fileName || 'No filename'}</p>
+                
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-sm ${upload.status === 'pending' ? 'text-yellow-400' : upload.status === 'approved' ? 'text-green-400' : 'text-red-400'}">
+                    ${statusIcons[upload.status] || 'schedule'}
+                  </span>
+                  <span class="text-xs font-semibold ${upload.status === 'pending' ? 'text-yellow-400' : upload.status === 'approved' ? 'text-green-400' : 'text-red-400'}">
+                    ${statusText[upload.status] || upload.status || 'Pending'}
+                  </span>
+                </div>
+              </div>
+              
+              <!-- Clear/Dismiss Button -->
+              <button onclick="showClearSingleModal('${upload.uploadId}')" 
+                      class="text-slate-400 hover:text-red-500 flex size-8 items-center justify-center shrink-0 transition-colors"
+                      title="Clear this notification">
+                <span class="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+
+            ${upload.status === 'rejected' && upload.reason ? `
+              <div class="p-3 rounded-lg ${statusColors.rejected} border mt-3">
+                <p class="text-xs font-semibold mb-1">Rejection Reason:</p>
+                <p class="text-xs">${upload.reason}</p>
+              </div>
+            ` : ''}
+
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-3 flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">schedule</span>
+              <span>${new Date(upload.uploadDate).toLocaleString()}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Show clear single upload modal
+    function showClearSingleModal(uploadId) {
+      currentClearUploadId = uploadId;
+      document.getElementById('clearSingleModal').classList.remove('hidden');
+    }
+
+    function closeClearSingleModal() {
+      currentClearUploadId = null;
+      document.getElementById('clearSingleModal').classList.add('hidden');
+    }
+
+    // Clear single upload notification
+    async function confirmClearSingle() {
+      if (!currentClearUploadId) return;
+      
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'dismissUpload',
+            email: userEmail,
+            uploadId: currentClearUploadId
+          })
+        });
+
+        const result = await response.json();
+        
+        closeClearSingleModal();
+        
+        if (result.success) {
+          showSuccessMessage('Notification Cleared', 'This upload notification has been removed from your history.');
+          
+          // Reload uploads
+          setTimeout(() => {
+            closeSuccessModal();
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('uploadsList').innerHTML = '';
+            loadMyUploads();
+          }, 2000);
+        } else {
+          alert('Failed to clear notification: ' + (result.error || 'Unknown error'));
+        }
+        
+      } catch (error) {
+        console.error('Error:', error);
+        closeClearSingleModal();
+        alert('Failed to clear notification. Please try again.');
+      }
+    }
+
+    // Show clear all history modal
+    function showClearHistoryModal() {
+      document.getElementById('clearHistoryModal').classList.remove('hidden');
+    }
+
+    function closeClearHistoryModal() {
+      document.getElementById('clearHistoryModal').classList.add('hidden');
+    }
+
+    // Clear ALL upload history for this user
+    async function confirmClearHistory() {
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'dismissAllUploads',
+            email: userEmail
+          })
+        });
+
+        const result = await response.json();
+        
+        closeClearHistoryModal();
+        
+        if (result.success) {
+          showSuccessMessage('History Cleared!', 'All your upload notifications have been cleared.');
+          
+          // Update UI
+          document.getElementById('uploadsList').innerHTML = '';
+          document.getElementById('emptyState').classList.remove('hidden');
+        } else {
+          alert('Failed to clear history: ' + (result.error || 'Unknown error'));
+        }
+        
+      } catch (error) {
+        console.error('Error:', error);
+        closeClearHistoryModal();
+        alert('Failed to clear history. Please try again.');
+      }
+    }
+
+    function showSuccessMessage(title, message) {
+      document.getElementById('successTitle').textContent = title;
+      document.getElementById('successMessage').textContent = message;
+      document.getElementById('successModal').classList.remove('hidden');
+    }
+
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMyUploads);
+  </script>
+  <script src="js/copyright-protection.js"></script>
+
+</body>
+</html>

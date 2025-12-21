@@ -46,6 +46,10 @@
     .animate-scale-in {
       animation: scaleIn 0.4s ease-out;
     }
+    .drag-over {
+      border-color: #2bee4b !important;
+      background-color: rgba(43, 238, 75, 0.1) !important;
+    }
   </style>
   <script>
     tailwind.config = {
@@ -80,25 +84,31 @@
       </button>
       <h1 class="text-slate-800 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Upload Past Question</h1>
       <div class="size-12 shrink-0"></div>
+      <!-- ✅ VIEW MY UPLOADS BUTTON -->
+      <button onclick="window.location.href='MyUploads.html'" class="text-slate-800 dark:text-white flex size-12 items-center justify-center" title="View My Uploads">
+        <span class="material-symbols-outlined">history</span>
+      </button>
+
     </header>
 
     <!-- Main Content -->
     <main class="flex-1 px-4 py-2 space-y-6">
       <form id="uploadForm">
-        <!-- File Input Area -->
+        <!-- File Input Area with Drag & Drop -->
         <div id="fileUploadArea" class="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-primary/50 dark:border-primary/30 px-6 py-10 cursor-pointer hover:border-primary/70 transition-colors">
           <div class="flex size-16 items-center justify-center rounded-full bg-primary/20 text-primary">
             <span class="material-symbols-outlined text-4xl">cloud_upload</span>
           </div>
           <div class="flex max-w-[480px] flex-col items-center gap-2 text-center">
             <p class="text-slate-800 dark:text-white text-lg font-bold">Select your documents</p>
-            <p class="text-slate-500 dark:text-slate-400 text-sm font-normal">Tap to select multiple files from your device</p>
+            <p class="text-slate-500 dark:text-slate-400 text-sm font-normal">Tap to select or drag & drop files here</p>
+            <p class="text-slate-500 dark:text-slate-400 text-xs font-normal mt-1">Supports: PDF, DOC, DOCX, Images (JPG, PNG, etc.)</p>
           </div>
           <button type="button" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-sm font-bold tracking-wide">
             <span>Browse Files</span>
           </button>
         </div>
-        <input type="file" id="fileInput" accept=".pdf,.doc,.docx" multiple required class="hidden" />
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,image/*" multiple required class="hidden" />
 
         <!-- Selected Files List -->
         <div id="selectedFiles" class="space-y-3 hidden"></div>
@@ -198,7 +208,7 @@
   </div>
 
   <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbziD0CA0K5nQbJznicqr_iQi6lFQveMVzjHQx0gHcjI6FhN7Xm2cwK8OeXw5VADazkPhQ/exec';
+    const APPROVAL_SYSTEM_URL = 'https://script.google.com/macros/s/AKfycbzodXA0uEhsZ1b8G3MF6lV8wyOqAJL3CiFaghK_oaCD-txgmiGqUaS-izw1cyb1O7pB/exec';
     
     const debugLog = document.getElementById('debugLog');
     let selectedFilesArray = [];
@@ -236,12 +246,89 @@
     
     fileUploadArea.addEventListener('click', () => fileInput.click());
     
-    // Enhanced extraction function with improved level detection
-    function extractCourseInfo(filename) {
-      const nameWithoutExt = filename.replace(/\.(pdf|doc|docx)$/i, '');
+    // ✅ NEW: Drag and Drop Functionality
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fileUploadArea.classList.add('drag-over');
+    });
+    
+    fileUploadArea.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fileUploadArea.classList.remove('drag-over');
+    });
+    
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fileUploadArea.classList.remove('drag-over');
       
+      const files = Array.from(e.dataTransfer.files);
+      if (files.length > 0) {
+        selectedFilesArray = [...selectedFilesArray, ...files];
+        displaySelectedFiles();
+        log(`${files.length} file(s) added via drag & drop`, 'success');
+      }
+    });
+    
+    // ✅ NEW: Get MIME type for any file
+    function getMimeType(file) {
+      if (file.type) return file.type;
+      
+      const ext = file.name.split('.').pop().toLowerCase();
+      const mimeTypes = {
+        'pdf': 'application/pdf',
+        'doc': 'application/msword',
+        'docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'jpg': 'image/jpeg',
+        'jpeg': 'image/jpeg',
+        'png': 'image/png',
+        'gif': 'image/gif',
+        'webp': 'image/webp',
+        'bmp': 'image/bmp',
+        'svg': 'image/svg+xml'
+      };
+      
+      return mimeTypes[ext] || 'application/octet-stream';
+    }
+    
+    // ✅ NEW: Get file icon based on type
+    function getFileIcon(file) {
+      const mimeType = getMimeType(file);
+      
+      if (mimeType.startsWith('image/')) return 'image';
+      if (mimeType.includes('pdf')) return 'picture_as_pdf';
+      if (mimeType.includes('word') || mimeType.includes('document')) return 'description';
+      return 'insert_drive_file';
+    }
+    
+    function extractCourseInfo(filename) {
+      const nameWithoutExt = filename.replace(/\.(pdf|doc|docx|jpg|jpeg|png|gif|webp|bmp|svg)$/i, '');
+      
+      // Extract course code (e.g., CSC 114)
       const courseMatch = nameWithoutExt.match(/([A-Z]{2,4})\s*(\d{3})/i);
-      const courseCode = courseMatch ? `${courseMatch[1]} ${courseMatch[2]}` : nameWithoutExt;
+      let courseCode = courseMatch ? `${courseMatch[1]} ${courseMatch[2]}` : nameWithoutExt;
+      
+      // Check for modifiers like (2), 1ST, 2ND, etc.
+      let modifier = '';
+      
+      // Match patterns like (2), (3), etc.
+      const parenMatch = nameWithoutExt.match(/\((\d+)\)/);
+      if (parenMatch) {
+        modifier = ` (${parenMatch[1]})`;
+      }
+      
+      // Match patterns like 1ST, 2ND, 3RD, FIRST, SECOND, etc.
+      const ordinalMatch = nameWithoutExt.match(/\b(1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth)\b/i);
+      if (ordinalMatch && !modifier) {
+        modifier = ` ${ordinalMatch[1].toUpperCase()}`;
+      }
+      
+      // Add modifier to course code if found
+      if (modifier) {
+        courseCode += modifier;
+      }
       
       let level = 'Unknown Level';
       
@@ -268,7 +355,7 @@
     }
     
     fileInput.addEventListener('change', (e) => {
-      selectedFilesArray = Array.from(e.target.files);
+      selectedFilesArray = [...selectedFilesArray, ...Array.from(e.target.files)];
       displaySelectedFiles();
     });
     
@@ -293,12 +380,13 @@
         const { courseCode, level } = extractCourseInfo(file.name);
         const displayTitle = manualCourseTitle || courseCode;
         const displayLevel = manualCourseLevel || level;
+        const fileIcon = getFileIcon(file);
         
         const fileItem = document.createElement('div');
         fileItem.className = 'flex items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-4';
         fileItem.innerHTML = `
           <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
-            <span class="material-symbols-outlined">description</span>
+            <span class="material-symbols-outlined">${fileIcon}</span>
           </div>
           <div class="flex-1 min-w-0">
             <p class="font-medium text-slate-800 dark:text-white truncate">${file.name}</p>
@@ -328,12 +416,10 @@
     document.getElementById('courseTitle').addEventListener('input', displaySelectedFiles);
     document.getElementById('courseLevel').addEventListener('change', displaySelectedFiles);
     
-    // Admin toggle
     document.getElementById('adminToggle').addEventListener('click', () => {
       debugLog.classList.toggle('hidden');
     });
 
-    // Success Modal Functions
     function showSuccessModal(uploadedFiles) {
       const modal = document.getElementById('successModal');
       const message = document.getElementById('successMessage');
@@ -354,14 +440,12 @@
       document.body.style.overflow = 'auto';
     }
 
-    // Modal Button Actions
     document.getElementById('viewDocumentBtn').addEventListener('click', () => {
       window.location.href = 'PastQuest.html';
     });
 
     document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
       hideSuccessModal();
-      // Reset form
       document.getElementById('uploadForm').reset();
       selectedFilesArray = [];
       displaySelectedFiles();
@@ -374,12 +458,19 @@
       window.location.href = 'PastQuest.html';
     });
     
-    // Form submission
+    // ✅ UPLOAD HANDLER WITH SUPPORT FOR ALL FILE TYPES
     document.getElementById('uploadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       
       if (selectedFilesArray.length === 0) {
         showStatus('error', '❌ No files selected');
+        return;
+      }
+
+      // ✅ GET USER EMAIL
+      const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+      if (!userEmail) {
+        showStatus('error', '❌ Please sign in first');
         return;
       }
       
@@ -415,6 +506,7 @@
         
         const finalTitle = manualCourseTitle || courseCode;
         const finalLevel = manualCourseLevel || level;
+        const mimeType = getMimeType(file);
         
         const fileNumber = i + 1;
         const percentComplete = Math.round(((i) / selectedFilesArray.length) * 100);
@@ -425,11 +517,14 @@
         log(`\n📤 [${fileNumber}/${selectedFilesArray.length}] Uploading: ${file.name}`, 'info');
         log(`📋 Course: ${finalTitle} (${finalLevel})`, 'info');
         log(`📦 Size: ${formatFileSize(file.size)}`, 'info');
+        log(`📄 Type: ${mimeType}`, 'info');
         
         showStatus('loading', `Uploading ${fileNumber} of ${selectedFilesArray.length}...`);
         
         try {
           log('📖 Reading file...', 'info');
+          
+          // ✅ READ FILE (works for all file types)
           const base64Data = await new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onerror = () => reject(new Error('Failed to read file'));
@@ -439,22 +534,31 @@
           
           log('✓ File read successfully', 'success');
           
-          const uploadData = {
-            title: finalTitle,
-            author: finalLevel,
-            fileName: file.name,
-            fileData: base64Data,
-            uploadDate: new Date().toISOString().split('T')[0],
-            description: uploaderName ? `Uploaded by ${uploaderName}` : 'Anonymous upload'
-          };
+          // ✅ SEND TO APPROVAL SYSTEM
+          log('🌐 Sending to approval system...', 'info');
           
-          log('🌐 Sending to server...', 'info');
-          
-          await fetch(APPS_SCRIPT_URL, {
+          const response = await fetch(APPROVAL_SYSTEM_URL, {
             method: 'POST',
-            mode: 'no-cors',
-            body: JSON.stringify(uploadData)
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({
+              action: 'uploadForApproval',
+              uploadType: 'pastquest',
+              uploaderEmail: userEmail,
+              fileData: base64Data,
+              fileName: file.name,
+              mimeType: mimeType,
+              title: finalTitle,
+              author: finalLevel,
+              description: uploaderName ? `Uploaded by ${uploaderName}` : 'Anonymous upload',
+              uploadDate: new Date().toISOString().split('T')[0]
+            })
           });
+          
+          const result = await response.json();
+          
+          if (!result.success) {
+            throw new Error(result.error || 'Upload failed');
+          }
           
           log(`✅ File ${fileNumber} uploaded successfully`, 'success');
           successCount++;
@@ -482,23 +586,225 @@
       if (failCount === 0) {
         log(`\n🎉 Upload complete: ${successCount} successful`, 'success');
         
-        // Collect uploaded file names
-        const uploadedFileNames = uploadResults
-          .filter(r => r.success)
-          .map(r => r.file);
+        // ✅ CHECK IF ADMIN OR REGULAR USER
+        const adminCheckResponse = await fetch(APPROVAL_SYSTEM_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'checkIfAdmin',
+            email: userEmail
+          })
+        });
+        const adminCheck = await adminCheckResponse.json();
         
-        // Show success modal immediately - NO redirect
-        setTimeout(() => {
-          document.getElementById('uploadProgress').classList.add('hidden');
-          document.getElementById('uploadStatus').classList.add('hidden');
+        const uploadedFileNames = uploadResults.filter(r => r.success).map(r => r.file);
+        
+        document.getElementById('uploadProgress').classList.add('hidden');
+        document.getElementById('uploadStatus').classList.add('hidden');
+        
+        if (adminCheck.isAdmin) {
           showSuccessModal(uploadedFileNames);
-        }, 800);
+        } else {
+          showStatus('success', 
+            '✅ Upload submitted successfully!\n\n' +
+            'Your documents are pending admin approval.\n' +
+            'You will be notified once they are reviewed.'
+          );
+          uploadBtn.disabled = false;
+        }
       } else {
         showStatus('error', `⚠️ ${successCount} succeeded, ${failCount} failed. Check log for details.`);
         log(`\n⚠️ Upload complete: ${successCount} successful, ${failCount} failed`, 'error');
         uploadBtn.disabled = false;
       }
     });
+    
   </script>
+
+  <script>
+// ===== COPYRIGHT PROTECTION SYSTEM =====
+(function() {
+  // Disable right-click
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    showCopyrightAlert();
+  });
+
+  // Disable text selection on sensitive content
+  document.addEventListener('selectstart', function(e) {
+    const target = e.target;
+    const protectedElements = ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SPAN', 'DIV'];
+    
+    if (protectedElements.includes(target.tagName)) {
+      if (!target.classList.contains('contact-input') && 
+          !target.classList.contains('contact-textarea') &&
+          !target.classList.contains('testimonial-form-input') &&
+          !target.classList.contains('testimonial-form-textarea') &&
+          !target.id.includes('input') &&
+          !target.id.includes('textarea')) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // Disable keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    // Ctrl+C, Cmd+C (Copy)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim().length > 0) {
+        e.preventDefault();
+        showCopyrightAlert();
+      }
+    }
+    
+    // Ctrl+U (View Source)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'u') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+S (Save Page)
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // F12 (Developer Tools)
+    if (e.key === 'F12') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+I (Inspect)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+J (Console)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'J') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+C (Inspect Element)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+  });
+
+  // Disable drag and drop of images
+  document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
+
+  // Console warning
+  console.log('%c⚠️ COPYRIGHT NOTICE', 'color: #e74c3c; font-size: 20px; font-weight: bold;');
+  console.log('%cThis website and its contents are protected by copyright law.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cUnauthorized copying, distribution, or modification is strictly prohibited.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%c© 2025 RCF MOUAU Digital Library. All rights reserved.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cDeveloped by Emeaso Prosper', 'color: #3498db; font-size: 12px; font-style: italic;');
+
+  // Copyright alert modal
+  function showCopyrightAlert() {
+    const existingAlert = document.querySelector('.copyright-alert-overlay');
+    if (existingAlert) return;
+
+    const alertOverlay = document.createElement('div');
+    alertOverlay.className = 'copyright-alert-overlay';
+    alertOverlay.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 10002; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease;';
+
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = 'background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-radius: 16px; padding: 2rem; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center;';
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.style.cssText = 'width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);';
+    iconWrapper.innerHTML = '<span class="material-symbols-outlined" style="font-size: 40px; color: white;">shield</span>';
+
+    const title = document.createElement('h3');
+    title.style.cssText = 'font-size: 1.5rem; font-weight: 700; color: #2c3e50; margin: 0 0 1rem 0;';
+    title.textContent = 'Content Protected';
+
+    const message = document.createElement('p');
+    message.style.cssText = 'color: #5a6c7d; font-size: 1rem; line-height: 1.6; margin: 0 0 1.5rem 0;';
+    message.textContent = 'This content is protected by copyright law. Unauthorized copying, reproduction, or distribution is prohibited.';
+
+    const copyright = document.createElement('p');
+    copyright.style.cssText = 'color: #7f8c8d; font-size: 0.875rem; margin: 0 0 1.5rem 0; font-weight: 500;';
+    copyright.innerHTML = '&copy; 2025 RCF MOUAU Digital Library<br>All rights reserved';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.style.cssText = 'width: 100%; padding: 0.875rem 1.5rem; border-radius: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); transition: all 0.3s ease;';
+    closeBtn.textContent = 'I Understand';
+
+    closeBtn.onclick = function() {
+      alertOverlay.style.animation = 'fadeOut 0.3s ease';
+      setTimeout(() => alertOverlay.remove(), 300);
+    };
+
+    closeBtn.onmouseover = function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.boxShadow = '0 6px 20px rgba(52, 152, 219, 0.4)';
+    };
+
+    closeBtn.onmouseout = function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.3)';
+    };
+
+    alertBox.appendChild(iconWrapper);
+    alertBox.appendChild(title);
+    alertBox.appendChild(message);
+    alertBox.appendChild(copyright);
+    alertBox.appendChild(closeBtn);
+    alertOverlay.appendChild(alertBox);
+    document.body.appendChild(alertOverlay);
+
+    alertOverlay.addEventListener('click', function(e) {
+      if (e.target === alertOverlay) {
+        alertOverlay.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => alertOverlay.remove(), 300);
+      }
+    });
+  }
+
+  // Add animations CSS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    body.dark-mode .copyright-alert-overlay > div {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%) !important;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+    body.dark-mode .copyright-alert-overlay h3 {
+      color: #D4AF37 !important;
+    }
+    body.dark-mode .copyright-alert-overlay p {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+    body.dark-mode .copyright-alert-overlay button {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+      color: #002366 !important;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3) !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  window.showCopyrightAlert = showCopyrightAlert;
+})();
+</script>
+<script src="js/copyright-protection.js"></script>
+
 </body>
 </html>

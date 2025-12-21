@@ -1,4431 +1,705 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RCFMOUAU Digital Library</title>
-  
-  <!-- PWA Meta Tags -->
-  <link rel="manifest" href="/assets/manifest-DcsYYwG2.json">
-  <meta name="theme-color" content="#2a4d8f">
-  <link rel="apple-touch-icon" href="IMG/LOGO.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="RCFmouauLIB">
-  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - RCF Library</title>
   <link rel="icon" type="image/png" href="IMG/LOGO.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   
-  <!-- Resource hints & SW unregister helper to force clients to pick up new SW -->
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <script defer src="/sw-unregister.js"></script>
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#0a2a6b",
+            "background-light": "#f6f6f8",
+            "background-dark": "#111621",
+          },
+          fontFamily: {
+            "display": ["Public Sans", "sans-serif"]
+          },
+          borderRadius: {"DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
 
   <style>
-    /* App loader styles */
-    #app-loader{
-      position:fixed;
-      inset:0;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background:linear-gradient(180deg,#002366 0%, #0a192f 100%);
-      z-index:9999;
-      color:#fff;
-      -webkit-font-smoothing:antialiased;
-      transition:opacity 400ms ease, visibility 400ms ease;
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
-    #app-loader[hidden]{
-      opacity:0; visibility:hidden; pointer-events:none;
-    }
-    .app-loader-inner{ text-align:center; padding:2rem; }
-    .app-loader-logo{ width:72px; height:72px; border-radius:12px; box-shadow:0 8px 30px rgba(0,0,0,0.4); margin-bottom:1rem; }
-    .app-loader-title{ font-size:1.125rem; font-weight:700; letter-spacing:0.4px; color:#FFD700; margin-bottom:0.75rem; }
-    .app-loader-spinner{ width:56px; height:56px; border-radius:50%; border:5px solid rgba(255,255,255,0.12); border-top-color:#FFD700; animation:app-spin 1s linear infinite; margin:0 auto 0.75rem; }
-    .app-loader-sub{ opacity:0.9; color:rgba(255,255,255,0.9); font-size:0.95rem; }
-    .app-loader-hidden{ opacity:0; visibility:hidden; pointer-events:none; transition:opacity 400ms ease; }
-    .app-loader-continue{ margin-top:12px; padding:10px 16px; border-radius:8px; background:#FFD700; color:#002366; border:none; font-weight:700; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,0.2); }
-    @keyframes app-spin{ to{ transform:rotate(360deg); } }
-    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
-      font-family: 'Lexend', sans-serif;
       min-height: 100vh;
-      overflow-x: hidden;
-      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
-    /* Dark Mode Styles */
-    body.dark-mode {
-      background-color: #0A192F;
-      color: #ffffff;
+    @keyframes popupSlide {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    body.dark-mode .hero-overlay {
-      background: linear-gradient(180deg, rgba(10, 25, 47, 0.85) 0%, rgba(10, 25, 47, 0.75) 50%, rgba(10, 25, 47, 0.90) 100%);
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
-    body.dark-mode .side-menu { background: #1a1f2e; }
-    body.dark-mode .menu-header { border-bottom: 1px solid #2d3748; }
-    body.dark-mode .menu-header-text .top,
-    body.dark-mode .menu-header-text .bottom { color: #ffffff; }
-    body.dark-mode .close-menu-btn { color: #ffffff; }
-    body.dark-mode .menu-item { color: #ffffff; }
-    body.dark-mode .menu-item:hover { background: rgba(255, 215, 0, 0.1); }
-    body.dark-mode .menu-item .material-symbols-outlined { color: #FFD700; }
-
-    /* Theme Toggle Button - Fixed Initial Position with Auto-Snap */
-    .theme-toggle {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 1000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(0, 35, 102, 0.1);
-      cursor: grab;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-      transition: box-shadow 0.2s ease, transform 0.2s ease;
-      opacity: 1;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    .theme-toggle.dragging {
-      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
-      transform: scale(1.2);
-      cursor: grabbing;
-      transition: none;
-    }
-
-    body.dark-mode .theme-toggle {
-      background: rgba(26, 31, 46, 0.95);
-      border: 1px solid rgba(255, 215, 0, 0.3);
-    }
-
-    .theme-toggle:hover:not(.dragging) {
-      transform: scale(1.1) rotate(15deg);
-      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
-    }
-
-    .theme-toggle .material-symbols-outlined {
-      color: #002366;
-      font-size: 24px;
-      transition: all 0.3s ease;
-      pointer-events: none;
-    }
-
-    body.dark-mode .theme-toggle .material-symbols-outlined { color: #FFD700; }
-
-    /* Content Pages */
-    .content-page {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: white;
-      z-index: 50;
-      overflow-y: auto;
-      padding-bottom: 80px;
-    }
-
-    body.dark-mode .content-page {
-      background: #0A192F;
-    }
-
-    .content-page.active { 
-      display: flex !important; 
-      flex-direction: column; 
-    }
-
-    .hero-background {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-    }
-
-    .hero-background img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0, 35, 102, 0.85) 0%, rgba(0, 35, 102, 0.75) 50%, rgba(0, 35, 102, 0.90) 100%);
-    }
-
-    .main-container {
-      position: relative;
-      z-index: 10;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 80px;
-    }
-
-    .top-nav {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      padding: 1rem;
-      gap: 0.75rem;
-      transition: transform 0.3s ease;
-    }
-
-    .top-nav.hidden { transform: translateY(-100%); }
-
-    .menu-icon {
-      font-size: 1.5rem;
-      color: white;
-      cursor: pointer;
-      padding: 0.25rem;
-      flex-shrink: 0;
-    }
-
-    .logo-section {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .logo-section img {
-      width: 1.75rem;
-      height: 1.75rem;
-      object-fit: cover;
-      flex-shrink: 0;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 215, 0, 0.3);
-    }
-
-    .logo-text {
-      display: flex;
-      align-items: center;
-      gap: 0.2rem;
-      line-height: 1;
-    }
-
-    .logo-text .top-line,
-    .logo-text .bottom-line {
-      color: white;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .auth-buttons {
-      display: flex;
-      gap: 0.4rem;
-      flex-shrink: 0;
-    }
-
-    .btn-signin {
-      color: white;
-      font-size: 0.65rem;
-      font-weight: 600;
-      padding: 0.4rem 0.7rem;
-      border-radius: 9999px;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-register {
-      background: #FFD700;
-      color: #002366;
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 0.4rem 0.7rem;
-      border-radius: 9999px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
-      white-space: nowrap;
-    }
-
-    /* Updates Marquee */
-    .updates-marquee {
-      background: rgba(0, 35, 102, 0.8);
-      overflow: hidden;
-      padding: 0.75rem 0;
-    }
-
-    .marquee-track {
-      display: flex;
-      gap: 0;
-      animation: scroll-pause 40s linear infinite;
-    }
-
-    .update-card {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.75rem;
-      padding: 0 2rem;
-      white-space: nowrap;
-      min-width: 100vw;
-    }
-
-    .update-icon {
-      width: 2rem;
-      height: 2rem;
-      border-radius: 50%;
-      background: rgba(255, 215, 0, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .update-icon .material-symbols-outlined {
-      color: #FFD700;
-      font-size: 1.25rem;
-    }
-
-    .update-text {
-      color: white;
-      font-size: 0.875rem;
-      font-weight: 500;
-    }
-
-    .update-text.highlight {
-      color: #FFD700;
-      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
-    }
-
-    @keyframes scroll-pause {
-      0% { transform: translateX(0); }
-      23% { transform: translateX(0); }
-      25% { transform: translateX(-100vw); }
-      48% { transform: translateX(-100vw); }
-      50% { transform: translateX(-200vw); }
-      73% { transform: translateX(-200vw); }
-      75% { transform: translateX(-300vw); }
-      98% { transform: translateX(-300vw); }
-      100% { transform: translateX(-400vw); }
-    }
-
-    .hero-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 2rem 1rem;
-      text-align: center;
-    }
-
-    .hero-content h1 {
-      color: white;
-      font-size: 2rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
-      line-height: 1.2;
-    }
-
-    .hero-content p {
-      color: rgba(255, 255, 255, 0.9);
-      font-size: 1rem;
-      margin-bottom: 2rem;
-      max-width: 500px;
-      padding: 0 1rem;
-    }
-
-    .search-container {
-      position: sticky;
-      top: 80px;
-      z-index: 25;
-      max-width: 500px;
-      margin: 0 auto 2.5rem;
-      width: 100%;
-      padding: 0 1rem;
-    }
-
-    .search-box {
-      display: flex;
-      align-items: center;
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 0.75rem;
-      padding: 0.75rem 1rem;
-      gap: 0.75rem;
-    }
-
-    .search-icon {
-      color: #FFD700;
-      font-size: 1.5rem;
-      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
-      flex-shrink: 0;
-    }
-
-    .search-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: white;
-      font-size: 0.95rem;
-      min-width: 0;
-    }
-
-    .search-input::placeholder { color: rgba(255, 255, 255, 0.7); }
-
-    .library-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1rem;
-      padding: 0 1rem;
-      max-width: 500px;
-      width: calc(100% - 2rem);
-      margin: 0 auto;
-    }
-
-    .library-card {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 1rem;
-      padding: 1.5rem 1rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      aspect-ratio: 1;
-      text-decoration: none;
-      min-width: 0;
-    }
-
-    .library-card:hover {
-      background: rgba(255, 255, 255, 0.25);
-      transform: translateY(-5px);
-    }
-
-    .library-card .icon {
-      color: #FFD700;
-      font-size: 2.5rem;
-      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
-      flex-shrink: 0;
-    }
-
-    .library-card p {
-      color: white;
-      font-weight: 600;
-      font-size: 1rem;
-      text-align: center;
-      word-break: break-word;
-    }
-
-    /* Bottom Navigation */
-    .bottom-nav-wrapper {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 100;
-      pointer-events: auto;
-    }
-
-    .bottom-nav {
-      background: rgba(0, 35, 102, 0.95);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
-      border-top-left-radius: 1.5rem;
-      border-top-right-radius: 1.5rem;
-      transition: all 0.3s ease;
-      position: relative;
-      z-index: 20;
-    }
-
-    body.dark-mode .bottom-nav {
-      background: rgba(26, 31, 46, 0.95);
-      border-top: 1px solid rgba(255, 215, 0, 0.2);
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
-    }
-
-    .nav-expanded-panel {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1rem;
-      padding: 1rem;
-      max-height: 0;
-      overflow: hidden;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-    }
-
-    .nav-expanded-panel.active {
-      max-height: 400px;
-      opacity: 1;
-      visibility: visible;
-      overflow-y: auto;
-    }
-
-    .nav-link {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-      color: white;
-      text-decoration: none;
-      padding: 0.5rem;
-      transition: all 0.2s ease;
-      cursor: pointer;
-    }
-
-    .nav-link:hover .nav-icon {
-      color: #FFD700;
-      text-shadow: 0 0 8px rgba(255, 215, 0, 0.7);
-    }
-
-    .nav-icon {
-      color: #FFD700;
-      font-size: 1.5rem;
-      transition: all 0.2s ease;
-    }
-
-    .nav-text {
-      color: white;
-      font-size: 0.75rem;
-      font-weight: 400;
-      text-align: center;
-    }
-
-    .nav-divider {
-      height: 1px;
-      background: rgba(255, 255, 255, 0.2);
-      margin: 0 1rem;
-      display: none;
-    }
-
-    .nav-divider.active { display: block; }
-
-    .nav-primary {
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 0.75rem 0.5rem;
-    }
-
-    .nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-      color: white;
-      text-decoration: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-item .material-symbols-outlined {
-      color: #FFD700;
-      transition: color 0.2s ease;
-    }
-
-    .expand-btn {
-      background: rgba(255, 215, 0, 0.2);
-      border: none;
-      border-radius: 50%;
-      width: 2.5rem;
-      height: 2.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all 0.3s ease;
-    }
-
-    body.dark-mode .expand-btn { background: rgba(255, 215, 0, 0.3); }
-
-    .expand-btn .material-symbols-outlined {
-      color: #FFD700;
-      font-size: 1.5rem;
-      transition: transform 0.3s ease;
-    }
-
-    .expand-btn.expanded .material-symbols-outlined { transform: rotate(180deg); }
-
-    .page-back-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 48px;
-      height: 48px;
-      padding: 0;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(0, 35, 102, 0.1);
-      border-radius: 50%;
-      color: #002366;
-      cursor: pointer;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-      transition: all 0.3s ease;
-    }
-
-    /* Only float for pages that need it */
-    .overview .page-back-btn,
-    .location-section .page-back-btn {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      z-index: 100;
-    }
-
-    .page-back-btn:hover {
-      background: white;
-      box-shadow: 0 6px 30px rgba(0, 0, 0, 0.15);
-      transform: scale(1.1) rotate(-5deg);
-    }
-
-    .page-back-btn .material-symbols-outlined { font-size: 24px; }
-
-    /* Side Menu */
-    .side-menu-overlay {
+    .password-overlay {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
-      z-index: 100;
-      opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
-    }
-
-    .side-menu-overlay.active {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .side-menu {
-      position: fixed;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 85%;
-      max-width: 320px;
-      background: white;
-      z-index: 101;
-      transform: translateX(-100%);
-      transition: transform 0.3s ease;
-      overflow-y: auto;
-      box-shadow: 5px 0 20px rgba(0, 0, 0, 0.3);
-      border-top-right-radius: 1.5rem;
-      border-bottom-right-radius: 1.5rem;
-    }
-
-    .side-menu.active { transform: translateX(0); }
-
-    .menu-header {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 1rem;
-      border-bottom: 1px solid #e5e7eb;
-    }
-
-    .menu-header img {
-      width: 2.5rem;
-      height: 2.5rem;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 2px solid rgba(0, 35, 102, 0.2);
-    }
-
-    .menu-header-text {
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      line-height: 1.2;
-    }
-
-    .menu-header-text .top {
-      color: #002366;
-      font-size: 1rem;
-      font-weight: 700;
-    }
-
-    .menu-header-text .bottom {
-      color: #002366;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-
-    .close-menu-btn {
-      background: none;
-      border: none;
-      color: #002366;
-      cursor: pointer;
-      padding: 0.25rem;
-    }
-
-    .close-menu-btn .material-symbols-outlined { font-size: 1.75rem; }
-
-    .menu-list { padding: 1rem; }
-
-    .menu-item {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      padding: 0.75rem 1rem;
-      border-radius: 0.5rem;
-      color: #111827;
-      text-decoration: none;
-      transition: all 0.2s ease;
-      margin-bottom: 0.5rem;
-      cursor: pointer;
-    }
-
-    .menu-item:hover { background: rgba(0, 35, 102, 0.05); }
-    .menu-item.active {
-      background: rgba(0, 35, 102, 0.1);
-      color: #002366;
-    }
-
-    .menu-item .material-symbols-outlined {
-      font-size: 1.5rem;
-      color: #002366;
-    }
-
-    .menu-item p {
-      font-weight: 600;
-      font-size: 1rem;
-      margin: 0;
-    }
-
-    /* Overview Section - FIXED HEADER */
-    .overview {
-      padding: 0;
-      background: transparent;
-      min-height: 100vh;
-    }
-
-    .overview-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 110;
-      background: #002366;
-      padding: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 1rem;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    }
-
-    .overview-header .back-btn {
-      position: absolute;
-      left: 1rem;
-      background: none;
-      border: none;
-      color: white;
-      cursor: pointer;
-      padding: 0.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      transition: background 0.3s ease;
-    }
-
-    .overview-header .back-btn:hover { background: rgba(255, 255, 255, 0.1); }
-    .overview-header .back-btn .material-symbols-outlined { font-size: 24px; }
-
-    .overview-header h2 {
-      color: white;
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin: 0;
-      text-align: center;
-    }
-
-    body.dark-mode .overview-header {
-      background: #0A192F;
-      border-bottom: 1px solid rgba(255, 215, 0, 0.2);
-    }
-
-    body.dark-mode .overview .overview-bg {
-      background: linear-gradient(180deg, #0A192F 0%, #111827 100%) !important;
-    }
-
-    body.dark-mode .overview h1 { color: #FFD700 !important; }
-    body.dark-mode .overview .overview-divider { background: #ffffff !important; }
-    body.dark-mode .overview .overview-text { color: #ffffff !important; }
-    body.dark-mode .overview .overview-wave path { fill: #152244 !important; }
-
-    /* Animations */
-    .gold-sparkle {
-      position: absolute;
-      width: 3px;
-      height: 3px;
-      background-color: #FFD700;
-      border-radius: 50%;
-      opacity: 0.7;
-      box-shadow: 0 0 5px #FFD700;
-      z-index: 5;
-    }
-
-    @keyframes sparkle-anim {
-      0%, 100% { transform: scale(0.5); opacity: 0.5; }
-      50% { transform: scale(1.2); opacity: 1; }
-    }
-
-    .gold-sparkle.s1 { top: 15%; left: 10%; animation: sparkle-anim 2s infinite 0.5s; }
-    .gold-sparkle.s2 { top: 30%; right: 10%; animation: sparkle-anim 2.5s infinite 1s; }
-    .gold-sparkle.s3 { top: 80%; left: 20%; animation: sparkle-anim 3s infinite 0.2s; }
-
-    @keyframes fade-up-anim {
-      0% { opacity: 0; transform: translateY(20px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-
-    .fade-up-anim { animation: fade-up-anim 1s ease-out forwards; }
-
-    /* Other Sections */
-/* About Section - Updated Design */
-.about-section {
-  padding: 0;
-  min-height: 100vh;
-  background: #F8F9FA;
-  display: none;  /* ← CHANGED from 'flex' to 'none' */
-  flex-direction: column;
-}
-
-body.dark-mode .about-section {
-  background: #0A192F;
-}
-
-.about-section h1 {
-  color: #002366;
-  font-size: 2rem;
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-body.dark-mode .about-section h1 {
-  color: #D4AF37;
-  text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
-}
-
-.about-card-wrapper {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(12px);
-  padding: 1.5rem;
-  border-radius: 1.5rem;
-  box-shadow: 0 10px 30px rgba(0, 35, 102, 0.1);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-body.dark-mode .about-card-wrapper {
-  background: rgba(16, 24, 42, 0.5);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(212, 175, 55, 0.3);
-}
-
-.about-text {
-  color: rgba(10, 36, 114, 0.9);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.7;
-}
-
-body.dark-mode .about-text {
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.about-image-container {
-  height: 10rem;
-  width: 100%;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.about-image-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.about-motto-section {
-  padding-top: 1rem;
-  border-top: 1px solid rgba(212, 175, 55, 0.4);
-}
-
-.motto-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #D4AF37;
-  margin-bottom: 0.25rem;
-}
-
-.motto-text {
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: #002366;
-  margin-top: 0.25rem;
-}
-
-body.dark-mode .motto-text {
-  color: #FFFFFF;
-}
-
-.find-us-btn {
-  width: 100%;
-  background: #FFFFFF;
-  border: 1px solid rgba(10, 36, 114, 0.2);
-  color: #002366;
-  padding: 0.875rem 1rem;
-  border-radius: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  font-size: 1rem;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.find-us-btn:hover {
-  background: rgba(10, 36, 114, 0.05);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.find-us-btn .material-symbols-outlined {
-  color: #D4AF37;
-}
-
-body.dark-mode .find-us-btn {
-  background: #0B122A;
-  border: 1px solid rgba(212, 175, 55, 0.5);
-  color: #D4AF37;
-}
-
-body.dark-mode .find-us-btn:hover {
-  background: rgba(212, 175, 55, 0.1);
-}
-
-/* Spiritual Overlay Pattern for About Page */
-.about-section::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><filter id="glow"><feGaussianBlur stdDeviation="3.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M50 20 V80 M20 50 H80" stroke="%23D4AF37" stroke-width="0.3" filter="url(%23glow)" opacity="0.1"/></svg>');
-  background-size: 60px 60px;
-  pointer-events: none;
-}
-
-body.dark-mode .about-section::before {
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><defs><filter id="glow"><feGaussianBlur stdDeviation="2.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M50 20 V80 M20 50 H80" stroke="%23D4AF37" stroke-width="0.5" stroke-linecap="round" filter="url(%23glow)" opacity="0.1"/></svg>');
-  background-size: 50px 50px;
-}
-
-.about-section main {
-  position: relative;
-  z-index: 1;
-}
-
-body.dark-mode .about-header {
-  background: rgba(10, 25, 47, 0.95) !important;
-  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
-}
-
-body.dark-mode .about-header h1 {
-  color: #D4AF37 !important;
-}
-
-body.dark-mode .about-header .page-back-btn {
-  background: rgba(26, 31, 46, 0.95);
-  border: 1px solid rgba(255, 215, 0, 0.3);
-}
-
-body.dark-mode .about-header .page-back-btn .material-symbols-outlined {
-  color: #FFD700;
-}
-
-  /* ===== LOCATION SECTION - MODERN DESIGN ===== */
-.location-section {
-  background: #FFFFFF;
-  display: none;
-  flex-direction: column;
-  min-height: 100vh;
-  padding: 0;
-}
-
-.location-section.active {
-  display: flex !important;
-}
-
-body.dark-mode .location-section {
-  background: #0A192F;
-}
-
-/* Fixed Header */
-.location-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  padding: 1rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-body.dark-mode .location-header {
-  background: rgba(10, 25, 47, 0.95);
-  border-bottom: 1px solid rgba(255, 215, 0, 0.2);
-}
-
-.location-header .page-back-btn {
-  position: static;
-  margin: 0;
-}
-
-.location-header-content {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex: 1;
-  justify-content: center;
-  margin-right: 48px; /* Compensate for back button */
-}
-
-.location-header-icon {
-  color: #D4AF37;
-  font-size: 1.875rem;
-}
-
-body.dark-mode .location-header-icon {
-  color: #D4AF37;
-}
-
-.location-header-title {
-  color: #0A2472;
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0;
-}
-
-body.dark-mode .location-header-title {
-  color: #FFFFFF;
-}
-
-/* Main Content */
-.location-main {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 2rem 1.25rem;
-  padding-bottom: 180px; /* Space for bottom nav */
-  gap: 2rem;
-}
-
-/* Info Cards */
-.location-info-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.location-info-card {
-  background: #F7F9FC;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  box-shadow: 0 4px 12px rgba(10, 36, 114, 0.08);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.location-info-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(10, 36, 114, 0.12);
-}
-
-body.dark-mode .location-info-card {
-  background: rgba(10, 25, 47, 0.5);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-body.dark-mode .location-info-card:hover {
-  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.2);
-}
-
-.location-card-icon-wrapper {
-  background: rgba(10, 36, 114, 0.1);
-  padding: 0.75rem;
-  border-radius: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-body.dark-mode .location-card-icon-wrapper {
-  background: rgba(212, 175, 55, 0.1);
-}
-
-.location-card-icon {
-  color: #D4AF37;
-  font-size: 1.5rem;
-}
-
-.location-card-content {
-  flex: 1;
-}
-
-.location-card-title {
-  color: #0A2472;
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 0.25rem;
-}
-
-body.dark-mode .location-card-title {
-  color: #FFFFFF;
-}
-
-.location-card-text {
-  color: rgba(10, 36, 114, 0.8);
-  font-size: 0.875rem;
-  line-height: 1.4;
-  margin: 0;
-}
-
-body.dark-mode .location-card-text {
-  color: rgba(255, 255, 255, 0.8);
-}
-
-/* Map Container */
-.location-map-container {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  box-shadow: 0 4px 12px rgba(10, 36, 114, 0.08);
-}
-
-body.dark-mode .location-map-container {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-.location-map-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.location-map-overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(2px);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-body.dark-mode .location-map-overlay {
-  background: rgba(10, 25, 47, 0.7);
-}
-
-.location-map-overlay:hover {
-  background: rgba(255, 255, 255, 0.5);
-}
-
-body.dark-mode .location-map-overlay:hover {
-  background: rgba(10, 25, 47, 0.5);
-}
-
-.location-map-text {
-  font-weight: 600;
-  color: #0A2472;
-  font-size: 1rem;
-}
-
-body.dark-mode .location-map-text {
-  color: #D4AF37;
-}
-
-/* Get Directions Button */
-.location-button-wrapper {
-  margin-top: auto;
-  padding-bottom: 1rem
-  
-}
-
-.location-directions-btn {
-  width: 100%;
-  background: #0A2472;
-  color: #FFFFFF;
-  padding: 1rem 1.5rem;
-  border-radius: 0.75rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.625rem;
-  font-weight: 700;
-  font-size: 1rem;
-  box-shadow: 0 10px 25px rgba(10, 36, 114, 0.2);
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  margin-bottom: 100px;
-}
-
-.location-directions-btn:hover {
-  background: rgba(10, 36, 114, 0.9);
-  transform: translateY(-2px);
-  box-shadow: 0 12px 30px rgba(10, 36, 114, 0.3);
-}
-
-body.dark-mode .location-directions-btn {
-  background: #0A192F;
-  color: #D4AF37;
-  box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
-}
-
-body.dark-mode .location-directions-btn:hover {
-  background: rgba(10, 25, 47, 0.9);
-  box-shadow: 0 12px 30px rgba(212, 175, 55, 0.3);
-}
-
-.location-directions-btn .material-symbols-outlined {
-  font-size: 1.25rem;
-  color: #D4AF37;
-}
-
-body.dark-mode .location-directions-btn .material-symbols-outlined {
-  color: #D4AF37;
-}
-
-/* Responsive Design */
-@media (max-width: 640px) {
-  .location-main {
-    padding: 1.5rem 1rem;
-  }
-
-  .location-header-title {
-    font-size: 1.25rem;
-  }
-
-  .location-card-title {
-    font-size: 0.875rem;
-  }
-
-  .location-card-text {
-    font-size: 0.8125rem;
-  }
-}
-
-    .info-item {
-      background: rgba(255, 255, 255, 0.1);
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    .info-item h4 {
-      color: #4a9eff;
-      margin-bottom: 10px;
-      font-size: 1.3rem;
-    }
-
-    .info-item p {
-      color: #b8c5d6;
-      line-height: 1.6;
-      font-size: 1rem;
-    }
-
-    /* UPDATED CONTACT SECTION STYLES */
-    .contact-section {
-      background: #FFFFFF;
-      display: none;
-      flex-direction: column;
-      min-height: 100vh;
-    }
-
-    .contact-section.active {
-      display: flex !important;
-    }
-
-    body.dark-mode .contact-section {
-      background: #0A192F;
-    }
-
-    .contact-header {
-      position: sticky;
-      top: 0;
-      background: rgba(255, 255, 255, 0.8);
       backdrop-filter: blur(10px);
-      z-index: 20;
-      padding-bottom: 0.5rem;
-    }
-
-    body.dark-mode .contact-header {
-      background: rgba(10, 25, 47, 0.8);
-    }
-
-    .contact-header-inner {
-      display: flex;
-      align-items: center;
-      padding: 1rem;
-      justify-content: space-between;
-    }
-
-    .contact-header-content {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .contact-header-icon {
-      color: #0A2472;
-      font-size: 1.5rem;
-    }
-
-    body.dark-mode .contact-header-icon {
-      color: #D4AF37;
-    }
-
-    .contact-header-title {
-      color: #0A2472;
-      font-size: 1.125rem;
-      font-weight: 700;
-      margin: 0;
-      flex: 1;
-    }
-
-    body.dark-mode .contact-header-title {
-      color: #FFFFFF;
-    }
-
-    .contact-main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      padding-bottom: 100px;
-    }
-
-    .contact-glass-card {
-      width: 100%;
-      max-width: 28rem;
-      background: rgba(10, 36, 114, 0.7);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 1.5rem;
-      padding: 1.5rem 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    body.dark-mode .contact-glass-card {
-      background: rgba(10, 25, 47, 0.7);
-    }
-
-    .contact-user-card {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      background: #FDF8E8;
-      border-radius: 0.75rem;
-      padding: 1rem;
-    }
-
-    body.dark-mode .contact-user-card {
-      background: #3A321B;
-    }
-
-    .contact-user-avatar {
-      width: 48px;
-      height: 48px;
-      background: rgba(225, 193, 110, 0.8);
-      border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    body.dark-mode .contact-user-avatar {
-      background: rgba(212, 175, 55, 0.8);
-    }
-
-    .contact-user-avatar .material-symbols-outlined {
-      color: #0A2472;
-      font-size: 1.5rem;
-    }
-
-    body.dark-mode .contact-user-avatar .material-symbols-outlined {
-      color: #0A192F;
-    }
-
-    .contact-user-name {
-      font-weight: 700;
-      color: #0A2472;
-      font-size: 0.875rem;
-      margin: 0;
-    }
-
-    body.dark-mode .contact-user-name {
-      color: #FFFFFF;
-    }
-
-    .contact-user-email {
-      color: rgba(10, 36, 114, 0.8);
-      font-size: 0.75rem;
-      opacity: 0.8;
-      margin: 0;
-    }
-
-    body.dark-mode .contact-user-email {
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .contact-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .contact-label {
-      display: block;
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #E1C16E;
-      margin-bottom: 0.375rem;
-    }
-
-    body.dark-mode .contact-label {
-      color: #D4AF37;
-    }
-
-    .contact-input-wrapper {
-      position: relative;
-    }
-
-    .contact-input-icon {
-      position: absolute;
-      top: 50%;
-      left: 0.75rem;
-      transform: translateY(-50%);
-      display: flex;
-      align-items: center;
-    }
-
-    .contact-input-icon img {
-      height: 1.25rem;
-      width: 1.25rem;
-      border-radius: 0.125rem;
-    }
-
-    .contact-input-icon .material-symbols-outlined {
-      color: #E1C16E;
-      font-size: 1.25rem;
-    }
-
-    body.dark-mode .contact-input-icon .material-symbols-outlined {
-      color: #E1C16E;
-    }
-
-    .contact-input,
-    .contact-select {
-      width: 100%;
-      padding: 0.75rem 1rem;
-      background: rgba(10, 36, 114, 0.5);
-      color: #FFFFFF;
-      border: 0;
-      border-radius: 0.75rem;
-      outline: none;
-      font-size: 0.875rem;
-      transition: all 0.3s ease;
-    }
-
-    .contact-input::placeholder {
-      color: rgba(255, 255, 255, 0.6);
-    }
-
-    .contact-select {
-      padding-left: 2.5rem;
-    }
-
-    .contact-input {
-      padding-left: 2.75rem;
-    }
-
-    body.dark-mode .contact-input,
-    body.dark-mode .contact-select {
-      background: #172A46;
-    }
-
-    .contact-input:focus,
-    .contact-select:focus {
-      box-shadow: 0 0 0 2px #E1C16E;
-    }
-
-    body.dark-mode .contact-input:focus,
-    body.dark-mode .contact-select:focus {
-      box-shadow: 0 0 0 2px #D4AF37;
-    }
-
-    .contact-textarea-wrapper {
-      margin-top: 0.5rem;
-      border-radius: 0.75rem;
-      border: 2px solid rgba(10, 36, 114, 0.8);
-      background: rgba(10, 36, 114, 0.5);
-      transition: all 0.3s ease;
-    }
-
-    body.dark-mode .contact-textarea-wrapper {
-      border-color: #172A46;
-      background: #172A46;
-    }
-
-    .contact-textarea-wrapper:focus-within {
-      box-shadow: 0 0 15px 3px rgba(225, 193, 110, 0.4);
-      border-color: #E1C16E;
-    }
-
-    body.dark-mode .contact-textarea-wrapper:focus-within {
-      box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.4);
-      border-color: #D4AF37;
-    }
-
-    .contact-textarea {
-      width: 100%;
-      padding: 0.625rem 0.75rem;
-      resize: none;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: white;
-      border-radius: 0.75rem;
-      font-size: 0.875rem;
-      line-height: 1.5;
-    }
-
-    .contact-textarea::placeholder {
-      color: rgba(255, 255, 255, 0.6);
-    }
-
-    .contact-submit-btn {
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 0.75rem 1rem;
-      border-radius: 0.75rem;
-      font-weight: 600;
-      color: #FFFFFF;
-      background: #0A2472;
-      box-shadow: 0 0 15px 3px rgba(225, 193, 110, 0.4);
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      margin-top: 0.5rem;
-    }
-
-    body.dark-mode .contact-submit-btn {
-      background: #0A192F;
-      color: #D4AF37;
-      box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.4);
-    }
-
-    .contact-submit-btn:hover {
-      background: rgba(10, 36, 114, 0.9);
-      transform: translateY(-2px);
-    }
-
-    body.dark-mode .contact-submit-btn:hover {
-      background: rgba(10, 25, 47, 0.9);
-    }
-
-    .contact-submit-btn:focus {
-      outline: none;
-      box-shadow: 0 0 0 2px #E1C16E, 0 0 15px 3px rgba(225, 193, 110, 0.4);
-    }
-
-    body.dark-mode .contact-submit-btn:focus {
-      box-shadow: 0 0 0 2px #D4AF37, 0 0 15px 3px rgba(212, 175, 55, 0.4);
-    }
-
-    /* Donate Section Styles */
-    .donate-page-wrapper {
-      min-height: 100%;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: linear-gradient(180deg, #010B1A 0%, #002366 100%);
-      transition: background 0.3s ease;
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-    }
-
-    body.dark-mode .donate-page-wrapper {
-      background: linear-gradient(180deg, #0A192F 0%, #152244 100%);
-    }
-
-    donate-header-back {
-      color: #002366;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .donate-title {
-      color: #002366;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .gold-underline::after {
-      background: #002366;
-      box-shadow: 0 0 10px 2px rgba(0, 35, 102, 0.3);
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .donate-card-main {
-      background: rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 20px 1px rgba(0, 35, 102, 0.15);
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .heart-circle {
-      background: linear-gradient(135deg, #002366 0%, #D4AF37 100%);
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .donate-description {
-      color: #1a1f2e;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .bank-account-item {
-      background: rgba(0, 35, 102, 0.05);
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .bank-icon-box {
-      background: rgba(0, 35, 102, 0.1);
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .bank-icon {
-      color: #002366;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .account-name {
-      color: #1a1f2e;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .account-number {
-      color: #002366;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .bank-name-text {
-      color: #5a6c7d;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .copy-button {
-      background: rgba(0, 35, 102, 0.1);
-      color: #002366;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .copy-button:hover {
-      background: rgba(0, 35, 102, 0.2);
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .scan-title {
-      color: #5a6c7d;
-    }
-
-    body:not(.dark-mode) .donate-page-wrapper .footer-text {
-      color: #5a6c7d;
-    }
-
-    /* Copy Button Effects */
-    .copy-button {
-      transition: all 0.3s ease !important;
-    }
-
-    .copy-button:hover {
-      background: rgba(212, 175, 55, 0.2) !important;
-      color: #D4AF37 !important;
-    }
-
-    body.dark-mode .copy-button {
-      background: #010B1A !important;
-      color: white !important;
-    }
-
-    body.dark-mode .copy-button:hover {
-      background: rgba(212, 175, 55, 0.2) !important;
-      color: #D4AF37 !important;
-    }
-
-    .copy-button.copied {
-      background: #D4AF37 !important;
-      color: #010B1A !important;
-    }
-
-    #donatePage {
-      padding: 0 !important;
-      background: transparent !important;
-    }
-
-    .content-page {
-      padding-bottom: 0 !important;  /* Remove bottom padding */
-    }
-
-    /* Testimonials Section Styles */
-    #testimonialsPage {
-      background: #FFFFFF;
-      min-height: 100vh;
-      display: none;
-      flex-direction: column;
-    }
-
-    #testimonialsPage.active {
-      display: flex !important;
-    }
-
-    body.dark-mode #testimonialsPage {
-      background: #020C1B;
-    }
-
-    .testimonials-header {
-      flex-shrink: 0;
-      padding: 3rem 1.5rem 2rem;
-      text-align: center;
-    }
-
-    .testimonials-title-wrapper {
-      display: inline-block;
-    }
-
-    .testimonials-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.875rem;
-      font-weight: 700;
-      color: #002366;
-      margin-bottom: 0.25rem;
-    }
-
-    body.dark-mode .testimonials-title {
-      color: #D4AF37;
-    }
-
-    .testimonials-title-underline {
-      height: 4px;
-      width: 100%;
-      border-radius: 9999px;
-      background: #D4AF37;
-      margin-top: 0.25rem;
-    }
-
-    body.dark-mode .testimonials-title-underline {
-      background: #FFFFFF;
-    }
-
-    .testimonials-subtitle {
-      margin-top: 0.5rem;
-      font-size: 0.875rem;
-      color: #020C1B;
-      opacity: 0.7;
-    }
-
-    body.dark-mode .testimonials-subtitle {
-      color: #F8F9FA;
-    }
-
-    .testimonials-main {
-      flex-grow: 1;
-      overflow-y: auto;
-      padding: 0 1.5rem 6rem;
-    }
-
-    .testimonials-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .testimonial-card {
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(10px);
-      padding: 1.25rem;
-      border-radius: 1rem;
-      box-shadow: 0 10px 30px rgba(0, 35, 102, 0.1);
-    }
-
-    body.dark-mode .testimonial-card {
-      background: rgba(10, 25, 47, 0.8);
-      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.1);
-    }
-
-    .testimonial-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.75rem;
-    }
-
-    .testimonial-author {
-      font-size: 1rem;
-      font-weight: 700;
-      color: #002366;
-    }
-
-    body.dark-mode .testimonial-author {
-      color: #D4AF37;
-    }
-
-    .testimonial-time {
-      font-size: 0.75rem;
-      color: #020C1B;
-      opacity: 0.5;
-    }
-
-    body.dark-mode .testimonial-time {
-      color: #F8F9FA;
-    }
-
-    .testimonial-text {
-      font-size: 0.875rem;
-      line-height: 1.6;
-      color: #020C1B;
-    }
-
-    body.dark-mode .testimonial-text {
-      color: #F8F9FA;
-    }
-
-    .testimonial-form-card {
-      margin-top: 2rem;
-      padding: 1.25rem;
-      border-radius: 1rem;
-      border: 1px solid rgba(0, 35, 102, 0.5);
-      background: rgba(255, 255, 255, 0.8);
-      backdrop-filter: blur(10px);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
-    }
-
-    body.dark-mode .testimonial-form-card {
-      border-color: rgba(212, 175, 55, 0.5);
-      background: rgba(10, 25, 47, 0.8);
-    }
-
-    .testimonial-form-title {
-      text-align: center;
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: #002366;
-      margin-bottom: 1rem;
-    }
-
-    body.dark-mode .testimonial-form-title {
-      color: #D4AF37;
-    }
-
-    .testimonial-form {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .testimonial-form-label {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: rgba(2, 12, 27, 0.8);
-      margin-bottom: 0.25rem;
-      display: block;
-    }
-
-    body.dark-mode .testimonial-form-label {
-      color: rgba(248, 249, 250, 0.8);
-    }
-
-    .testimonial-form-input,
-    .testimonial-form-textarea {
-      width: 100%;
-      padding: 0.75rem;
-      background: #FFFFFF;
-      border: 1px solid rgba(0, 35, 102, 0.3);
-      border-radius: 0.75rem;
-      color: #020C1B;
-      font-size: 0.875rem;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    }
-
-    .testimonial-form-input::placeholder,
-    .testimonial-form-textarea::placeholder {
-      color: rgba(2, 12, 27, 0.4);
-    }
-
-    .testimonial-form-input:focus,
-    .testimonial-form-textarea:focus {
-      outline: none;
-      border-color: #002366;
-      box-shadow: 0 0 0 3px rgba(0, 35, 102, 0.1);
-    }
-
-    body.dark-mode .testimonial-form-input,
-    body.dark-mode .testimonial-form-textarea {
-      background: rgba(2, 12, 27, 0.5);
-      border-color: rgba(212, 175, 55, 0.3);
-      color: #F8F9FA;
-    }
-
-    body.dark-mode .testimonial-form-input::placeholder,
-    body.dark-mode .testimonial-form-textarea::placeholder {
-      color: rgba(248, 249, 250, 0.4);
-    }
-
-    body.dark-mode .testimonial-form-input:focus,
-    body.dark-mode .testimonial-form-textarea:focus {
-      border-color: #D4AF37;
-      background: rgba(2, 12, 27, 0.8);
-      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
-    }
-
-    .testimonial-textarea-wrapper {
-      position: relative;
-    }
-
-    .testimonial-char-count {
-      position: absolute;
-      bottom: 0.5rem;
-      right: 0.75rem;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #D4AF37;
-    }
-
-    .testimonial-char-count .current {
-      color: rgba(2, 12, 27, 0.7);
-    }
-
-    body.dark-mode .testimonial-char-count .current {
-      color: rgba(248, 249, 250, 0.7);
-    }
-
-    .testimonial-submit-btn {
-      width: 100%;
-      padding: 0.75rem 1rem;
-      border-radius: 0.75rem;
-      font-size: 1.125rem;
-      font-weight: 700;
-      background: #002366;
-      color: #FFFFFF;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 0 15px 3px rgba(0, 35, 102, 0.3);
-      transition: all 0.3s ease;
-    }
-
-    .testimonial-submit-btn:hover {
-      background: rgba(0, 35, 102, 0.9);
-      transform: translateY(-2px);
-    }
-
-    body.dark-mode .testimonial-submit-btn {
-      background: #020C1B;
-      color: #D4AF37;
-      box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.3);
-    }
-
-    body.dark-mode .testimonial-submit-btn:hover {
-      background: rgba(0, 0, 0, 0.5);
-    }
-
-    .testimonial-submit-btn:focus {
-      outline: none;
-      box-shadow: 0 0 0 4px rgba(0, 35, 102, 0.5);
-    }
-
-    body.dark-mode .testimonial-submit-btn:focus {
-      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.5);
-    }
-
-    /* Show More/Less Functionality */
-.testimonial-card {
-  display: none; /* Hide all by default */
-}
-
-.testimonial-card.visible {
-  display: block; /* Only show those with 'visible' class */
-}
-
-#showMoreBtn {
-  margin-top: 1.5rem;
-  width: 100%;
-  padding: 0.75rem 1rem;
-  border-radius: 0.75rem;
-  font-weight: 700;
-  background: #002366;
-  color: #FFFFFF;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 0 15px 3px rgba(0, 35, 102, 0.3);
-}
-
-body.dark-mode #showMoreBtn {
-  background: #020C1B;
-  color: #D4AF37;
-  box-shadow: 0 0 15px 3px rgba(212, 175, 55, 0.3);
-}
-
-#showMoreBtn:hover {
-  transform: translateY(-2px);
-  background: rgba(0, 35, 102, 0.9);
-}
-
-body.dark-mode #showMoreBtn:hover {
-  background: rgba(0, 0, 0, 0.5);
-}
-
-#showMoreBtn.hidden {
-  display: none;
-}
-
-    /* Responsive */
-    @media (max-width: 400px) {
-      .hero-content h1 { font-size: 1.75rem; padding: 0 1rem; }
-      .hero-content p { font-size: 0.9rem; }
-      .library-grid { gap: 0.75rem; padding: 0 0.75rem; width: calc(100% - 1.5rem); }
-      .library-card { padding: 1rem 0.5rem; }
-      .library-card .icon { font-size: 2rem; }
-      .library-card p { font-size: 0.875rem; }
-      .library-card:hover { transform: translateY(-3px); }
-    }
-
-    @media (max-width: 350px) {
-      .library-grid { gap: 0.5rem; padding: 0 0.5rem; width: calc(100% - 1rem); }
-      .library-card { padding: 0.75rem 0.5rem; border-radius: 0.75rem; }
-      .library-card .icon { font-size: 1.75rem; }
-      .library-card p { font-size: 0.8rem; }
-    }
-
-    @media (max-width: 640px) {
-      .overview h1 { font-size: 2rem; }
-      .overview .text-base { font-size: 0.95rem; }
-    }
-
-
-    
-
-
-    /* Loading State */
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  text-align: center;
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid rgba(0, 35, 102, 0.1);
-  border-top-color: #002366;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-body.dark-mode .spinner {
-  border-color: rgba(212, 175, 55, 0.1);
-  border-top-color: #D4AF37;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-.loading-state p {
-  margin-top: 1rem;
-  color: rgba(0, 35, 102, 0.7);
-  font-size: 0.95rem;
-}
-
-body.dark-mode .loading-state p {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-/* Empty State */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3rem;
-  text-align: center;
-
-/* SIGN OUT MODAL STYLES */
-.signout-modal {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10000;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.24s ease, visibility 0.24s ease;
-}
-
-.signout-modal.show {
-  opacity: 1;
-  visibility: visible;
-}
-
-.signout-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(6px);
-}
-
-.signout-modal-content {
-  position: relative;
-  background: linear-gradient(135deg,#ffffff 0%,#f8f9fa 100%);
-  border-radius: 16px;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-  width: 92%;
-  max-width: 420px;
-  padding: 28px 22px;
-  text-align: center;
-  z-index: 10001;
-}
-
-.signout-modal-icon{
-  width:64px;height:64px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);box-shadow:0 8px 28px rgba(231,76,60,0.25);
-}
-
-.signout-modal-content h3{font-size:20px;margin:6px 0 8px;color:#2c3e50}
-.signout-modal-content p{color:#6b7280;margin:0 0 18px}
-.signout-modal-actions{display:flex;gap:10px;justify-content:center}
-.signout-cancel-btn,.signout-confirm-btn{padding:10px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:600}
-.signout-cancel-btn{background:#ecf0f1;color:#2c3e50}
-.signout-confirm-btn{background:linear-gradient(135deg,#e74c3c 0%,#c0392b 100%);color:white}
-}
-
-.empty-state svg {
-  color: rgba(0, 35, 102, 0.3);
-  margin-bottom: 1rem;
-}
-
-body.dark-mode .empty-state svg {
-  color: rgba(212, 175, 55, 0.3);
-}
-
-.empty-state p {
-  color: rgba(0, 35, 102, 0.6);
-  font-size: 0.95rem;
-}
-
-body.dark-mode .empty-state p {
-  color: rgba(255, 255, 255, 0.6);
-}
-
-
-/* PWA Install Popup Styles */
-    .pwa-install-popup {
-      position: fixed;
-      bottom: -300px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 90%;
-      max-width: 420px;
-      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-      border-radius: 20px 20px 0 0;
-      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.3);
-      z-index: 10000;
-      transition: bottom 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-      padding: 1.5rem;
-    }
-
-    .pwa-install-popup.show {
-      bottom: 0;
-    }
-
-    body.dark-mode .pwa-install-popup {
-      background: linear-gradient(135deg, #0A192F 0%, #152244 100%);
-      border-top: 2px solid rgba(255, 215, 0, 0.3);
-    }
-
-    .pwa-popup-header {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1rem;
-    }
-
-    .pwa-popup-icon {
-      width: 60px;
-      height: 60px;
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 4px 15px rgba(0, 35, 102, 0.2);
-      flex-shrink: 0;
-    }
-
-    body.dark-mode .pwa-popup-icon {
-      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
-    }
-
-    .pwa-popup-icon img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .pwa-popup-text {
-      flex: 1;
-    }
-
-    .pwa-popup-title {
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: #002366;
-      margin-bottom: 0.25rem;
-    }
-
-    body.dark-mode .pwa-popup-title {
-      color: #FFD700;
-    }
-
-    .pwa-popup-subtitle {
-      font-size: 0.875rem;
-      color: rgba(0, 35, 102, 0.7);
-      line-height: 1.4;
-    }
-
-    body.dark-mode .pwa-popup-subtitle {
-      color: rgba(255, 255, 255, 0.7);
-    }
-
-    .pwa-popup-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: none;
-      border: none;
-      color: rgba(0, 35, 102, 0.5);
-      cursor: pointer;
-      padding: 0.25rem;
-      transition: all 0.3s ease;
-    }
-
-    body.dark-mode .pwa-popup-close {
-      color: rgba(255, 255, 255, 0.5);
-    }
-
-    .pwa-popup-close:hover {
-      color: #002366;
-      transform: rotate(90deg);
-    }
-
-    body.dark-mode .pwa-popup-close:hover {
-      color: #FFD700;
-    }
-
-    .pwa-popup-features {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      margin: 1.25rem 0;
-      padding: 1rem;
-      background: rgba(0, 35, 102, 0.05);
-      border-radius: 12px;
-    }
-
-    body.dark-mode .pwa-popup-features {
-      background: rgba(255, 215, 0, 0.05);
-    }
-
-    .pwa-feature-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .pwa-feature-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: rgba(0, 35, 102, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    body.dark-mode .pwa-feature-icon {
-      background: rgba(255, 215, 0, 0.1);
-    }
-
-    .pwa-feature-icon .material-symbols-outlined {
-      color: #002366;
-      font-size: 1.25rem;
-    }
-
-    body.dark-mode .pwa-feature-icon .material-symbols-outlined {
-      color: #FFD700;
-    }
-
-    .pwa-feature-text {
-      font-size: 0.875rem;
-      color: rgba(0, 35, 102, 0.8);
-      font-weight: 500;
-    }
-
-    body.dark-mode .pwa-feature-text {
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .pwa-popup-buttons {
-      display: flex;
-      gap: 0.75rem;
-    }
-
-    .pwa-btn-install,
-    .pwa-btn-later {
-      flex: 1;
-      padding: 0.875rem 1rem;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 1rem;
-      border: none;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-
-    .pwa-btn-install {
-      background: linear-gradient(135deg, #002366 0%, #003d99 100%);
-      color: #FFFFFF;
-      box-shadow: 0 4px 15px rgba(0, 35, 102, 0.3);
-    }
-
-    .pwa-btn-install:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 35, 102, 0.4);
-    }
-
-    body.dark-mode .pwa-btn-install {
-      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-      color: #002366;
-      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
-    }
-
-    body.dark-mode .pwa-btn-install:hover {
-      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
-    }
-
-    .pwa-btn-later {
-      background: transparent;
-      color: rgba(0, 35, 102, 0.7);
-      border: 2px solid rgba(0, 35, 102, 0.2);
-    }
-
-    .pwa-btn-later:hover {
-      background: rgba(0, 35, 102, 0.05);
-      border-color: rgba(0, 35, 102, 0.3);
-    }
-
-    body.dark-mode .pwa-btn-later {
-      color: rgba(255, 255, 255, 0.7);
-      border-color: rgba(255, 255, 255, 0.2);
-    }
-
-    body.dark-mode .pwa-btn-later:hover {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.3);
-    }
-
-    .pwa-popup-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
       z-index: 9999;
+    }
+
+    .password-overlay.hidden {
+      display: none;
+    }
+
+    .password-popup {
+      animation: popupSlide 0.4s ease;
+    }
+
+    .container {
       opacity: 0;
-      visibility: hidden;
-      transition: all 0.3s ease;
+      transition: opacity 0.5s;
     }
 
-    /* DOWNLOAD — mobile-style bottom sheet (native app look) */
-    .download-popup-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
-      z-index: 10999;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
-    }
-
-    .download-popup-overlay.show { opacity: 1; visibility: visible; }
-
-    /* Container placed at the bottom like a native sheet */
-    .download-popup {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      padding: 12px;
-      z-index: 11000;
-      pointer-events: none;
-    }
-
-    .download-popup-card {
-      width: 100%;
-      max-width: 720px;
-      background: linear-gradient(180deg,#fff 0%, #fbfdff 100%);
-      border-radius: 16px 16px 8px 8px; /* rounded top like a sheet */
-      box-shadow: 0 -8px 40px rgba(2,6,23,0.28);
-      padding: 18px 16px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      transform: translateY(100%);
-      transition: transform 0.36s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease;
-      opacity: 0;
-      pointer-events: auto;
-    }
-
-    /* When the container has .show, slide the card up */
-    .download-popup.show .download-popup-card {
-      transform: translateY(0);
+    .container.visible {
       opacity: 1;
     }
 
-    .download-hero {
-      width: 72px;
-      height: 72px;
-      border-radius: 14px;
-      background: linear-gradient(135deg,#002366 0%, #003d99 100%);
-      color: white; display:flex;align-items:center;justify-content:center;font-size:1.6rem;flex-shrink:0;box-shadow:0 8px 20px rgba(0,35,102,0.16);
+    .message {
+      display: none;
+      white-space: pre-line;
     }
 
-    .download-body { flex:1; min-width: 0 }
-    .download-popup-title { margin:0; font-size:1.1rem; font-weight:800; color:#002366 }
-    .download-popup-sub { margin:6px 0 10px; color: rgba(0,35,102,0.72); font-size:0.95rem }
-
-    .download-popup-actions { display:flex; gap:8px }
-    .download-btn { padding:10px 14px; border-radius:12px; font-weight:700; border:none; cursor:pointer }
-    .download-btn.primary { background: linear-gradient(135deg,#002366 0%,#003d99 100%); color:white }
-    .download-btn.ghost { background: transparent; border: 2px solid rgba(0,35,102,0.08); color:#002366 }
-
-    .download-popup-close { position: absolute; right: 12px; top: 8px; background: transparent; border:none; color: rgba(0,35,102,0.6); font-size:1rem }
-
-    /* hiding animation: slide down */
-    .download-popup.hide .download-popup-card { transform: translateY(110%); opacity: 0 }
-
-    @media (max-width: 480px) {
-      .download-popup-card { padding: 16px; gap: 12px }
-      .download-hero { width:64px;height:64px;border-radius:12px }
-      .download-popup-title { font-size: 1rem }
-      .download-popup-sub { font-size: 0.95rem }
-      .download-popup-actions { flex-direction: column }
-      .download-popup-actions .download-btn { width:100% }
+    .message.show {
+      display: block;
+      animation: slideIn 0.3s ease;
     }
-
-    .pwa-popup-overlay.show {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    /* Responsive */
-    @media (max-width: 400px) {
-      .hero-content h1 { font-size: 1.75rem; padding: 0 1rem; }
-      .hero-content p { font-size: 0.9rem; }
-      .library-grid { gap: 0.75rem; padding: 0 0.75rem; width: calc(100% - 1.5rem); }
-      .library-card { padding: 1rem 0.5rem; }
-      .library-card .icon { font-size: 2rem; }
-      .library-card p { font-size: 0.875rem; }
-      .library-card:hover { transform: translateY(-3px); }
-      
-      .pwa-install-popup {
-        width: 95%;
-        padding: 1.25rem;
-      }
-      
-      .pwa-popup-title {
-        font-size: 1rem;
-      }
-      
-      .pwa-popup-buttons {
-        flex-direction: column;
-      }
-    }
-    
-    /* Social Media Icons - Equal Sizes */
-.nav-item svg,
-.nav-link svg {
-  width: 24px !important;
-  height: 24px !important;
-  flex-shrink: 0;
-}
-
-.nav-item .material-symbols-outlined {
-  font-size: 24px !important;
-}
-
-/* Remove duplicate menu icon functionality */
-.menu-icon {
-  display: none;
-}
-
   </style>
 </head>
-<body>
-  <!-- App Loader: shown until Home is initialized -->
-  <div id="app-loader" aria-hidden="false">
-    <div class="app-loader-inner">
-      <img src="IMG/LOGO.png" alt="logo" class="app-loader-logo"/>
-      <div class="app-loader-title">RCFMOUAU Digital Library</div>
-      <div class="app-loader-spinner" role="status" aria-label="Loading"></div>
-      <div class="app-loader-sub">Preparing your library…</div>
-    </div>
-  </div>
-  <!-- Side Menu Overlay -->
-  <div class="side-menu-overlay" id="sideMenuOverlay">
-    <div class="side-menu" id="sideMenu">
-      <div class="menu-header">
-        <img src=IMG/LOGO.png" alt="RCF MOUAU Logo">
-        <div class="menu-header-text">
-          <span class="top">RCFMOUAU</span>
-          <span class="bottom">LIB</span>
-        </div>
-        <button class="close-menu-btn" id="closeMenuBtn">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
+<body class="bg-background-light dark:bg-background-dark font-display">
+  <!-- Password Protection Overlay -->
+  <div class="password-overlay" id="passwordOverlay">
+    <div class="password-popup relative w-full max-w-md bg-white dark:bg-[#1C2431] rounded-xl shadow-lg flex flex-col items-center p-6 sm:p-8">
+      <h1 class="text-[#111318] dark:text-white tracking-light text-[32px] font-bold leading-tight text-center pb-3 pt-6">🔒 Admin Access</h1>
+      <p class="text-[#616f89] dark:text-[#aeb7c9] text-base font-normal leading-normal pb-6 text-center">Enter the admin password to continue</p>
       
-      <div class="menu-list">
-        <div class="menu-item active" onclick="goBackToHome(); closeMenu();">
-          <span class="material-symbols-outlined">home</span>
-          <p>Home</p>
-        </div>
-        <div class="menu-item" onclick="showPage('about'); closeMenu();">
-          <span class="material-symbols-outlined">person</span>
-          <p>About</p>
-        </div>
-        <div class="menu-item" onclick="showPage('overview'); closeMenu();">
-          <span class="material-symbols-outlined">info</span>
-          <p>Overview</p>
-        </div>
-        <a href="PastQuest.html" class="menu-item">
-          <span class="material-symbols-outlined">history_edu</span>
-          <p>Past Questions</p>
-        </a>
-        <a href="OtherBooks.html" class="menu-item">
-          <span class="material-symbols-outlined">auto_stories</span>
-          <p>Books</p>
-        </a>
-        <a href="Audios.html" class="menu-item">
-          <span class="material-symbols-outlined">graphic_eq</span>
-          <p>Audios</p>
-        </a>
-        <a href="videos.html" class="menu-item">
-          <span class="material-symbols-outlined">play_circle</span>
-          <p>Videos</p>
-        </a>
-        <a href="photos.html" class="menu-item">
-          <span class="material-symbols-outlined">photo_library</span>
-          <p>Photos</p>
-        </a>
-        <div class="menu-item" onclick="showPage('contact'); closeMenu();">
-          <span class="material-symbols-outlined">forum</span>
-          <p>Contact</p>
-        </div>
-        <div class="menu-item" onclick="showPage('location'); closeMenu();">
-          <span class="material-symbols-outlined">location_on</span>
-          <p>Find Us</p>
-        </div>
-        <div class="menu-item" onclick="showPage('testimonials'); closeMenu();">
-          <span class="material-symbols-outlined">volunteer_activism</span>
-          <p>Testimonials</p>
-        </div>
-        <div class="menu-item" onclick="showPage('donate'); closeMenu();">
-          <span class="material-symbols-outlined">volunteer_activism</span>
-          <p>Donate</p>
-        </div>
+      <div id="attemptsWarning" class="w-full flex items-center gap-2 text-[#D93B3B] dark:text-[#ff8a8a] text-sm font-normal mb-4" style="display: none;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">error</span>
+        <span id="attemptsText"></span>
       </div>
-    </div>
-  </div>
 
-  <div class="hero-background">
-    <img src="IMG/HeroImage.jpg" alt="Library Background">
-    <div class="hero-overlay"></div>
-  </div>
-
-  <!-- Theme Toggle Button -->
-  <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode">
-    <span class="material-symbols-outlined">dark_mode</span>
-  </button>
-
-  <div class="main-container">
-    <div class="top-nav">
-      <span class="material-symbols-outlined menu-icon" id="menuToggle">menu</span>
-      <div class="logo-section">
-        <img src="IMG/LOGO.png" alt="RCF MOUAU Logo">
-        <div class="logo-text">
-          <span class="top-line">RCFMOUAU</span>
-          <span class="bottom-line">LIB</span>
-        </div>
-      </div>
-      <div class="auth-buttons">
-        <button class="btn-signin" onclick="location.hash='SignIn.html'">Sign In</button>
-        <button class="btn-register" onclick="location.hash='Registration.html'">Register</button>
-      </div>
-    </div>
-
-    <div class="updates-marquee">
-      <div class="marquee-track">
-        <div class="update-card">
-          <div class="update-icon">
-            <span class="material-symbols-outlined">auto_stories</span>
+      <div class="w-full flex flex-col gap-4">
+        <label class="flex flex-col w-full">
+          <div class="flex w-full items-stretch rounded-xl border border-[#dbdfe6] dark:border-[#333d4d] bg-white dark:bg-[#252f3e] focus-within:border-primary dark:focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <div class="text-[#616f89] dark:text-[#aeb7c9] flex items-center justify-center pl-[15px]">
+              <span class="material-symbols-outlined" style="font-size: 24px;">lock</span>
+            </div>
+            <input 
+              type="password" 
+              id="passwordInput" 
+              class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden text-[#111318] dark:text-white focus:outline-0 focus:ring-0 bg-transparent border-0 h-14 placeholder:text-[#616f89] dark:placeholder:text-[#aeb7c9] p-[15px] pr-2 text-base font-normal leading-normal" 
+              placeholder="Enter password" 
+              autocomplete="off"
+            />
           </div>
-          <span class="update-text highlight">New books uploaded for 2024 session</span>
-        </div>
-        <div class="update-card">
-          <div class="update-icon">
-            <span class="material-symbols-outlined">graphic_eq</span>
-          </div>
-          <span class="update-text">Audio sermons updated</span>
-        </div>
-        <div class="update-card">
-          <div class="update-icon">
-            <span class="material-symbols-outlined">history_edu</span>
-          </div>
-          <span class="update-text highlight">Past Questions for Engineering now available</span>
-        </div>
-        <div class="update-card">
-          <div class="update-icon">
-            <span class="material-symbols-outlined">celebration</span>
-          </div>
-          <span class="update-text">Welcome to the new Digital Library experience</span>
-        </div>
-        <div class="update-card">
-          <div class="update-icon">
-            <span class="material-symbols-outlined">auto_stories</span>
-          </div>
-          <span class="update-text highlight">New books uploaded for 2024 session</span>
-        </div>
-      </div>
-    </div>
+        </label>
 
-    <div class="hero-content">
-      <h1>Welcome to RCF MOUAU</h1>
-      <p>Home for all mind illuminating materials</p>
-
-
-
-      <div class="library-grid">
-        <a href="OtherBooks.html" class="library-card">
-          <span class="material-symbols-outlined icon">auto_stories</span>
-          <p>Books</p>
-        </a>
-        <a href="Audios.html" class="library-card">
-          <span class="material-symbols-outlined icon">graphic_eq</span>
-          <p>Audios</p>
-        </a>
-        <a href="videos.html" class="library-card">
-          <span class="material-symbols-outlined icon">play_circle</span>
-          <p>Videos</p>
-        </a>
-        <a href="PastQuest.html" class="library-card">
-          <span class="material-symbols-outlined icon">history_edu</span>
-          <p>Past Questions</p>
-        </a>
-        <a href="photos.html" class="library-card">
-          <span class="material-symbols-outlined icon">photo_library</span>
-          <p>Photos</p>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <div class="bottom-nav-wrapper">
-    <div class="bottom-nav">
-      <div class="nav-expanded-panel" id="navExpandedPanel">
-        <div class="nav-link" onclick="showPage('overview')">
-          <span class="material-symbols-outlined nav-icon">info</span>
-          <span class="nav-text">Overview</span>
-        </div>
-        <a href="PrivacyPolicy.html" class="nav-link">
-          <span class="material-symbols-outlined nav-icon">shield</span>
-          <span class="nav-text">Privacy</span>
-        </a>
-        <a href="Terms&Conditions.html" class="nav-link">
-          <span class="material-symbols-outlined nav-icon">gavel</span>
-          <span class="nav-text">Terms</span>
-        </a>
-        <div class="nav-link" onclick="showPage('contact')">
-          <span class="material-symbols-outlined nav-icon">forum</span>
-          <span class="nav-text">Contact</span>
-        </div>
-        <div class="nav-link" onclick="showPage('testimonials')">
-          <span class="material-symbols-outlined nav-icon">volunteer_activism</span>
-          <span class="nav-text">Testimonies</span>
-        </div>
-        <div class="nav-link" onclick="showPage('location')">
-          <span class="material-symbols-outlined nav-icon">location_on</span>
-          <span class="nav-text">Find Us</span>
-        </div>
-        <div class="nav-link" onclick="showPage('donate')">
-          <span class="material-symbols-outlined nav-icon">help</span>
-          <span class="nav-text">Donate</span>
-        </div>
-        <a href="Admin.html" class="nav-link">
-          <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
-          <span class="nav-text">Admin</span>
-        </a>
-      </div>
-
-      <div class="nav-divider" id="navDivider"></div>
-
-      <div class="nav-primary">
-        <div class="nav-item" onclick="goBackToHome()">
-          <span class="material-symbols-outlined">home</span>
-        </div>
-        <a href="https://www.facebook.com/rcfmouau" target="_blank" class="nav-item" title="Facebook">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-          </svg>
-        </a>
-        <button class="expand-btn" id="expandBtn">
-          <span class="material-symbols-outlined">expand_less</span>
+        <button 
+          id="submitPassword"
+          class="flex min-w-[84px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl h-12 px-5 mt-4 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-background-dark transition-colors"
+        >
+          <span class="truncate">Unlock Admin Panel</span>
         </button>
-        <a href="https://www.instagram.com/rcfmouau" target="_blank" class="nav-item" title="Instagram">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-          </svg>
-        </a>
-        <a href="https://www.tiktok.com/@rcfmouau" target="_blank" class="nav-item" title="TikTok">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFD700" xmlns="http://www.w3.org/2000/svg">
-            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
-          </svg>
-        </a>
       </div>
     </div>
   </div>
 
-  <!-- HIDDEN CONTENT PAGES -->
-  <div class="content-sections" id="contentSections">
-    
-    <!-- OVERVIEW SECTION -->
-    <section class="content-page overview" id="overviewPage">
-      <!-- Header Bar -->
-      <div class="overview-header">
-        <button class="back-btn" onclick="goBackToHome()">
-          <span class="material-symbols-outlined">arrow_back</span>
-        </button>
-        <h2>Overview</h2>
-      </div>
-
-      <div class="overview-bg" style="position: relative; min-height: 100vh; width: 100%; overflow-y: auto; background: linear-gradient(180deg, #ffffff 0%, #F0F4FF 100%); padding-top: 60px;">
-        <!-- Gold Sparkles -->
-        <div class="gold-sparkle s1"></div>
-        <div class="gold-sparkle s2"></div>
-        <div class="gold-sparkle s3"></div>
-        
-        <!-- Content - CENTERED -->
-        <div style="position: relative; z-index: 10; display: flex; flex-direction: column; min-height: calc(100vh - 60px); padding-bottom: 100px;">
-          <div style="flex-grow: 1; padding: 40px 24px 32px; display: flex; flex-direction: column; justify-content: center; align-items: center;" class="fade-up-anim">
-            <div style="text-align: center; max-width: 800px;">
-              <h1 style="color: #002366; font-size: 2.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 8px;">Welcome to RCF MOUAU Library</h1>
-              <div class="overview-divider" style="margin: 8px auto 0; height: 6px; width: 96px; background: #FFD700; border-radius: 9999px;"></div>
-            </div>
-            <div class="overview-text" style="margin-top: 24px; color: #0A192F; font-size: 1rem; line-height: 1.7; text-align: center; max-width: 800px;">
-              <p style="margin-bottom: 16px;">Welcome to the RCF MOUAU Digital Library, a dedicated platform designed to enrich your academic and spiritual journey. Our mission is to provide seamless access to a wealth of resources that support your pursuit of faith, knowledge, and excellence.</p>
-              <p style="margin-bottom: 16px;">Explore our extensive collection of past questions, academic books, inspiring audio messages, and uplifting videos. We are committed to fostering a vibrant community of learners and believers. For any inquiries or support, please do not hesitate to <span style="color: #FFD700; font-weight: 600; cursor: pointer; text-shadow: 0 0 8px rgba(255, 215, 0, 0.7); transition: all 0.3s ease;" onclick="showPage('contact')">Contact us</span>.</p>
-            </div>
+  <div class="relative flex min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+    <!-- Header -->
+    <header class="sticky top-0 z-10 w-full bg-white dark:bg-zinc-900 shadow-[0_4px_12px_0_rgba(0,0,0,0.07)]">
+      <div class="flex items-center justify-between p-4">
+        <div class="flex items-center gap-2">
+          <div class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary">
+            <span class="material-symbols-outlined text-white text-lg">admin_panel_settings</span>
           </div>
-          
-          <!-- Bottom Wave and Image -->
-          <div style="position: relative; width: 100%; height: 400px; flex-shrink: 0; margin-top: auto; ">
-            <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 75%; ">
-              <svg class="overview-wave" style="width: 100%; height: 100%;" fill="none" preserveAspectRatio="none" viewBox="0 0 1440 320" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0,224L120,213.3C240,203,480,181,720,186.7C960,192,1200,224,1320,240L1440,256L1440,320L1320,320C1200,320,960,320,720,320C480,320,240,320,120,320L0,320Z" fill="#EBF4FF"></path>
-              </svg>
-            </div>
-            <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: flex-end; padding: 0 16px;">
-              <img alt="Students collaborating in library" style="width: 100%; height: auto; max-height: 100%; border-radius: 10px; object-fit: contain; object-position: bottom; margin-bottom: 50px;" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmSRi68cITr7wHmPwvaCubO2JmJeN2OfmdFFT8HBUIlD3ClKh-lGrqO-C7w2c0TZfzOr9tfspvQL02h3qWyyT-Zu_iOLkgf262uPlM7v3-C3VSq6eg80A5TectkKWE13P80o4UvEgbKeu6oaaYahJ2Dg43_Lp2egSU84hIewkMQTOvcfP9QEU5_5H7cxRD5ecLihQ4whLVcqnC1ejtFAaLVEYVBbFbYUL3lTV4LXdRvcwmoJpNEYkdsY51q23zE0gPpXt0auFn1cwv"/>
-            </div>
-          </div>
+          <h2 class="text-[#212121] dark:text-gray-200 text-lg font-bold leading-tight tracking-[-0.015em]">RCFmouauLIB</h2>
         </div>
+        <nav class="flex items-center gap-6">
+          <a class="text-[#212121] dark:text-gray-300 text-sm font-medium leading-normal tracking-[0.015em] py-2 hover:text-primary transition-colors" href="index.html">Home</a>
+          <a class="flex flex-col items-center justify-center text-[#212121] dark:text-gray-50 font-bold" href="#">
+            <span class="text-sm leading-normal tracking-[0.015em] py-2">Admin Panel</span>
+            <div class="h-[3px] w-full bg-[#FFBF00]"></div>
+          </a>
+        </nav>
       </div>
-    </section>
+    </header>
 
-    <!-- About Section -->
-<!-- About Section -->
-<section class="content-page about-section" id="aboutPage">
-  <!-- FIXED HEADER -->
-  <div class="about-header" style="position: sticky; top: 0; z-index: 20; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 1rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);">
-    <button class="page-back-btn" onclick="goBackToHome()" style="position: absolute; left: 1rem;">
-      <span class="material-symbols-outlined">arrow_back</span>
-    </button>
-    <h1 style="color: #002366; font-size: 1.25rem; font-weight: 700; margin: 0;">About RCF MOUAU</h1>
-  </div>
-  
-  <main style="flex: 1; padding: 2.5rem 2rem 8rem 2rem; display: flex; flex-direction: column; gap: 2rem;">
-    <section class="flex-grow space-y-6">      
-      <div class="about-card-wrapper">
-        <div class="space-y-2">
-          <p class="about-text">
-            The Redeemed Christian Fellowship at Michael Okpara University of Agriculture, Umudike (MOUAU), is a vibrant community of believers dedicated to fostering spiritual growth and fellowship among students.
-          </p>
+    <!-- Main Content -->
+    <div class="container" id="adminContainer">
+      <main class="flex-1 p-6">
+        <!-- Page Title -->
+        <div class="pt-5 px-4 max-w-6xl mx-auto">
+          <h1 class="text-[#111318] dark:text-white text-[32px] font-bold leading-tight tracking-[-0.015em] text-left">Admin Notification Panel</h1>
+          <p class="text-[#616f89] dark:text-[#aeb7c9] text-base font-normal leading-normal pt-1">Send email & push notifications to all subscribed users.</p>
         </div>
-        
-        <div class="about-image-container">
-          <img alt="Students reading and studying in a library" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE5QEDo6AhSA6MZ0XZOB1Hm7CUyQfYDuFBkq86xEjew67b6J8r8RtGjbbKnMbHN2WF3CI7_B8I2n9e3NYbVzlOfcEFp53Z2r5YN9m8teenMuXu66Rwu_yBpFASyCGobgLIgeLH9jtHr2VLSd1uZWiiLPjOR_CHb17f0upzVGH0YmifyyI5PtBtC8n7yoGAiM1-Cfws1XYjK3ljOUIy-rOu2xXYsi0qg778s3FAM4X3UXWjz0gxoZrw6lKMqrIHSf1dbOMv44yjmZsj"/>
+
+        <!-- Divider -->
+        <div class="px-4 pt-4 max-w-6xl mx-auto">
+          <hr class="border-t border-[#dbdfe6] dark:border-gray-700"/>
         </div>
-        
-        <div class="about-motto-section">
-          <p class="motto-label">Motto</p>
-          <p class="motto-text">Holiness and Aggressive Evangelism</p>
-        </div>
-      </div>
-    </section>
-    
-    <div style="padding: 0 0 1.5rem 0; margin-top: auto;">
-      <button onclick="showPage('location')" class="find-us-btn">
-        <span class="material-symbols-outlined text-xl">location_on</span>
-        Find Us
-      </button>
-    </div>
-  </main>
-</section>
 
-    <!-- Location Section -->
-<!-- Location Section - NEW MODERN DESIGN -->
-<section class="content-page location-section" id="locationPage">
-  <!-- Fixed Header -->
-  <div class="location-header">
-    <button class="page-back-btn" onclick="goBackToHome()">
-      <span class="material-symbols-outlined">arrow_back</span>
-    </button>
-    <div class="location-header-content">
-      <span class="material-symbols-outlined location-header-icon">location_pin</span>
-      <h2 class="location-header-title">Find Us</h2>
-    </div>
-  </div>
-
-  <!-- Main Content -->
-  <main class="location-main">
-    <!-- Info Cards -->
-    <div class="location-info-cards">
-      <!-- Address Card -->
-      <div class="location-info-card">
-        <div class="location-card-icon-wrapper">
-          <span class="material-symbols-outlined location-card-icon">location_on</span>
-        </div>
-        <div class="location-card-content">
-          <h3 class="location-card-title">Address</h3>
-          <p class="location-card-text">RCF MOUAU Chapter, ETF hall, Michael Okpara University of Agriculture Umudike, Umudike, Umuahia, Abia State, Nigeria.</p>
-        </div>
-      </div>
-
-      <!-- Phone Card -->
-      <div class="location-info-card">
-        <div class="location-card-icon-wrapper">
-          <span class="material-symbols-outlined location-card-icon">call</span>
-        </div>
-        <div class="location-card-content">
-          <h3 class="location-card-title">Phone</h3>
-          <p class="location-card-text"> 0902 480 4570 | 0806 930 5651<br> 0916 616 9561 | 0703 499 6195</p>
-        </div>
-      </div>
-
-      <!-- Service Times Card -->
-      <div class="location-info-card">
-        <div class="location-card-icon-wrapper">
-          <span class="material-symbols-outlined location-card-icon">schedule</span>
-        </div>
-        <div class="location-card-content">
-          <h3 class="location-card-title">Service Times</h3>
-          <p class="location-card-text">Sundays:  8:00 AM - 12:00 PM | Tuesdays: 6:00 PM | Fridays: 6:00 PM</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Map Container -->
-<!-- Map Container with Interactive Embed - FIXED OVERLAY -->
-<div class="location-map-container">
-  <!-- Static image (shows by default) -->
-  <img 
-    alt="Map showing location of RCF MOUAU" 
-    class="location-map-image" 
-    id="staticMapImage"
-    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDz5AaB2uUmtgRNYw4sTXW3AQ-VfGW0ZJaDdOdBmr-UeB0ayLB4_895tMlIGhpG3FC-txj5WJwFoAVdJGMZSuLgroQLFO70hI16cihjh1MujmCabeveC1bksLIknNNYv_dSPyOrAk4QIlE_5IzlLEdY4PUcRSyGujtNm8kg3fIxqzd86NcbqE946ZDAlf932ZXHPDVqSE88gekrzUxKGgYMZNe-jf19jaPZ28T44mS7EywpJRXRg80D9qqev9mce4zek7pOPtaL9odQ"
-  />
-  
-  <!-- Interactive Google Maps Embed (hidden by default) -->
-  <iframe 
-    id="interactiveMap"
-    style="display: none; width: 100%; height: 100%; border: 0; border-radius: 0.75rem;"
-    loading="lazy"
-    allowfullscreen
-    referrerpolicy="no-referrer-when-downgrade"
-    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3970.5896784567!2d7.543991706866725!3d5.477602820270632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNcKwMjgnMzkuNCJOIDfCsDMyJzM4LjQiRQ!5e0!3m2!1sen!2sng!4v1234567890">
-  </iframe>
-  
-  <!-- Overlay with "Tap to interact" - FIXED POINTER EVENTS -->
-  <div class="location-map-overlay" id="mapOverlay" onclick="activateMap()" style="pointer-events: auto;">
-    <span class="location-map-text" style="pointer-events: none;">Tap to interact with map</span>
-  </div>
-</div>
-
-
-    <!-- Get Directions Button -->
-    <div class="location-button-wrapper">
-      <button class="location-directions-btn" onclick="openDirections()">
-        Get Directions
-        <span class="material-symbols-outlined">arrow_forward</span>
-      </button>
-    </div>
-  </main>
-</section>
-
-    <!-- UPDATED CONTACT SECTION -->
-    <section class="content-page contact-section" id="contactPage">
-      <!-- Header -->
-      <div class="contact-header">
-        <div class="contact-header-inner">
-          <button class="page-back-btn" onclick="goBackToHome()" style="position: static; margin: 0;">
-            <span class="material-symbols-outlined">arrow_back</span>
-          </button>
-          <div class="contact-header-content" style="flex: 1; justify-content: center;">
-            <span class="material-symbols-outlined contact-header-icon">contact_mail</span>
-            <h2 class="contact-header-title">Contact Us</h2>
-          </div>
-          <div style="width: 48px;"></div>
-        </div>
-      </div>
-
-      <!-- Main Content -->
-      <main class="contact-main" style="padding-bottom: 120px;">
-        <div class="contact-glass-card">
-          
-          <!-- User Card - Shows when signed in -->
-          <div class="contact-user-card" id="signedInInfo" style="display: none;">
-            <div class="contact-user-avatar">
-              <span class="material-symbols-outlined">person</span>
-            </div>
-            <div>
-              <p class="contact-user-name" id="signedInName">Name: Guest User</p>
-              <p class="contact-user-email" id="signedInEmail">Email: guest@example.com</p>
-            </div>
-          </div>
-
-          <!-- Form -->
-          <form class="contact-form" id="contactForm" action="#" method="POST">
+        <!-- Send Notification Section -->
+        <div class="p-4 max-w-6xl mx-auto">
+          <div class="bg-white dark:bg-[#1C2431] rounded-xl shadow-sm p-6 mb-6">
+            <h2 class="text-[#111318] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em] mb-6 flex items-center gap-2">
+              <span class="material-symbols-outlined">edit_note</span>
+              Send Notification
+            </h2>
             
-            <!-- Name Fields - Shows when NOT signed in -->
-            <div id="notSignedInFields">
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div>
-                  <label class="contact-label" for="firstName">First Name</label>
-                  <input class="contact-input" id="firstName" name="firstName" type="text" placeholder="John" required style="padding-left: 1rem;">
+            <div id="notifyMessage" class="message rounded-lg p-4 text-center font-semibold mb-4"></div>
+
+            <form id="notifyForm" class="space-y-5">
+              <div class="flex flex-col">
+                <label class="text-[#111318] dark:text-white text-sm font-medium leading-normal pb-2" for="notifyTitle">Notification Title</label>
+                <div class="flex w-full items-stretch rounded-xl border border-[#dbdfe6] dark:border-[#333d4d] bg-white dark:bg-[#252f3e] focus-within:border-primary dark:focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                  <input 
+                    type="text" 
+                    id="notifyTitle" 
+                    class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden text-[#111318] dark:text-white focus:outline-0 focus:ring-0 bg-transparent border-0 h-14 placeholder:text-[#616f89] dark:placeholder:text-[#aeb7c9] px-4 text-base font-normal leading-normal rounded-l-xl" 
+                    placeholder="e.g., New Past Questions Added!" 
+                    required
+                  />
+                  <div class="text-[#616f89] dark:text-[#aeb7c9] flex items-center justify-center px-4">
+                    <span class="material-symbols-outlined">edit</span>
+                  </div>
                 </div>
-                <div>
-                  <label class="contact-label" for="lastName">Last Name</label>
-                  <input class="contact-input" id="lastName" name="lastName" type="text" placeholder="Doe" required style="padding-left: 1rem;">
+              </div>
+
+              <div class="flex flex-col">
+                <label class="text-[#111318] dark:text-white text-sm font-medium leading-normal pb-2" for="notifyBody">Notification Message</label>
+                <textarea 
+                  id="notifyBody" 
+                  class="form-textarea flex w-full min-w-0 flex-1 resize-y overflow-hidden rounded-xl text-[#111318] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-[#dbdfe6] dark:border-[#333d4d] bg-white dark:bg-[#252f3e] min-h-32 placeholder:text-[#616f89] dark:placeholder:text-[#aeb7c9] p-4 text-base font-normal leading-normal" 
+                  placeholder="Describe what's new in the library..." 
+                  required
+                ></textarea>
+              </div>
+
+              <div class="flex flex-col">
+                <label class="text-[#111318] dark:text-white text-sm font-medium leading-normal pb-2" for="notifyLink">Direct Link (Optional)</label>
+                <div class="flex w-full items-stretch rounded-xl border border-[#dbdfe6] dark:border-[#333d4d] bg-white dark:bg-[#252f3e] focus-within:border-primary dark:focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                  <input 
+                    type="url" 
+                    id="notifyLink" 
+                    class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden text-[#111318] dark:text-white focus:outline-0 focus:ring-0 bg-transparent border-0 h-14 placeholder:text-[#616f89] dark:placeholder:text-[#aeb7c9] px-4 text-base font-normal leading-normal rounded-l-xl" 
+                    placeholder="https://rcflibrary.com/pastquestions"
+                  />
+                  <div class="text-[#616f89] dark:text-[#aeb7c9] flex items-center justify-center px-4">
+                    <span class="material-symbols-outlined">link</span>
+                  </div>
                 </div>
               </div>
-              
-              <div style="margin-top: 1.25rem;">
-                <label class="contact-label" for="email">Email Address</label>
-                <input class="contact-input" id="email" name="email" type="email" placeholder="john.doe@example.com" required style="padding-left: 1rem;">
-              </div>
-            </div>
 
-            <!-- Country Code Select -->
-            <div>
-              <label class="contact-label" for="countrySelect">Country Code</label>
-              <div class="contact-input-wrapper">
-                <span class="contact-input-icon">
-                  <img alt="Nigeria Flag" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACfSURBVEhLY2AYaoAEYUhv96sYGBgY1DI4C7EBF4sYHBiZ/3+ACRsbG+b/GxsbsjEQYGBjAASwAQODg4MR4HqgDcj/n5GRYf4fOUgMEv8/ZWX9HwT5/zdwcPD/J7A8A3eA+H8O+v5fA/X/L8gAGBsbG1n///9fBvT/H6gPMP9/YGBgZPD/f5CE/58g/v9/IG1hAADZALbYBlQ+3AAAAABJRU5ErkJggg=="/>
-                </span>
-                <select class="contact-select" id="countrySelect" name="countryCode">
-                  <option value="+234">+234 (Nigeria)</option>
-                  <option value="+233">+233 (Ghana)</option>
-                  <option value="+1">+1 (USA)</option>
-                  <option value="+44">+44 (UK)</option>
-                </select>
+              <div class="pt-2">
+                <button 
+                  type="submit" 
+                  id="notifyBtn"
+                  class="flex min-w-[84px] w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-5 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 dark:focus:ring-offset-background-dark transition-colors"
+                >
+                  <span class="truncate">📤 Send Notification to All Subscribers</span>
+                </button>
               </div>
-            </div>
+            </form>
+          </div>
 
-            <!-- Phone -->
-            <div>
-              <label class="contact-label" for="phone">Phone Number</label>
-              <div class="contact-input-wrapper">
-                <div class="contact-input-icon">
-                  <span class="material-symbols-outlined">call</span>
+          <!-- Subscriber List Section -->
+          <div class="bg-white dark:bg-[#1C2431] rounded-xl shadow-sm p-6">
+            <h2 class="text-[#111318] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em] mb-6 flex items-center gap-2">
+              <span class="material-symbols-outlined">group</span>
+              Subscriber List
+            </h2>
+            
+            <div id="subscriberList">
+              <div class="flex items-center justify-between mb-6">
+                <div id="subscriberCount" class="flex h-8 shrink-0 items-center justify-center gap-x-2 rounded-full bg-primary/10 px-4">
+                  <p class="text-primary text-sm font-medium leading-normal">0 Subscribers</p>
                 </div>
-                <input class="contact-input" id="phone" name="phone" type="tel" placeholder="080 1234 5678" required>
+              </div>
+
+              <div class="flex flex-col md:flex-row gap-4 mb-6">
+                <div class="flex-grow">
+                  <label class="flex flex-col min-w-40 h-12 w-full">
+                    <div class="flex w-full flex-1 items-stretch rounded-xl h-full border border-[#dbdfe6] dark:border-[#333d4d] bg-white dark:bg-[#252f3e] focus-within:border-primary dark:focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+                      <div class="text-[#616f89] dark:text-[#aeb7c9] flex items-center justify-center pl-4">
+                        <span class="material-symbols-outlined">search</span>
+                      </div>
+                      <input 
+                        id="searchBox"
+                        class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden text-[#111318] dark:text-white focus:outline-0 focus:ring-0 bg-transparent border-0 h-full placeholder:text-[#616f89] dark:placeholder:text-[#aeb7c9] px-4 text-base font-normal leading-normal rounded-r-xl" 
+                        placeholder="🔍 Search by name or email..."
+                      />
+                    </div>
+                  </label>
+                </div>
+
+                <div class="flex-shrink-0">
+                  <label class="flex flex-col min-w-40 h-12 w-full md:w-auto">
+                    <select 
+                      id="perPageSelect"
+                      class="form-select flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-[#111318] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary border border-[#dbdfe6] dark:border-[#333d4d] bg-white dark:bg-[#252f3e] h-full p-3 text-base font-normal leading-normal"
+                    >
+                      <option value="10">Show 10</option>
+                      <option value="25" selected>Show 25</option>
+                      <option value="50">Show 50</option>
+                      <option value="100">Show 100</option>
+                      <option value="all">Show All</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div id="subscriberItemsContainer" class="max-h-[500px] overflow-y-auto space-y-3 mb-6">
+                <div id="subscriberItems"></div>
+              </div>
+
+              <div id="paginationControls" class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-4 border-t border-[#dbdfe6] dark:border-gray-700">
+                <div id="paginationInfo" class="text-[#616f89] dark:text-[#aeb7c9] text-sm"></div>
+                <div id="paginationButtons" class="flex gap-2"></div>
               </div>
             </div>
+          </div>
 
-            <!-- Message -->
-            <div>
-              <label class="contact-label" for="message">Message</label>
-              <div class="contact-textarea-wrapper">
-                <textarea class="contact-textarea" id="message" name="message" placeholder="Write your message here..." rows="5" required></textarea>
-              </div>
-            </div>
-
-            <!-- Privacy Policy Checkbox -->
-            <div style="display: flex; align-items: flex-start; gap: 0.5rem;">
-              <input type="checkbox" id="privacy" name="privacy" required style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;">
-              <label for="privacy" style="font-size: 0.875rem; color: rgba(255, 255, 255, 0.8); cursor: pointer;">
-                I agree to the <a href="PrivacyPolicy.html" style="color: #E1C16E; text-decoration: underline;" target="_blank">Privacy Policy</a>
-              </label>
-            </div>
-
-            <!-- Submit Button -->
-            <div style="padding-top: 0.5rem;">
-              <button type="submit" class="contact-submit-btn">
-                Send Message
-              </button>
-            </div>
-
-          </form>
+          <!-- Back Button -->
+          <div class="mt-6 text-center">
+            <button 
+              onclick="window.location.href='index.html'"
+              class="inline-flex items-center gap-2 px-6 py-3 bg-transparent text-primary dark:text-white border-2 border-primary dark:border-white rounded-xl font-semibold hover:bg-primary hover:text-white dark:hover:bg-white dark:hover:text-background-dark transition-colors"
+            >
+              <span class="material-symbols-outlined">arrow_back</span>
+              Back to Main Site
+            </button>
+          </div>
         </div>
       </main>
-    </section>
-
-    <!-- Donate Section -->
-<section class="content-page" id="donatePage" style="padding: 0;">
-  <div class="donate-page-wrapper">
-        <!-- Header -->
-        <div style="display: flex; align-items: center; padding: 1rem; justify-content: space-between; position: sticky; top: 0; z-index: 100; background: transparent;">
-          <button onclick="goBackToHome()" class="donate-header-back" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: none; border: none; color: white; cursor: pointer;">
-            <span class="material-symbols-outlined" style="font-size: 24px;">arrow_back</span>
-          </button>
-          <div style="flex: 1; text-align: center; padding-right: 48px;">
-            <h1 class="donate-title" style="color: white; font-size: 1.25rem; font-weight: 700; position: relative; display: inline-block; padding-bottom: 8px;">
-              Donate
-              <span class="gold-underline" style="position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 50%; height: 2px; background: #D4AF37; box-shadow: 0 0 10px 2px #D4AF37; border-radius: 2px;"></span>
-            </h1>
-          </div>
-        </div>
-
-        <!-- Main Content -->
-        <main style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem 120px 1rem;">
-          <!-- Donation Card -->
-          <div class="donate-card-main" style="width: 100%; max-width: 28rem; background: rgba(13, 26, 43, 0.7); backdrop-filter: blur(20px); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 0 15px 1px rgba(212, 175, 55, 0.4);">
-            
-            <!-- Heart Icon -->
-            <div class="heart-circle" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #0d1a2b 0%, #D4AF37 100%); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); border: 1px solid rgba(212, 175, 55, 0.2);">
-              <span class="material-symbols-outlined" style="color: white; font-size: 2.5rem;">favorite</span>
-            </div>
-
-            <!-- Description -->
-            <p class="donate-description" style="color: white; text-align: center; margin-bottom: 1.5rem; font-size: 1rem; line-height: 1.5;">Your generous support helps us grow. Sow a seed today.</p>
-
-            <!-- Bank Accounts -->
-            <div style="display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem;">
-              
-              <!-- Fellowship Account -->
-              <div class="bank-account-item" style="background: rgba(1, 11, 26, 0.8); border-radius: 0.75rem; padding: 1rem;">
-                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem;">
-                  <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
-                    <div class="bank-icon-box" style="width: 48px; height: 48px; background: rgba(255, 255, 255, 0.05); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                      <span class="material-symbols-outlined bank-icon" style="color: #D4AF37; font-size: 1.875rem;">account_balance</span>
-                    </div>
-                    <div style="flex: 1; min-width: 0;">
-                      <p class="account-name" style="color: white; font-weight: 500; font-size: 1rem; margin-bottom: 0.25rem;">Fellowship Account</p>
-                      <p id="account1" class="account-number" style="color: #D4AF37; font-weight: 700; font-size: 0.875rem; letter-spacing: 0.05em;">0123456789</p>
-                    </div>
-                  </div>
-                  <button onclick="copyAccountNumber('account1', this)" class="copy-button" style="min-width: 84px; height: 40px; background: rgba(1, 11, 26, 1); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 500; font-size: 0.875rem; transition: all 0.3s ease;">
-                    <span>Copy</span>
-                  </button>
-                </div>
-                <p class="bank-name-text" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; padding-left: 64px;">Access Bank</p>
-              </div>
-
-              <!-- Chapel Building Account -->
-              <div class="bank-account-item" style="background: rgba(1, 11, 26, 0.8); border-radius: 0.75rem; padding: 1rem;">
-                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem;">
-                  <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
-                    <div class="bank-icon-box" style="width: 48px; height: 48px; background: rgba(255, 255, 255, 0.05); border-radius: 0.5rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                      <span class="material-symbols-outlined bank-icon" style="color: #D4AF37; font-size: 1.875rem;">account_balance</span>
-                    </div>
-                    <div style="flex: 1; min-width: 0;">
-                      <p class="account-name" style="color: white; font-weight: 500; font-size: 1rem; margin-bottom: 0.25rem;">Chapel Building Account</p>
-                      <p id="account2" class="account-number" style="color: #D4AF37; font-weight: 700; font-size: 0.875rem; letter-spacing: 0.05em;">9876543210</p>
-                    </div>
-                  </div>
-                  <button onclick="copyAccountNumber('account2', this)" class="copy-button" style="min-width: 84px; height: 40px; background: rgba(1, 11, 26, 1); color: white; border: none; border-radius: 0.5rem; cursor: pointer; font-weight: 500; font-size: 0.875rem; transition: all 0.3s ease;">
-                    <span>Copy</span>
-                  </button>
-                </div>
-                <p class="bank-name-text" style="color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; padding-left: 64px;">UBA</p>
-              </div>
-
-            </div>
-
-            <!-- QR Code Section -->
-            <h4 class="scan-title" style="color: rgba(255, 255, 255, 0.8); font-weight: 700; font-size: 0.875rem; text-align: center; margin-bottom: 1rem;">Scan to Pay</h4>
-            <div style="background: white; padding: 0.75rem; border-radius: 0.75rem; width: fit-content; margin: 0 auto;">
-              <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuC5-x3Vw5IaQwwNQtweqLGvT98slgoIx81OGEAVTGl-lJsUB2W1TYXVlVW5bi8Tjx0xsggmCW3-Kxi5JQKrgf7lHpD4dxLsJ4CGL61gS0abd5DhuIxkTPmfPyX3NEafgM3KxoQvhEu6ijRupZ4JAKEa7mEj_vWN3MAvzAEhcjvibpdGwVStKIBrnH3rBP3LxSu4W3uF4oBeNy0DXzO_zzWHHKSPMy0g2CuZNxT4sTe_-EZVOjKGhOKtT9dlH7VUTQB6GKSCRlyP5erk" alt="QR code for payment" style="width: 200px; height: 200px; border-radius: 0.5rem; display: block;">
-            </div>
-
-          </div>
-
-          <!-- Footer Text -->
-          <p class="footer-text" style="color: rgba(255, 255, 255, 0.7); font-size: 0.75rem; text-align: center; margin-top: 2rem; padding: 0 1rem;">For inquiries or confirmation, please contact us at support@rcfmouau.edu</p>
-        </main>
-      </div>
-    </section>
-
-    <!-- Testimonials Section -->
-    <section class="content-page" id="testimonialsPage">
-      <!-- Header -->
-      <div class="testimonials-header">
-        <button class="page-back-btn" onclick="goBackToHome()">
-          <span class="material-symbols-outlined">arrow_back</span>
-        </button>
-        <div class="testimonials-title-wrapper">
-          <h1 class="testimonials-title">Testimonials</h1>
-          <div class="testimonials-title-underline"></div>
-        </div>
-        <p class="testimonials-subtitle">Read what our users say about the digital library.</p>
-      </div>
-
-          <!-- Main Content -->
-<main class="testimonials-main">
-  <div class="testimonials-grid" id="testimonialsContainer">
-    
-    <!-- Loading indicator -->
-    <div id="loadingTestimonials" class="loading-state" style="display: none;">
-      <div class="spinner"></div>
-      <p>Loading testimonials...</p>
     </div>
-    
-    <!-- Empty state -->
-    <div id="noTestimonials" class="empty-state" style="display: none;">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-      </svg>
-      <p>No testimonials yet. Be the first to share your experience!</p>
-    </div>
-    
-    <!-- Dynamic testimonials will be inserted here by JavaScript -->
-         <!-- Dynamic testimonials list -->
-    <div id="testimonialsList"></div>
-    
-    <!-- Show More Button (appears between testimonials and form) -->
-    <button id="showMoreBtn" class="hidden" style="display: none;">
-      <span id="showMoreText">Show More</span>
-    </button>
-    
-    <!-- Keep your existing form card here -->
-    <div class="testimonial-form-card">
-      <h2 class="testimonial-form-title">Share Your Experience</h2>
-      <form class="testimonial-form" id="testimonialForm">
-        <!-- Your existing form fields stay exactly the same -->
-        <div>
-          <label class="testimonial-form-label" for="testimonial-name">Your Name</label>
-          <input class="testimonial-form-input" id="testimonial-name" type="text" placeholder="e.g., @YourName" required>
-        </div>
-        <div>
-          <label class="testimonial-form-label" for="testimonial-text">Your Testimonial</label>
-          <div class="testimonial-textarea-wrapper">
-            <textarea class="testimonial-form-textarea" id="testimonial-text" placeholder="Tell us about your experience..." rows="4" maxlength="250" required></textarea>
-            <span class="testimonial-char-count">
-              <span class="current" id="charCount">0</span>/250
-            </span>
-          </div>
-        </div>
-        <button class="testimonial-submit-btn" type="submit">
-          Submit Testimonial
-        </button>
-      </form>
-    </div>
-    
   </div>
-</main>
+
+<script>
+    // ============================================
+    // EMAIL VERIFICATION PROTECTION
+    // ============================================
+    const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
+
+    function isUserAdmin() {
+      const userEmail = sessionStorage.getItem('rcfLibraryEmail');
+      const isAdmin = sessionStorage.getItem('isAdmin');
+      const adminVerified = sessionStorage.getItem('adminVerified');
+      
+      if (!userEmail || !isAdmin || !adminVerified) return false;
+      if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return false;
+      
+      const verifiedTime = parseInt(adminVerified);
+      const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
+      
+      if (hoursSinceVerification > 24) {
+        sessionStorage.removeItem('isAdmin');
+        sessionStorage.removeItem('adminVerified');
+        return false;
+      }
+      
+      return true;
+    }
+
+    /* COMMENT OUT THIS ENTIRE BLOCK FOR TESTING:
+    if (!isUserAdmin()) {
+      alert('⚠️ Access Denied\n\nYou need admin privileges to access this page.\n\nPlease sign in with the admin email:\nemeasoprosper@gmail.com');
+      window.location.href = 'index.html';
+      throw new Error('Unauthorized access blocked');
+    }
+    */
+
+    console.log('✅ Admin verification passed');
+
+    // ============================================
+    // GOOGLE SHEETS URL - YOUR APPS SCRIPT URL
+    // ============================================
+    const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycby-mnUx2zqNFFZx-Nf5D14jtiwGJ-1DfL-tKSsaUGq9-ldwZurC-8F9R2kkBt9UybM9/exec';
+
+    // ============================================
+    // PASSWORD PROTECTION
+    // ============================================
+    const ADMIN_PASSWORD = 'NNO';
+    let attempts = 0;
+    const MAX_ATTEMPTS = 3;
+
+    const passwordOverlay = document.getElementById('passwordOverlay');
+    const passwordInput = document.getElementById('passwordInput');
+    const submitPassword = document.getElementById('submitPassword');
+    const attemptsWarning = document.getElementById('attemptsWarning');
+    const attemptsText = document.getElementById('attemptsText');
+    const adminContainer = document.getElementById('adminContainer');
+
+    function checkPassword() {
+      const enteredPassword = passwordInput.value.trim();
+
+      if (enteredPassword === ADMIN_PASSWORD) {
+        passwordOverlay.classList.add('hidden');
+        adminContainer.classList.add('visible');
+        loadSubscribers();
+      } else {
+        attempts++;
+        const remainingAttempts = MAX_ATTEMPTS - attempts;
+
+        if (remainingAttempts > 0) {
+          attemptsWarning.style.display = 'flex';
+          attemptsText.textContent = `Wrong password! ${remainingAttempts} attempt${remainingAttempts > 1 ? 's' : ''} remaining.`;
+          passwordInput.value = '';
+          passwordInput.focus();
+        } else {
+          attemptsText.textContent = 'Maximum attempts reached. Redirecting...';
+          submitPassword.disabled = true;
+          passwordInput.disabled = true;
           
-
-  </div>
-
-
-
-<!-- DOWNLOAD FULLSCREEN POPUP (shows after a delay) -->
-<div class="download-popup-overlay" id="downloadPopupOverlay" aria-hidden="true"></div>
-<div class="download-popup" id="downloadPopup" role="dialog" aria-modal="true" aria-labelledby="downloadPopupTitle" aria-describedby="downloadPopupDesc">
-  <div class="download-popup-card" role="document">
-    <button class="download-popup-close" id="downloadPopupClose" aria-label="Close download popup">
-      <span class="material-symbols-outlined">close</span>
-    </button>
-
-    <div class="download-hero" aria-hidden="true">
-      <span class="material-symbols-outlined">download</span>
-    </div>
-
-    <div class="download-body">
-      <h3 id="downloadPopupTitle" class="download-popup-title">Download Our App</h3>
-      <p id="downloadPopupDesc" class="download-popup-sub">Get faster access and offline features. Tap the button to download the app or add it to your home screen.</p>
-
-      <div class="download-popup-actions">
-        <button class="download-btn primary" id="downloadNowBtn"><span class="material-symbols-outlined">file_download</span>&nbsp;Download</button>
-        <button class="download-btn ghost" id="downloadLaterBtn">Maybe Later</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-  <!-- JAVASCRIPT -->
-  <script>
-    // ===== SIDE MENU FUNCTIONALITY =====
-    const menuToggle = document.getElementById('menuToggle');
-    const sideMenuOverlay = document.getElementById('sideMenuOverlay');
-    const sideMenu = document.getElementById('sideMenu');
-    const closeMenuBtn = document.getElementById('closeMenuBtn');
-
-    function openMenu() {
-      sideMenuOverlay.classList.add('active');
-      sideMenu.classList.add('active');
-    }
-
-    function closeMenu() {
-      sideMenuOverlay.classList.remove('active');
-      sideMenu.classList.remove('active');
-    }
-
-    if (menuToggle) menuToggle.addEventListener('click', openMenu);
-    if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
-    if (sideMenuOverlay) {
-      sideMenuOverlay.addEventListener('click', (e) => {
-        if (e.target === sideMenuOverlay) closeMenu();
-      });
-    }
-
-    // ===== EXPAND BUTTON FUNCTIONALITY =====
-    const expandBtn = document.getElementById('expandBtn');
-    const navExpandedPanel = document.getElementById('navExpandedPanel');
-    const navDivider = document.getElementById('navDivider');
-
-    if (expandBtn) {
-      expandBtn.addEventListener('click', () => {
-        expandBtn.classList.toggle('expanded');
-        navExpandedPanel.classList.toggle('active');
-        if (navDivider) navDivider.classList.toggle('active');
-      });
-    }
-
-    // ===== TOP NAV AUTO-HIDE ON SCROLL =====
-    const topNav = document.querySelector('.top-nav');
-    let lastScrollTop = 0;
-    let scrollTimeout;
-
-    window.addEventListener('scroll', () => {
-      clearTimeout(scrollTimeout);
-      scrollTimeout = setTimeout(() => {
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-        if (scrollTop > lastScrollTop && scrollTop > 100) {
-          topNav.classList.add('hidden');
-        } else {
-          topNav.classList.remove('hidden');
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 2000);
         }
-        lastScrollTop = scrollTop;
-      }, 10);
+      }
+    }
+
+    submitPassword.addEventListener('click', checkPassword);
+    passwordInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        checkPassword();
+      }
     });
 
-    // ===== PAGE NAVIGATION SYSTEM =====
-    function showPage(pageName) {
-      const mainContainer = document.querySelector('.main-container');
-      const bottomNav = document.querySelector('.bottom-nav-wrapper');
-      
-      if (mainContainer) mainContainer.style.display = 'none';
-      if (bottomNav) {
-        bottomNav.style.display = 'block';
-        bottomNav.style.position = 'fixed';
-        bottomNav.style.zIndex = '100';
-      }
-      
-      document.querySelectorAll('.content-page').forEach(page => {
-        page.classList.remove('active');
-        page.style.display = 'none';
-      });
-      
-      const targetPage = document.getElementById(pageName + 'Page');
-      if (targetPage) {
-        targetPage.classList.add('active');
-        targetPage.style.display = 'block';
-        window.scrollTo(0, 0);
-      }
-      
-      if (navExpandedPanel) navExpandedPanel.classList.remove('active');
-      if (expandBtn) expandBtn.classList.remove('expanded');
-    }
+    // ============================================
+    // LOAD SUBSCRIBERS WITH PAGINATION
+    // ============================================
+    let cachedSubscribers = [];
+    let filteredSubscribers = [];
+    let currentPage = 1;
+    let itemsPerPage = 25;
 
-    function goBackToHome() {
-      const mainContainer = document.querySelector('.main-container');
-      const bottomNav = document.querySelector('.bottom-nav-wrapper');
+    async function loadSubscribers() {
+      const subscriberItems = document.getElementById('subscriberItems');
+      const subscriberCount = document.getElementById('subscriberCount');
       
-      if (mainContainer) mainContainer.style.display = 'flex';
-      if (bottomNav) {
-        bottomNav.style.display = 'block';
-        bottomNav.style.position = 'fixed';
-      }
+      subscriberItems.innerHTML = '<p class="text-primary text-center py-8">📡 Loading subscribers from Google Sheets...</p>';
       
-      document.querySelectorAll('.content-page').forEach(page => {
-        page.classList.remove('active');
-        page.style.display = 'none';
-      });
-      
-      window.scrollTo(0, 0);
-    }
-
-    // ===== DARK MODE TOGGLE - WITH AUTO-SNAP TO SIDES =====
-    const themeToggle = document.getElementById('themeToggle');
-    const themeIcon = themeToggle.querySelector('.material-symbols-outlined');
-
-    // Load saved theme
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    const savedPosition = JSON.parse(localStorage.getItem('themeTogglePosition') || '{"top": 20, "right": 20}');
-    
-    // Apply saved position
-    themeToggle.style.top = savedPosition.top + 'px';
-    if (savedPosition.left !== undefined) {
-      themeToggle.style.left = savedPosition.left + 'px';
-      themeToggle.style.right = 'auto';
-    } else {
-      themeToggle.style.right = savedPosition.right + 'px';
-      themeToggle.style.left = 'auto';
-    }
-    
-    if (savedTheme === 'dark') {
-      document.body.classList.add('dark-mode');
-      themeIcon.textContent = 'light_mode';
-    }
-
-    // Enhanced draggable with better sensitivity
-    let isDragging = false;
-    let hasMoved = false;
-    let startX, startY, startTop, startLeft;
-    let currentX, currentY;
-
-    function startDrag(e) {
-      const touch = e.type === 'touchstart' ? e.touches[0] : e;
-      
-      // Prevent text selection while dragging
-      e.preventDefault();
-      
-      isDragging = true;
-      hasMoved = false;
-      
-      startX = touch.clientX;
-      startY = touch.clientY;
-      
-      const rect = themeToggle.getBoundingClientRect();
-      startTop = rect.top;
-      startLeft = rect.left;
-      
-      currentX = startLeft;
-      currentY = startTop;
-      
-      themeToggle.classList.add('dragging');
-    }
-
-    function doDrag(e) {
-      if (!isDragging) return;
-      
-      e.preventDefault();
-      
-      const touch = e.type === 'touchmove' ? e.touches[0] : e;
-      const deltaX = touch.clientX - startX;
-      const deltaY = touch.clientY - startY;
-      
-      // Check if moved more than 3px (reduced threshold for easier movement)
-      if (Math.abs(deltaX) > 3 || Math.abs(deltaY) > 3) {
-        hasMoved = true;
-      }
-      
-      // Update position in real-time
-      currentX = startLeft + deltaX;
-      currentY = startTop + deltaY;
-      
-      // Keep within viewport bounds with padding
-      currentX = Math.max(10, Math.min(window.innerWidth - 58, currentX));
-      currentY = Math.max(10, Math.min(window.innerHeight - 58, currentY));
-      
-      // Apply position immediately for smooth dragging
-      themeToggle.style.left = currentX + 'px';
-      themeToggle.style.right = 'auto';
-      themeToggle.style.top = currentY + 'px';
-    }
-
-    function stopDrag(e) {
-      if (!isDragging) return;
-      
-      isDragging = false;
-      
-      // Small delay before removing dragging class for visual feedback
-      setTimeout(() => {
-        themeToggle.classList.remove('dragging');
-      }, 150);
-      
-      if (!hasMoved) {
-        // If didn't move, toggle theme
-        toggleTheme();
-      } else {
-        // Auto-snap to nearest side with smooth animation
-        const centerX = currentX + 24; // 24 is half of button width (48px)
-        const screenCenter = window.innerWidth / 2;
+      try {
+        const response = await fetch(GOOGLE_SHEETS_URL);
         
-        let position = {};
-        
-        // Add smooth transition for snap animation
-        themeToggle.style.transition = 'left 0.3s ease, right 0.3s ease';
-        
-        if (centerX < screenCenter) {
-          // Snap to left
-          themeToggle.style.left = '20px';
-          themeToggle.style.right = 'auto';
-          position = { top: currentY, left: 20 };
-        } else {
-          // Snap to right
-          themeToggle.style.right = '20px';
-          themeToggle.style.left = 'auto';
-          position = { top: currentY, right: 20 };
+        if (!response.ok) {
+          throw new Error('Failed to fetch subscribers');
         }
         
-        // Remove transition after snap completes
-        setTimeout(() => {
-          themeToggle.style.transition = 'box-shadow 0.2s ease, transform 0.2s ease';
-        }, 300);
+        const subscribers = await response.json();
+        cachedSubscribers = subscribers;
+        filteredSubscribers = subscribers;
         
-        localStorage.setItem('themeTogglePosition', JSON.stringify(position));
+        console.log(`✅ Loaded ${subscribers.length} subscribers from Google Sheets`);
+        
+        subscriberCount.innerHTML = `<p class="text-primary text-sm font-medium leading-normal">👥 ${subscribers.length} Subscriber${subscribers.length !== 1 ? 's' : ''}</p>`;
+        
+        currentPage = 1;
+        renderSubscribers();
+        
+      } catch (error) {
+        console.error('Error loading subscribers:', error);
+        subscriberItems.innerHTML = '<p class="text-red-600 text-center py-8">❌ Error loading subscribers. Check console.</p>';
+        subscriberCount.innerHTML = '<p class="text-red-600 text-sm font-medium">⚠️ Error loading count</p>';
       }
-      
-      hasMoved = false;
     }
 
-    function toggleTheme() {
-      document.body.classList.toggle('dark-mode');
+    function renderSubscribers() {
+      const subscriberItems = document.getElementById('subscriberItems');
+      const paginationInfo = document.getElementById('paginationInfo');
+      const paginationButtons = document.getElementById('paginationButtons');
       
-      if (document.body.classList.contains('dark-mode')) {
-        themeIcon.textContent = 'light_mode';
-        localStorage.setItem('theme', 'dark');
+      if (filteredSubscribers.length === 0) {
+        subscriberItems.innerHTML = '<p class="text-[#616f89] dark:text-[#aeb7c9] text-center py-8">📭 No subscribers found.</p>';
+        paginationInfo.textContent = '';
+        paginationButtons.innerHTML = '';
+        return;
+      }
+
+      const totalItems = filteredSubscribers.length;
+      const totalPages = itemsPerPage === 'all' ? 1 : Math.ceil(totalItems / itemsPerPage);
+      
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      let displayedSubscribers;
+      if (itemsPerPage === 'all') {
+        displayedSubscribers = filteredSubscribers;
       } else {
-        themeIcon.textContent = 'dark_mode';
-        localStorage.setItem('theme', 'light');
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        displayedSubscribers = filteredSubscribers.slice(startIndex, endIndex);
+      }
+
+      // ✅ FIXED: Better card rendering with proper styling
+      subscriberItems.innerHTML = displayedSubscribers.map((sub, index) => {
+        const globalIndex = itemsPerPage === 'all' ? index : (currentPage - 1) * itemsPerPage + index;
+        
+        // Format dates properly
+        const subscribedDate = sub.subscribedAt ? new Date(sub.subscribedAt).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'short', 
+          day: 'numeric' 
+        }) : 'N/A';
+        
+        const updatedDate = sub.updatedAt ? new Date(sub.updatedAt).toLocaleDateString('en-US', { 
+          year: 'numeric', 
+          month: 'short', 
+          day: 'numeric' 
+        }) : null;
+        
+        return `
+          <div class="flex items-start gap-4 rounded-xl bg-white dark:bg-[#252f3e] p-4 border border-[#dbdfe6] dark:border-[#333d4d] hover:border-primary dark:hover:border-primary transition-all duration-200 hover:shadow-md" style="animation: slideIn 0.3s ease ${index * 0.03}s both;">
+            <!-- Number Badge -->
+            <div class="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+              ${globalIndex + 1}
+            </div>
+            
+            <!-- Content -->
+            <div class="flex-1 min-w-0">
+              <!-- Name -->
+              <p class="text-base font-bold text-[#111318] dark:text-white mb-1 flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg">person</span>
+                ${sub.name}
+              </p>
+              
+              <!-- Email -->
+              <p class="text-sm text-[#616f89] dark:text-[#aeb7c9] mb-3 flex items-center gap-2 break-all">
+                <span class="material-symbols-outlined text-base">mail</span>
+                ${sub.email}
+              </p>
+              
+              <!-- Dates -->
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#616f89] dark:text-[#aeb7c9]">
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">calendar_today</span>
+                  <span>Subscribed: ${subscribedDate}</span>
+                </div>
+                ${updatedDate ? `
+                <div class="flex items-center gap-1.5">
+                  <span class="material-symbols-outlined" style="font-size: 16px;">update</span>
+                  <span>Updated: ${updatedDate}</span>
+                </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Pagination info
+      if (itemsPerPage === 'all') {
+        paginationInfo.textContent = `Showing all ${totalItems} subscribers`;
+      } else {
+        const startIndex = (currentPage - 1) * itemsPerPage + 1;
+        const endIndex = Math.min(currentPage * itemsPerPage, totalItems);
+        paginationInfo.textContent = `Showing ${startIndex}-${endIndex} of ${totalItems}`;
+      }
+
+      // Pagination buttons
+      if (itemsPerPage === 'all' || totalPages <= 1) {
+        paginationButtons.innerHTML = '';
+      } else {
+        let buttonsHTML = '';
+        
+        buttonsHTML += `<button class="px-4 py-2 rounded-lg border border-[#dbdfe6] dark:border-[#333d4d] text-[#111318] dark:text-white hover:bg-primary hover:text-white hover:border-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed" onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+          <span class="flex items-center gap-1">
+            <span class="material-symbols-outlined" style="font-size: 18px;">chevron_left</span>
+            Previous
+          </span>
+        </button>`;
+        
+        const maxButtons = 5;
+        let startPage = Math.max(1, currentPage - Math.floor(maxButtons / 2));
+        let endPage = Math.min(totalPages, startPage + maxButtons - 1);
+        
+        if (endPage - startPage < maxButtons - 1) {
+          startPage = Math.max(1, endPage - maxButtons + 1);
+        }
+        
+        if (startPage > 1) {
+          buttonsHTML += `<button class="px-4 py-2 rounded-lg border border-[#dbdfe6] dark:border-[#333d4d] text-[#111318] dark:text-white hover:bg-primary hover:text-white hover:border-primary transition-colors" onclick="goToPage(1)">1</button>`;
+          if (startPage > 2) {
+            buttonsHTML += `<span class="text-[#616f89] dark:text-[#aeb7c9] px-2">...</span>`;
+          }
+        }
+        
+        for (let i = startPage; i <= endPage; i++) {
+          buttonsHTML += `<button class="px-4 py-2 rounded-lg border transition-colors ${i === currentPage ? 'bg-primary text-white border-primary font-bold' : 'border-[#dbdfe6] dark:border-[#333d4d] text-[#111318] dark:text-white hover:bg-primary hover:text-white hover:border-primary'}" onclick="goToPage(${i})">${i}</button>`;
+        }
+        
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) {
+            buttonsHTML += `<span class="text-[#616f89] dark:text-[#aeb7c9] px-2">...</span>`;
+          }
+          buttonsHTML += `<button class="px-4 py-2 rounded-lg border border-[#dbdfe6] dark:border-[#333d4d] text-[#111318] dark:text-white hover:bg-primary hover:text-white hover:border-primary transition-colors" onclick="goToPage(${totalPages})">${totalPages}</button>`;
+        }
+        
+        buttonsHTML += `<button class="px-4 py-2 rounded-lg border border-[#dbdfe6] dark:border-[#333d4d] text-[#111318] dark:text-white hover:bg-primary hover:text-white hover:border-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed" onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+          <span class="flex items-center gap-1">
+            Next
+            <span class="material-symbols-outlined" style="font-size: 18px;">chevron_right</span>
+          </span>
+        </button>`;
+        
+        paginationButtons.innerHTML = buttonsHTML;
       }
     }
 
-    // Event listeners for both mouse and touch
-    themeToggle.addEventListener('mousedown', startDrag);
-    themeToggle.addEventListener('touchstart', startDrag, { passive: false });
-    
-    document.addEventListener('mousemove', doDrag);
-    document.addEventListener('touchmove', doDrag, { passive: false });
-    
-    document.addEventListener('mouseup', stopDrag);
-    document.addEventListener('touchend', stopDrag);
-    document.addEventListener('touchcancel', stopDrag);
+    function goToPage(page) {
+      currentPage = page;
+      renderSubscribers();
+      document.getElementById('subscriberItemsContainer').scrollTop = 0;
+    }
 
-    // ===== COPY ACCOUNT NUMBER FUNCTIONALITY =====
-    function copyAccountNumber(accountId, button) {
-      const accountElement = document.getElementById(accountId);
-      const accountNumber = accountElement.textContent;
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchBox = document.getElementById('searchBox');
+      const perPageSelect = document.getElementById('perPageSelect');
       
-      // Copy to clipboard
-      navigator.clipboard.writeText(accountNumber).then(() => {
-        // Change button text and style
-        const buttonText = button.querySelector('span');
-        const originalText = buttonText.textContent;
+      searchBox.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase().trim();
         
-        buttonText.textContent = 'Copied!';
-        button.classList.add('copied');
-        
-        // Reset after 2 seconds
-        setTimeout(() => {
-          buttonText.textContent = originalText;
-          button.classList.remove('copied');
-        }, 2000);
-      }).catch(err => {
-        console.error('Failed to copy:', err);
-        alert('Failed to copy account number');
-      });
-    }
-
-// ===== TESTIMONIALS WITH GOOGLE SHEETS BACKEND =====
-let allTestimonials = [];
-let displayedCount = 0;
-let isShowingAll = false;
-const TESTIMONIALS_PER_PAGE = 5;
-const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzyXiR7q50JIVvzEAWt3cbf8qONf-jItKi_9XNjYW0OrNuugrxxZyWR3OLC0CkC8fnk/exec';
-
-function loadTestimonials() {
-  const loading = document.getElementById('loadingTestimonials');
-  const noTestimonials = document.getElementById('noTestimonials');
+        if (searchTerm === '') {
+          filteredSubscribers = cachedSubscribers;
+          } else {
+filteredSubscribers = cachedSubscribers.filter(sub =>
+sub.name.toLowerCase().includes(searchTerm) ||
+sub.email.toLowerCase().includes(searchTerm)
+);
+}
+    currentPage = 1;
+    renderSubscribers();
+  });
   
-  if (loading) loading.style.display = 'flex';
-  
-  fetch(GOOGLE_SCRIPT_URL)
-    .then(response => response.json())
-    .then(data => {
-      allTestimonials = Array.isArray(data) ? data : [];
-      displayedCount = 0;
-      isShowingAll = false;
-      if (loading) loading.style.display = 'none';
-      displayTestimonials();
-    })
-    .catch(error => {
-      console.error('Error loading testimonials:', error);
-      if (loading) {
-        loading.innerHTML = '<p style="color: #e74c3c;">Failed to load testimonials. Retrying...</p>';
-      }
-      setTimeout(loadTestimonials, 3000);
-    });
+  perPageSelect.addEventListener('change', (e) => {
+    itemsPerPage = e.target.value === 'all' ? 'all' : parseInt(e.target.value);
+    currentPage = 1;
+    renderSubscribers();
+  });
+});
+
+// ============================================
+// SEND NOTIFICATIONS VIA GOOGLE APPS SCRIPT
+// ============================================
+const notifyForm = document.getElementById('notifyForm');
+const notifyBtn = document.getElementById('notifyBtn');
+const notifyMessage = document.getElementById('notifyMessage');
+
+function showMessage(message, type) {
+  notifyMessage.textContent = message;
+  notifyMessage.className = `message rounded-lg p-4 text-center font-semibold mb-4 ${type === 'success' ? 'bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400 border border-green-300 dark:border-green-700' : 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 border border-red-300 dark:border-red-700'} show`;
+  setTimeout(() => {
+    notifyMessage.classList.remove('show');
+  }, 8000);
 }
 
-function displayTestimonials(showMore = false) {
-  const list = document.getElementById('testimonialsList');
-  const noTestimonials = document.getElementById('noTestimonials');
-  const showMoreBtn = document.getElementById('showMoreBtn');
-  
-  if (!list) return;
-  
-  // Handle empty state
-  if (allTestimonials.length === 0) {
-    if (noTestimonials) noTestimonials.style.display = 'flex';
-    if (showMoreBtn) showMoreBtn.style.display = 'none';
+notifyForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const title = document.getElementById('notifyTitle').value.trim();
+  const body = document.getElementById('notifyBody').value.trim();
+  const link = document.getElementById('notifyLink').value.trim() || 'https://rcfmouaulibrary.netlify.app/';
+
+  if (!title || !body) {
+    showMessage('⚠️ Please fill in title and message!', 'error');
     return;
   }
-  
-  if (noTestimonials) noTestimonials.style.display = 'none';
-  
-  // Clear list if starting fresh
-  if (!showMore) {
-    list.innerHTML = '';
-    displayedCount = 0;
-  }
-  
-  // Calculate how many to show
-  const endIndex = Math.min(displayedCount + TESTIMONIALS_PER_PAGE, allTestimonials.length);
-  
-  // Add new testimonials
-  for (let i = displayedCount; i < endIndex; i++) {
-    const testimonial = allTestimonials[i];
-    const card = document.createElement('div');
-    card.className = 'testimonial-card visible';
+
+  notifyBtn.disabled = true;
+  notifyBtn.innerHTML = '<span class="truncate">📤 Sending notifications...</span>';
+
+  try {
+    console.log('📢 Starting notification process...');
+    console.log('Title:', title);
+    console.log('Body:', body);
+    console.log('Link:', link);
+
+    const url = `${GOOGLE_SHEETS_URL}?action=sendNotification&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}&link=${encodeURIComponent(link)}`;
     
-    const cleanName = testimonial.name.toLowerCase().replace(/\s+/g, '');
-    const timeText = formatTimeAgo(testimonial.timestamp);
-    
-    card.innerHTML = `
-      <div class="testimonial-header">
-        <h3 class="testimonial-author">@${escapeHtml(cleanName)}</h3>
-        <span class="testimonial-time" data-timestamp="${testimonial.timestamp}">${timeText}</span>
-      </div>
-      <p class="testimonial-text">${escapeHtml(testimonial.comment)}</p>
-    `;
-    
-    list.appendChild(card);
-  }
-  
-  displayedCount = endIndex;
-  
-  // Update Show More/Less button
-  if (showMoreBtn) {
-    const showMoreText = document.getElementById('showMoreText');
-    
-    if (displayedCount >= allTestimonials.length) {
-      // All testimonials shown - show "Show Less" button
-      isShowingAll = true;
-      showMoreBtn.style.display = 'block';
-      showMoreBtn.classList.remove('hidden');
-      showMoreText.textContent = 'Show Less';
-    } else if (allTestimonials.length > TESTIMONIALS_PER_PAGE) {
-      // More testimonials available - show "Show More" button
-      isShowingAll = false;
-      showMoreBtn.style.display = 'block';
-      showMoreBtn.classList.remove('hidden');
-      const remaining = allTestimonials.length - displayedCount;
-      showMoreText.textContent = `Show More (${Math.min(remaining, TESTIMONIALS_PER_PAGE)} more)`;
-    } else {
-      // Only initial batch exists - hide button
-      showMoreBtn.style.display = 'none';
-      showMoreBtn.classList.add('hidden');
+    const response = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'Accept': 'application/json'
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
     }
-  }
-}
 
-function formatTimeAgo(dateString) {
-  const now = new Date();
-  const date = new Date(dateString);
-  const seconds = Math.floor((now - date) / 1000);
-
-  if (seconds < 60) return 'Just now';
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  if (days < 30) return `${Math.floor(days / 7)}w ago`;
-  if (days < 365) return `${Math.floor(days / 30)}mo ago`;
-  return `${Math.floor(days / 365)}y ago`;
-}
-
-function escapeHtml(text) {
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-// Show More/Less Button Click Handler
-const showMoreBtn = document.getElementById('showMoreBtn');
-if (showMoreBtn) {
-  showMoreBtn.addEventListener('click', () => {
-    if (isShowingAll) {
-      // Collapse back to initial view
-      displayedCount = 0;
-      isShowingAll = false;
-      displayTestimonials(false);
-      // Scroll to top of testimonials
-      document.getElementById('testimonialsPage').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      // Show more testimonials
-      displayTestimonials(true);
-    }
-  });
-}
-
-// Update timestamps every minute
-setInterval(() => {
-  document.querySelectorAll('[data-timestamp]').forEach(el => {
-    const timestamp = el.getAttribute('data-timestamp');
-    el.textContent = formatTimeAgo(timestamp);
-  });
-}, 60000);
-
-// Handle form submission
-const testimonialForm = document.getElementById('testimonialForm');
-if (testimonialForm) {
-  testimonialForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+    const result = await response.json();
     
-    const name = document.getElementById('testimonial-name').value.trim();
-    const text = document.getElementById('testimonial-text').value.trim();
-    const submitBtn = testimonialForm.querySelector('.testimonial-submit-btn');
-    
-    if (!name || !text) {
-      alert('⚠️ Please fill in all fields');
-      return;
-    }
-    
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Submitting...';
-    
-    try {
-      const response = await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        body: JSON.stringify({ name: name, comment: text })
-      });
+    console.log('📊 Notification Results:', result);
+
+    if (result.success) {
+      let successMsg = '✅ Notifications sent successfully!\n\n';
       
-      const result = await response.json();
+      if (result.emailSuccess > 0) {
+        successMsg += `📧 Emails: ${result.emailSuccess} sent`;
+        if (result.emailFail > 0) {
+          successMsg += `, ${result.emailFail} failed`;
+        }
+        successMsg += '\n';
+      }
       
-      if (result.success) {
-        alert('✅ Thank you! Your testimonial has been submitted.');
-        testimonialForm.reset();
-        document.getElementById('charCount').textContent = '0';
-        await loadTestimonials(); // Reload from beginning
-      } else {
-        throw new Error(result.error || 'Submission failed');
-      }
-    } catch (error) {
-      console.error('Error submitting testimonial:', error);
-      alert('❌ Failed to submit. Please try again.');
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit Testimonial';
-    }
-  });
-}
-
-// Character counter
-const testimonialTextarea = document.getElementById('testimonial-text');
-const charCountDisplay = document.getElementById('charCount');
-
-if (testimonialTextarea && charCountDisplay) {
-  testimonialTextarea.addEventListener('input', () => {
-    charCountDisplay.textContent = testimonialTextarea.value.length;
-  });
-}
-// Load testimonials when page is shown
-document.addEventListener('DOMContentLoaded', loadTestimonials);
-
-// Also reload when testimonials page is opened
-const originalShowPage = window.showPage;
-if (originalShowPage) {
-  window.showPage = function(pageName) {
-    originalShowPage(pageName);
-    if (pageName === 'testimonials') {
-      setTimeout(loadTestimonials, 100);
-    }
-  };
-}
-
-
-// ===== 10. DIRECTIONS ===== 
-function openDirections() {
-  // ✅ UPDATED COORDINATES
-  const destination = "5.477602820270632,7.543991706866725";
-  const label = "RCF MOUAU Chapter, ETF Hall, Umudike";
-  const userAgent = navigator.userAgent.toLowerCase();
-  
-  if (/android/.test(userAgent)) {
-    window.location.href = `geo:0,0?q=${destination}(${encodeURIComponent(label)})`;
-    setTimeout(() => {
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
-    }, 1000);
-  } else if (/iphone|ipad|ipod/.test(userAgent)) {
-    window.location.href = `maps://maps.apple.com/?daddr=${destination}&q=${encodeURIComponent(label)}`;
-    setTimeout(() => {
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
-    }, 1000);
-  } else {
-    window.open(`https://www.google.com/maps/dir/?api=1&destination=${destination}`, '_blank');
-  }
-}
-
-// ===== ADD THIS NEW FUNCTION (Map Interaction) =====
-function activateMap() {
-  const staticImage = document.getElementById('staticMapImage');
-  const interactiveMap = document.getElementById('interactiveMap');
-  const overlay = document.getElementById('mapOverlay');
-  
-  if (staticImage && interactiveMap && overlay) {
-    // Hide static image and overlay
-    staticImage.style.display = 'none';
-    overlay.style.display = 'none';
-    
-    // Show interactive map
-    interactiveMap.style.display = 'block';
-  }
-}
-
-// Optional: Reset to static view when clicking outside map
-document.addEventListener('click', (e) => {
-  const mapContainer = document.querySelector('.location-map-container');
-  if (mapContainer && !mapContainer.contains(e.target)) {
-    const staticImage = document.getElementById('staticMapImage');
-    const interactiveMap = document.getElementById('interactiveMap');
-    const overlay = document.getElementById('mapOverlay');
-    
-    if (staticImage && interactiveMap && overlay) {
-      staticImage.style.display = 'block';
-      overlay.style.display = 'flex';
-      interactiveMap.style.display = 'none';
-    }
-  }
-});
-
-// ===== ADD THIS TO NEW INDEX.HTML (After line 1400) =====
-
-// ===== 1. CONTACT FORM WITH EMAILJS =====
-const contactForm = document.getElementById("contactForm");
-const notSignedInFields = document.getElementById("notSignedInFields");
-const signedInInfo = document.getElementById("signedInInfo");
-
-function updateContactForm() {
-  const userName = sessionStorage.getItem("rcfLibraryUser");
-  const userEmail = sessionStorage.getItem("rcfLibraryEmail");
-  const privacyCheckbox = document.getElementById("privacy");
-
-  if (userName && userEmail) {
-    notSignedInFields.style.display = "none";
-    signedInInfo.style.display = "block";
-    document.getElementById("signedInName").textContent = "Name: " + userName;
-    document.getElementById("signedInEmail").textContent = "Email: " + userEmail;
-
-    document.getElementById("firstName").value = userName.split(" ")[0] || userName;
-    document.getElementById("lastName").value = userName.split(" ").slice(1).join(" ") || "";
-    document.getElementById("email").value = userEmail;
-
-    document.getElementById("firstName").required = false;
-    document.getElementById("lastName").required = false;
-    document.getElementById("email").required = false;
-  } else {
-    notSignedInFields.style.display = "block";
-    signedInInfo.style.display = "none";
-    document.getElementById("firstName").required = true;
-    document.getElementById("lastName").required = true;
-    document.getElementById("email").required = true;
-  }
-}
-
-if (contactForm) {
-  contactForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-
-    const privacyCheck = document.getElementById("privacy");
-    if (!privacyCheck.checked) {
-      alert("⚠️ You must agree to the Privacy Policy before sending.");
-      return;
-    }
-
-    const firstName = document.getElementById("firstName").value.trim();
-    const lastName = document.getElementById("lastName").value.trim();
-    const email = document.getElementById("email").value.trim();
-    const countryCode = document.getElementById("countrySelect").value;
-    const phone = document.getElementById("phone").value.trim();
-    const message = document.getElementById("message").value.trim();
-
-    if (!phone || !message) {
-      alert("⚠️ Please fill in all required fields.");
-      return;
-    }
-
-    const fullPhone = countryCode + phone;
-    const fullName = firstName && lastName ? firstName + " " + lastName : firstName || lastName;
-
-    const templateParams = {
-      to_email: "emeasoprosper@gmail.com", // ✅ Your admin email
-      from_name: fullName,
-      from_email: email,
-      phone: fullPhone,
-      message: message
-    };
-
-    emailjs.send("service_8dt2e69", "template_t60uhhe", templateParams)
-      .then((response) => {
-        alert("✅ Message sent successfully! We'll get back to you soon.");
-        contactForm.reset();
-        updateContactForm();
-      })
-      .catch((error) => {
-        console.error("Error sending email:", error);
-        alert("❌ Error sending message. Please try again later.");
-      });
-  });
-}
-
-// Initialize contact form on page load
-window.addEventListener('DOMContentLoaded', updateContactForm);
-
-
-// ===== 2. ADMIN VERIFICATION SYSTEM (Optional) =====
-const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
-
-function isUserAdmin() {
-  const userEmail = sessionStorage.getItem('rcfLibraryEmail');
-  const isAdmin = sessionStorage.getItem('isAdmin');
-  const adminVerified = sessionStorage.getItem('adminVerified');
-  
-  if (!userEmail || !isAdmin || !adminVerified) {
-    return false;
-  }
-  
-  if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-    return false;
-  }
-  
-  const verifiedTime = parseInt(adminVerified);
-  const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
-  
-  if (hoursSinceVerification > 24) {
-    sessionStorage.removeItem('isAdmin');
-    sessionStorage.removeItem('adminVerified');
-    return false;
-  }
-  
-  return true;
-}
-
-function updateNavbarForAdmin() {
-  const navExpandedPanel = document.getElementById('navExpandedPanel');
-  if (!navExpandedPanel) return;
-  
-  let adminLink = navExpandedPanel.querySelector('a[href="Admin.html"]');
-  
-  if (isUserAdmin()) {
-    if (!adminLink) {
-      const newLink = document.createElement('a');
-      newLink.href = 'Admin.html';
-      newLink.className = 'nav-link';
-      newLink.innerHTML = `
-        <span class="material-symbols-outlined nav-icon">admin_panel_settings</span>
-        <span class="nav-text">Admin Panel</span>
-      `;
-      navExpandedPanel.appendChild(newLink);
-    }
-  } else {
-    if (adminLink) {
-      adminLink.remove();
-    }
-  }
-}
-
-// Make functions globally accessible
-window.isUserAdmin = isUserAdmin;
-window.updateNavbarForAdmin = updateNavbarForAdmin;
-
-
-// ===== PWA INSTALL FUNCTIONALITY - COMPLETE =====
-let deferredPrompt = null;
-const pwaPopup = document.getElementById('pwaInstallPopup');
-const pwaOverlay = document.getElementById('pwaPopupOverlay');
-const pwaInstallBtn = document.getElementById('pwaInstallBtn');
-const pwaLaterBtn = document.getElementById('pwaLaterBtn');
-const pwaCloseBtn = document.getElementById('pwaPopupClose');
-
-// Check if user previously dismissed the popup
-function shouldShowInstallPopup() {
-  const lastDismissed = localStorage.getItem('pwaPopupDismissed');
-  if (!lastDismissed) return true;
-  
-  const daysSinceDismissed = (Date.now() - parseInt(lastDismissed)) / (1000 * 60 * 60 * 24);
-  return daysSinceDismissed > 7; // Show again after 7 days
-}
-
-// Show popup
-function showInstallPopup() {
-  if (pwaPopup && pwaOverlay && deferredPrompt && shouldShowInstallPopup()) {
-    setTimeout(() => {
-      pwaOverlay.classList.add('show');
-      pwaPopup.classList.add('show');
-      console.log('📥 Install popup shown');
-    }, 3000); // Show 3 seconds after page load
-  }
-}
-
-// Hide popup
-function hideInstallPopup() {
-  if (pwaPopup && pwaOverlay) {
-    pwaOverlay.classList.remove('show');
-    pwaPopup.classList.remove('show');
-  }
-}
-
-// Listen for beforeinstallprompt event
-window.addEventListener('beforeinstallprompt', (e) => {
-  console.log('📥 PWA ready to install');
-  e.preventDefault();
-  deferredPrompt = e;
-  showInstallPopup();
-});
-
-// Install button click
-if (pwaInstallBtn) {
-  pwaInstallBtn.addEventListener('click', async () => {
-    if (!deferredPrompt) {
-      alert('⚠️ Installation is not available on this device/browser.');
-      return;
-    }
-
-    // Show native install prompt
-    deferredPrompt.prompt();
-    
-    // Wait for user choice
-    const { outcome } = await deferredPrompt.userChoice;
-    console.log(`User response: ${outcome}`);
-    
-    if (outcome === 'accepted') {
-      console.log('✅ User accepted the install prompt');
-    } else {
-      console.log('❌ User dismissed the install prompt');
-    }
-    
-    deferredPrompt = null;
-    hideInstallPopup();
-  });
-}
-
-// Later button click
-if (pwaLaterBtn) {
-  pwaLaterBtn.addEventListener('click', () => {
-    localStorage.setItem('pwaPopupDismissed', Date.now().toString());
-    hideInstallPopup();
-  });
-}
-
-// Close button click
-if (pwaCloseBtn) {
-  pwaCloseBtn.addEventListener('click', () => {
-    localStorage.setItem('pwaPopupDismissed', Date.now().toString());
-    hideInstallPopup();
-  });
-}
-
-// Close on overlay click
-if (pwaOverlay) {
-  pwaOverlay.addEventListener('click', () => {
-    localStorage.setItem('pwaPopupDismissed', Date.now().toString());
-    hideInstallPopup();
-  });
-}
-
-// Listen for successful installation
-window.addEventListener('appinstalled', () => {
-  console.log('✅ PWA installed successfully');
-  hideInstallPopup();
-  localStorage.setItem('pwaInstalled', 'true');
-  
-  // Optional: Show success message
-  alert('✅ App installed successfully! You can now access it from your home screen.');
-});
-
-// Check if already installed
-if (localStorage.getItem('pwaInstalled') === 'true') {
-  console.log('✅ PWA already installed');
-  // Don't show popup if already installed
-  if (pwaPopup) pwaPopup.style.display = 'none';
-}
-
-// Manual install trigger (you can add this to a button anywhere)
-window.triggerPWAInstall = function() {
-  if (deferredPrompt) {
-    showInstallPopup();
-  } else {
-    alert('⚠️ Installation is not available. The app may already be installed or your browser does not support installation.');
-  }
-};
-
-// ===== DOWNLOAD FULLSCREEN POPUP (DELAYED SHOW, ANIMATED) =====
-  (function() {
-  // Download popup: show every page load until the user actually installs the app
-  // We intentionally do NOT persist a ‘dismissed’ flag so the popup returns on each load
-  // until `localStorage.pwaInstalled === 'true'` is set by the appinstalled handler.
-  const downloadOverlay = document.getElementById('downloadPopupOverlay');
-  const downloadPopup = document.getElementById('downloadPopup');
-  const downloadClose = document.getElementById('downloadPopupClose');
-  const downloadNowBtn = document.getElementById('downloadNowBtn');
-  const downloadLaterBtn = document.getElementById('downloadLaterBtn');
-
-  function showDownloadPopup() {
-    if (!downloadPopup || !downloadOverlay) return;
-    downloadOverlay.classList.add('show');
-    requestAnimationFrame(() => downloadPopup.classList.add('show'));
-    console.log('📥 Download popup shown (until installed)');
-  }
-
-  function hideDownloadPopup() {
-    if (!downloadPopup || !downloadOverlay) return;
-    downloadPopup.classList.add('hide');
-    downloadOverlay.classList.remove('show');
-    setTimeout(() => downloadPopup.classList.remove('show', 'hide'), 320);
-  }
-
-  // click handlers - allow temporary dismiss, but do not persist dismissal
-  if (downloadClose) downloadClose.addEventListener('click', () => hideDownloadPopup());
-  if (downloadLaterBtn) downloadLaterBtn.addEventListener('click', () => hideDownloadPopup());
-  if (downloadOverlay) downloadOverlay.addEventListener('click', () => hideDownloadPopup());
-
-  if (downloadNowBtn) downloadNowBtn.addEventListener('click', () => {
-    if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(choice => {
-        console.log('Download prompt result:', choice.outcome);
-      }).catch(() => {});
-      hideDownloadPopup();
-    } else if (window.triggerPWAInstall) {
-      window.triggerPWAInstall();
-      hideDownloadPopup();
-    } else {
-      // fallback: open an info page
-      window.open('https://example.com/download', '_blank');
-      hideDownloadPopup();
-    }
-  });
-
-  // Keyboard dismissal: Escape or letter 'x' / 'X'
-  document.addEventListener('keydown', (e) => {
-    if (!downloadPopup) return;
-    const isVisible = downloadPopup.classList.contains('show');
-    if (!isVisible) return;
-    if (e.key === 'Escape' || e.key === 'x' || e.key === 'X') {
-      hideDownloadPopup();
-    }
-  });
-
-  // Show popup after full load + 5s, unless already installed
-  function scheduleDownloadPopup() {
-    if (localStorage.getItem('pwaInstalled') === 'true') return; // stop showing once installed
-
-    const start = () => setTimeout(() => {
-      if (localStorage.getItem('pwaInstalled') !== 'true') showDownloadPopup();
-    }, 5000);
-
-    if (document.readyState === 'complete') start();
-    else window.addEventListener('load', start, { once: true });
-  }
-
-  scheduleDownloadPopup();
-
-})();
-
-
-// ===== 4. SERVICE WORKER REGISTRATION (Optional PWA) =====
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js')
-      .then((registration) => {
-        console.log('✅ Service Worker registered');
-      })
-      .catch((error) => {
-        console.error('❌ Service Worker registration failed:', error);
-      });
-  });
-}
-
-
-// ===== 5. SIGN-IN CHECK (If you want sign-in required) =====
-// CURRENTLY DISABLED - Remove comments below to enable
-
-/*
-function checkSignInBeforeAccess() {
-  const isPWA = window.matchMedia('(display-mode: standalone)').matches || 
-                window.navigator.standalone === true;
-  
-  const storageType = isPWA ? localStorage : sessionStorage;
-  const userSession = storageType.getItem("rcfLibraryUser");
-  
-  if (!userSession) {
-    alert("⚠️ Please sign in to access library materials");
-    window.location.href = "SignIn.html";
-    return false;
-  }
-  
-  return true;
-}
-
-// Apply to library links
-document.querySelectorAll(".library-card").forEach(card => {
-  card.addEventListener("click", (e) => {
-    if (!checkSignInBeforeAccess()) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-  });
-});
-*/
-
-
-// ===== 6. SCROLL REVEAL ANIMATIONS (Optional) =====
-function revealOnScroll() {
-  const reveals = document.querySelectorAll(".reveal");
-  const windowHeight = window.innerHeight;
-  const revealPoint = 100;
-
-  reveals.forEach((reveal) => {
-    const revealTop = reveal.getBoundingClientRect().top;
-    if (revealTop < windowHeight - revealPoint) {
-      reveal.classList.add("active");
-    }
-  });
-}
-
-document.addEventListener("scroll", revealOnScroll);
-window.addEventListener("load", revealOnScroll);
-
-
-console.log('✅ All systems loaded successfully');
-
-  </script>
-
-  </script>
-
-
-
-
-
-
-   
-
-
-  <script>
-    // Safe per-page init functions and security helpers
-    (function(){
-      function noop(){}
-      // simple app-ready flag; components may set this once their resources are loaded
-      window.appReady = window.appReady || false;
-
-      // Basic signed-in helper; your real auth should set `rcfLibraryUser` securely from server
-      function isSignedIn(){
-        return !!(sessionStorage.getItem('rcfLibraryUser') || localStorage.getItem('rcfLibraryUser'));
-      }
-
-
-
-      // Upload pages: block real uploads until configured with a secure endpoint
-      function bindUploadGuards(rootId){
-        const root = document.getElementById(rootId);
-        if(!root) return;
-        const forms = root.querySelectorAll('form');
-        forms.forEach(f=>{
-          f.addEventListener('submit', ev=>{
-            ev.preventDefault();
-            if(!isSignedIn()){
-              alert('Please sign in to continue.');
-              location.hash = '#/SignIn';
-              return;
-            }
-            if(!window.appReady){
-              alert('App is not ready. Please wait a moment and try again.');
-              return;
-            }
-            // default blocked behavior — owner must replace with secure server endpoint
-            alert('Uploads are disabled: configure a secure server-side upload endpoint before enabling.');
-          });
-        });
-      }
-
-     
-
-
-      // Home init: wire auth buttons and mark app ready when Home is initialized
-      window.initHome = window.initHome || function(){
-        try{
-          // wire sign-in/register buttons to SPA routes (override any existing onclick)
-          document.querySelectorAll('.btn-signin').forEach(b=>{ b.onclick = function(e){ e.preventDefault(); location.hash = '#/SignIn'; }; });
-          document.querySelectorAll('.btn-register').forEach(b=>{ b.onclick = function(e){ e.preventDefault(); location.hash = '#/Registration'; }; });
-
-          // ensure main container is visible
-          const mainContainer = document.querySelector('.main-container');
-          if(mainContainer) mainContainer.style.display = 'flex';
-
-          // small delay for paint, then mark app ready
-          setTimeout(()=>{ try{ window.markAppReady(); }catch(e){} }, 250);
-        }catch(err){ console.error('initHome error', err); try{ window.markAppReady(); }catch(e){} }
-      };
-
-      // Expose helpers for debugging
-      window.__securityHelpers = { isSignedIn, bindUploadGuards };
-    })();
-  </script>
-
-  <script>
-    // Loader control: show until Home signals ready via `window.markAppReady()`
-    (function(){
-      const loader = document.getElementById('app-loader');
-      if(!loader) return;
-
-      function showLoader(){
-        loader.style.display = 'flex';
-        loader.setAttribute('aria-hidden','false');
-      }
-
-      function hideLoader(){
-        if(!loader) return;
-        loader.setAttribute('aria-hidden','true');
-        loader.classList.add('app-loader-hidden');
-        setTimeout(()=>{ try{ loader.remove(); }catch(e){} }, 600);
-      }
-
-      // Export markAppReady for page-specific inits to call when home is fully initialized
-      window.markAppReady = function(){
-        window.appReady = true;
-        hideLoader();
-      };
-
-      // Auto-detect Home assets (images + fonts). When they finish, mark app ready.
-      function waitForHomeAssets(){
-        try{
-          const main = document.querySelector('.main-container');
-          if(!main) return;
-          const imgs = Array.from(main.querySelectorAll('img'));
-          const pending = imgs.filter(i=>!i.complete);
-          const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-
-          function done(){
-            if(!window.appReady){
-              // small delay for any UI paint
-              setTimeout(()=>{ if(!window.appReady) window.markAppReady(); }, 150);
-            }
-          }
-
-          if(pending.length === 0){
-            fontsReady.then(done).catch(done);
-            return;
-          }
-
-          let remaining = pending.length;
-          pending.forEach(img => {
-            img.addEventListener('load', ()=>{ if(--remaining <= 0) fontsReady.then(done).catch(done); });
-            img.addEventListener('error', ()=>{ if(--remaining <= 0) fontsReady.then(done).catch(done); });
-          });
-        }catch(e){
-          // ignore
+      if (result.pushSuccess > 0) {
+        successMsg += `📱 Push: ${result.pushSuccess} delivered`;
+        if (result.pushFail > 0) {
+          successMsg += `, ${result.pushFail} failed`;
         }
+        successMsg += '\n';
       }
+      
+      successMsg += `\n👥 Total Subscribers: ${result.totalSubscribers}`;
+      successMsg += `\n📱 Total Devices: ${result.totalTokens}`;
 
-      document.addEventListener('DOMContentLoaded', waitForHomeAssets);
+      showMessage(successMsg, 'success');
+      
+      notifyForm.reset();
+    } else {
+      throw new Error(result.error || 'Failed to send notifications');
+    }
+  } catch (error) {
+    console.error('❌ Error sending notifications:', error);
+    showMessage('❌ Failed to send notifications: ' + error.message, 'error');
+  } finally {
+    notifyBtn.disabled = false;
+    notifyBtn.innerHTML = '<span class="truncate">📤 Send Notification to All Subscribers</span>';
+  }
+});
 
-      // If Home doesn't explicitly call markAppReady, provide a robust fallback:
-      // hide loader after `load` + fonts ready (but keep for a short grace to allow Home init)
-      function fallbackHide(){
-        if(window.appReady) return;
-        // show a gentle message and allow user to dismiss after timeout
-        const sub = loader.querySelector('.app-loader-sub');
-        if(sub) sub.textContent = 'Finalizing UI… if this takes too long, try refreshing.';
-        // add manual continue button if not present
-        if(!loader.querySelector('.app-loader-continue')){
-          const btn = document.createElement('button');
-          btn.className = 'app-loader-continue';
-          btn.textContent = 'Continue to site';
-          btn.onclick = function(){ window.markAppReady(); };
-          loader.querySelector('.app-loader-inner').appendChild(btn);
-        }
-      }
-
-      window.addEventListener('load', ()=>{
-        // wait for fonts to settle where supported
-        const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-        fontsReady.then(()=>{
-          // allow Home init a small window to call markAppReady
-          setTimeout(()=>{
-            if(!window.appReady) fallbackHide();
-          }, 3000);
-        }).catch(()=>{
-          setTimeout(fallbackHide, 4000);
-        });
-      });
-
-      // Also hide if a dev explicitly calls markAppReady earlier
-      if(window.appReady) hideLoader();
-    })();
-  </script>
+console.log('✅ Admin panel loaded successfully - Notification system initialized');
 </script>
-
-  <script>
-    // Universal download helper (supports Google Drive file IDs and direct URLs)
-    (function(){
-      function extractDriveId(url){
-        if(!url || typeof url !== 'string') return null;
-        // patterns: /d/FILEID, id=FILEID, open?id=FILEID
-        const m1 = url.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
-        if(m1) return m1[1];
-        const m2 = url.match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
-        if(m2) return m2[1];
-        const m3 = url.match(/open\?id=([a-zA-Z0-9_-]{10,})/);
-        if(m3) return m3[1];
-        return null;
-      }
-
-      async function fetchWithTimeout(url, opts={}, timeout=20000){
-        const ac = new AbortController();
-        const id = setTimeout(()=> ac.abort(), timeout);
-        try{ const res = await fetch(url, Object.assign({}, opts, { signal: ac.signal })); clearTimeout(id); return res; } catch(e){ clearTimeout(id); throw e; }
-      }
-
-      async function downloadFile(urlOrId, filename='file', btn){
-        // set button loading state
-        let origHTML;
-        try{
-          if(btn){ btn.disabled = true; origHTML = btn.innerHTML; btn.innerHTML = '<span class="material-symbols-outlined" style="animation:app-spin 1s linear infinite">refresh</span> Downloading...'; }
-
-          let url = urlOrId;
-          const id = extractDriveId(urlOrId);
-          if(id){ url = `https://drive.google.com/uc?export=download&id=${id}`; }
-
-          try{
-            const res = await fetchWithTimeout(url, { mode: 'cors' }, 20000);
-            if(!res.ok) throw new Error('Network response not ok');
-            const cType = res.headers.get('content-type') || '';
-            if(cType.includes('text/html')) throw new Error('HTML response (likely CORS/consent page)');
-            const blob = await res.blob();
-            const blobUrl = URL.createObjectURL(blob);
-            const isIos = /iP(hone|od|ad)/.test(navigator.userAgent) && !window.MSStream;
-            if(isIos){ window.open(blobUrl, '_blank'); }
-            else {
-              const a = document.createElement('a'); a.href = blobUrl; a.download = filename || 'download'; document.body.appendChild(a); a.click(); a.remove();
-            }
-            setTimeout(()=> URL.revokeObjectURL(blobUrl), 60*1000);
-            return;
-          }catch(err){
-            // fallback: open the URL in a new tab (user can save from Drive viewer)
-            console.warn('Direct fetch failed, falling back to opening URL', err);
-            try{ window.open(url, '_blank'); return; } catch(e){ console.error(e); }
-          }
-        }catch(finalErr){ console.error('Download helper error', finalErr); alert('Download failed. Try opening the file link.'); }
-        finally{ if(btn){ btn.disabled = false; btn.innerHTML = origHTML || 'Download'; } }
-      }
-
-      // Expose globally
-      window.downloadFile = downloadFile;
-
-      // Delegated capture handler: intercept clicks on elements that seem to trigger downloads
-      document.addEventListener('click', function(e){
-        try{
-          const el = e.target.closest('button, a');
-          if(!el) return;
-          const url = el.dataset?.url || el.getAttribute('data-pdfurl') || el.getAttribute('href');
-          if(!url) return;
-          const cls = (el.className||'');
-          const isDownload = cls.includes('download') || cls.includes('Download') || el.id === 'libModalDownloadBtn' || cls.includes('pq-btn-download') || cls.includes('download-btn') || el.dataset?.download === '1';
-          if(!isDownload) return;
-          e.preventDefault(); e.stopPropagation();
-          downloadFile(url, el.dataset?.title || el.getAttribute('data-title') || 'download', el);
-        }catch(err){ /* ignore */ }
-      }, true);
-    })();
-  </script>
-
 </body>
 </html>

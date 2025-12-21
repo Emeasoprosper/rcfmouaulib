@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Admin - Create/Edit News</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#007AFF",
+          "background-light": "#f2f2f7",
+          "background-dark": "#101922",
+        },
+        fontFamily: {
+          "display": ["Work Sans", "sans-serif"]
+        },
+        borderRadius: {"DEFAULT": "0.5rem", "lg": "0.625rem", "xl": "0.75rem", "full": "9999px"},
+      },
+    },
+  }
+</script>
+<style>
+  .material-symbols-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+  body {
+    min-height: max(884px, 100dvh);
+  }
+  .step-indicator {
+    transition: all 0.3s ease;
+  }
+  .step-indicator.active {
+    background: #007AFF;
+    color: white;
+  }
+  .step-indicator.completed {
+    background: #34C759;
+    color: white;
+  }
+  .spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(0, 122, 255, 0.1);
+    border-top-color: #007AFF;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+    min-width: 300px;
+    animation: slideDown 0.3s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .section-hidden {
+    display: none !important;
+  }
+  .fade-in {
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark">
+<div class="relative flex min-h-screen w-full flex-col overflow-x-hidden">
+
+<!-- Header -->
+<header class="flex sticky top-0 items-center bg-white dark:bg-gray-900 backdrop-blur-sm p-4 pb-2 z-10 justify-between border-b border-gray-200 dark:border-gray-700">
+<button onclick="handleBack()" class="text-gray-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+<span class="material-symbols-outlined text-2xl">arrow_back</span>
+</button>
+<h1 id="pageTitle" class="text-gray-900 dark:text-white text-lg font-bold leading-tight flex-1 text-center">Create News</h1>
+<button onclick="cancelEdit()" class="text-primary text-base font-medium">Cancel</button>
+</header>
+
+<!-- Step Indicator -->
+<div class="sticky top-[73px] z-10 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 px-4 py-3">
+<div class="flex items-center justify-between max-w-md mx-auto">
+<div class="flex items-center gap-2">
+<div id="step1Indicator" class="step-indicator active flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold">1</div>
+<span id="step1Label" class="text-sm font-medium text-gray-900 dark:text-white">Content</span>
+</div>
+<div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 mx-2"></div>
+<div class="flex items-center gap-2">
+<div id="step2Indicator" class="step-indicator flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-sm font-bold">2</div>
+<span id="step2Label" class="text-sm font-medium text-gray-600 dark:text-gray-400">Schedule</span>
+</div>
+<div class="flex-1 h-0.5 bg-gray-200 dark:bg-gray-700 mx-2"></div>
+<div class="flex items-center gap-2">
+<div id="step3Indicator" class="step-indicator flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-400 text-sm font-bold">3</div>
+<span id="step3Label" class="text-sm font-medium text-gray-600 dark:text-gray-400">Publish</span>
+</div>
+</div>
+</div>
+
+<main class="flex-1 pb-32 px-4 pt-4">
+
+<!-- STEP 1: Content Creation -->
+<div id="step1Content" class="fade-in flex flex-col gap-6">
+<div class="flex flex-col">
+<label class="text-gray-900 dark:text-white text-base font-medium leading-normal pb-2">Title</label>
+<input id="newsTitle" required class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 placeholder:text-gray-500 dark:placeholder:text-gray-400 px-4 rounded-lg text-base font-normal" placeholder="Enter a catchy headline"/>
+</div>
+
+<div class="flex flex-col">
+<div class="flex justify-between items-baseline">
+<label class="text-gray-900 dark:text-white text-base font-medium leading-normal pb-2">Short Description</label>
+<span id="descCounter" class="text-sm text-gray-500 dark:text-gray-400">0/150</span>
+</div>
+<textarea id="newsDescription" maxlength="150" oninput="updateDescCounter()" class="form-textarea w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 placeholder:text-gray-500 dark:placeholder:text-gray-400 p-4 rounded-lg text-base font-normal resize-y h-24" placeholder="Brief summary for preview"></textarea>
+</div>
+
+<div class="flex flex-col">
+<label class="text-gray-900 dark:text-white text-base font-medium leading-normal pb-2">Category</label>
+<div class="relative">
+<select id="newsCategory" required class="form-select appearance-none w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg text-base font-normal">
+<option value="">Select category</option>
+<option value="Breaking News">Breaking News</option>
+<option value="Technology">Technology</option>
+<option value="Business">Business</option>
+<option value="Events">Events</option>
+<option value="Announcement">Announcement</option>
+<option value="Library Update">Library Update</option>
+</select>
+<span class="material-symbols-outlined text-gray-500 dark:text-gray-400 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">expand_more</span>
+</div>
+</div>
+
+<div class="flex flex-col">
+<label class="text-gray-900 dark:text-white text-base font-medium leading-normal pb-2">Full Article</label>
+<textarea id="newsContent" required rows="8" class="form-textarea w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 placeholder:text-gray-500 dark:placeholder:text-gray-400 p-4 rounded-lg text-base font-normal resize-y" placeholder="Write the full article content..."></textarea>
+</div>
+
+<div class="flex flex-col">
+<label class="text-gray-900 dark:text-white text-base font-medium leading-normal pb-2">Featured Image</label>
+<input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)"/>
+<div id="uploadArea" onclick="document.getElementById('imageInput').click()" class="relative w-full aspect-[16/9] rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center text-center p-4 cursor-pointer hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-5xl text-gray-400">upload_file</span>
+<p class="text-gray-600 dark:text-gray-300 mt-2 text-sm font-medium">Click to upload an image</p>
+<p class="text-gray-500 dark:text-gray-400 text-xs">PNG, JPG, GIF up to 10MB</p>
+</div>
+<div id="imagePreview" class="relative w-full aspect-[16/9] rounded-lg hidden">
+<img id="previewImg" class="w-full h-full object-cover rounded-lg" src="" alt="Preview"/>
+<button type="button" onclick="removeImage()" class="absolute top-2 right-2 flex items-center justify-center size-8 rounded-full bg-black/50 text-white hover:bg-black/70">
+<span class="material-symbols-outlined text-lg">close</span>
+</button>
+</div>
+</div>
+
+<div class="flex flex-col gap-4">
+<div class="flex justify-between items-center">
+<label class="text-gray-900 dark:text-white text-base font-medium">Link to External URL?</label>
+<input id="linkToggle" type="checkbox" onchange="toggleExternalLink()" class="form-checkbox h-5 w-5 rounded-md border-gray-300 text-primary focus:ring-primary"/>
+</div>
+<div id="externalLinkField" class="hidden">
+<input id="externalLink" type="url" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 placeholder:text-gray-500 dark:placeholder:text-gray-400 px-4 rounded-lg" placeholder="https://example.com"/>
+</div>
+</div>
+</div>
+
+<!-- STEP 2: Scheduling & Visibility -->
+<div id="step2Content" class="section-hidden flex flex-col gap-6">
+<div>
+<h2 class="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider mb-3">Schedule Type</h2>
+<div class="flex h-10 items-center justify-center rounded-lg bg-gray-200 dark:bg-gray-700 p-1">
+<label class="flex cursor-pointer h-full grow items-center justify-center rounded-lg px-2 has-[:checked]:bg-primary has-[:checked]:text-white text-gray-700 dark:text-gray-300 text-sm font-medium">
+<span>One-Time</span>
+<input checked class="invisible w-0" name="schedule_type" type="radio" value="one-time" onchange="toggleScheduleType('one-time')"/>
+</label>
+<label class="flex cursor-pointer h-full grow items-center justify-center rounded-lg px-2 has-[:checked]:bg-primary has-[:checked]:text-white text-gray-700 dark:text-gray-300 text-sm font-medium">
+<span>Recurring</span>
+<input class="invisible w-0" name="schedule_type" type="radio" value="recurring" onchange="toggleScheduleType('recurring')"/>
+</label>
+</div>
+</div>
+
+<!-- One-Time Schedule -->
+<div id="oneTimeSchedule" class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex flex-col gap-4">
+<div class="flex gap-4">
+<div class="flex-1">
+<label class="text-gray-900 dark:text-white text-base font-medium pb-2 block">Start Date</label>
+<input id="startDate" type="date" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg"/>
+</div>
+<div class="flex-1">
+<label class="text-gray-900 dark:text-white text-base font-medium pb-2 block">Start Time</label>
+<input id="startTime" type="time" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg"/>
+</div>
+</div>
+<div class="border-t border-gray-200 dark:border-gray-700"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-gray-500">event_repeat</span>
+<span class="text-gray-900 dark:text-white">Set End Date & Time</span>
+</div>
+<label class="relative flex h-8 w-14 cursor-pointer items-center rounded-full bg-gray-200 dark:bg-gray-700 p-0.5 has-[:checked]:justify-end has-[:checked]:bg-primary">
+<div class="h-7 w-7 rounded-full bg-white shadow transition-transform"></div>
+<input id="hasEndDate" type="checkbox" class="invisible absolute" onchange="toggleEndDate()"/>
+</label>
+</div>
+<div id="endDateFields" class="hidden flex gap-4">
+<div class="flex-1">
+<label class="text-gray-900 dark:text-white text-base font-medium pb-2 block">End Date</label>
+<input id="endDate" type="date" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg"/>
+</div>
+<div class="flex-1">
+<label class="text-gray-900 dark:text-white text-base font-medium pb-2 block">End Time</label>
+<input id="endTime" type="time" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg"/>
+</div>
+</div>
+</div>
+
+<!-- Recurring Schedule -->
+<div id="recurringSchedule" class="section-hidden bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-4 flex flex-col gap-4">
+<div>
+<label class="text-gray-900 dark:text-white text-base font-medium pb-3 block">Repeat On</label>
+<div class="grid grid-cols-7 gap-2">
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">S<input type="checkbox" name="days" value="0" class="invisible absolute"/></label>
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">M<input type="checkbox" name="days" value="1" class="invisible absolute"/></label>
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">T<input type="checkbox" name="days" value="2" class="invisible absolute"/></label>
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">W<input type="checkbox" name="days" value="3" class="invisible absolute"/></label>
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">T<input type="checkbox" name="days" value="4" class="invisible absolute"/></label>
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">F<input type="checkbox" name="days" value="5" class="invisible absolute"/></label>
+<label class="flex cursor-pointer size-10 items-center justify-center rounded-full border border-gray-300 dark:border-gray-600 has-[:checked]:bg-primary has-[:checked]:border-primary has-[:checked]:text-white text-sm font-medium">S<input type="checkbox" name="days" value="6" class="invisible absolute"/></label>
+</div>
+</div>
+<div class="border-t border-gray-200 dark:border-gray-700"></div>
+<div class="flex items-center justify-between">
+<span class="text-gray-900 dark:text-white">Hide on selected days</span>
+<label class="relative flex h-8 w-14 cursor-pointer items-center rounded-full bg-gray-200 dark:bg-gray-700 p-0.5 has-[:checked]:justify-end has-[:checked]:bg-primary">
+<div class="h-7 w-7 rounded-full bg-white shadow transition-transform"></div>
+<input id="hideOnDays" type="checkbox" class="invisible absolute"/>
+</label>
+</div>
+<div class="border-t border-gray-200 dark:border-gray-700"></div>
+<div class="flex gap-4">
+<div class="flex-1">
+<label class="text-gray-900 dark:text-white text-base font-medium pb-2 block">From</label>
+<input id="recurringStartTime" type="time" value="08:00" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg"/>
+</div>
+<div class="flex-1">
+<label class="text-gray-900 dark:text-white text-base font-medium pb-2 block">To</label>
+<input id="recurringEndTime" type="time" value="17:00" class="form-input w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg"/>
+</div>
+</div>
+</div>
+
+<!-- Priority -->
+<div>
+<h2 class="text-gray-500 dark:text-gray-400 text-sm font-medium uppercase tracking-wider mb-3">Priority</h2>
+<div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700">
+<div class="flex items-center justify-between p-4">
+<span class="text-gray-900 dark:text-white">Priority Level</span>
+<input id="priority" type="number" min="0" max="100" value="0" class="form-input w-20 text-right text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-10 px-2 rounded-lg"/>
+</div>
+<div class="px-4 pb-4">
+<p class="text-sm text-gray-500">Higher numbers appear first. 0 is default.</p>
+</div>
+</div>
+</div>
+</div>
+
+<!-- STEP 3: Publish -->
+<div id="step3Content" class="section-hidden flex flex-col gap-6">
+<div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+<h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4">Ready to Publish?</h2>
+<div class="space-y-4">
+<div class="flex items-center gap-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
+<span class="material-symbols-outlined text-green-600">check_circle</span>
+<div>
+<p class="font-medium text-gray-900 dark:text-white">All set!</p>
+<p class="text-sm text-gray-600 dark:text-gray-400">Your article is ready</p>
+</div>
+</div>
+
+<div class="flex flex-col">
+<label class="text-gray-900 dark:text-white text-base font-medium leading-normal pb-2">Status</label>
+<select id="newsStatus" class="form-select w-full text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/50 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-14 px-4 rounded-lg text-base font-normal">
+<option value="active">Publish Now (Active)</option>
+<option value="draft">Save as Draft</option>
+</select>
+</div>
+
+<!-- Summary Preview -->
+<div id="summaryPreview" class="border-t border-gray-200 dark:border-gray-700 pt-4 mt-4">
+<h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Summary</h3>
+<div class="space-y-2 text-sm">
+<div class="flex justify-between">
+<span class="text-gray-600 dark:text-gray-400">Title:</span>
+<span id="summaryTitle" class="text-gray-900 dark:text-white font-medium">-</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600 dark:text-gray-400">Category:</span>
+<span id="summaryCategory" class="text-gray-900 dark:text-white font-medium">-</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600 dark:text-gray-400">Schedule:</span>
+<span id="summarySchedule" class="text-gray-900 dark:text-white font-medium">-</span>
+</div>
+<div class="flex justify-between">
+<span class="text-gray-600 dark:text-gray-400">Image:</span>
+<span id="summaryImage" class="text-gray-900 dark:text-white font-medium">-</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</main>
+
+<!-- Footer Actions -->
+<footer class="fixed bottom-0 left-0 right-0 p-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-sm border-t border-gray-200 dark:border-gray-700">
+<div id="step1Footer" class="flex items-center gap-4">
+<button onclick="saveDraft()" type="button" class="flex-1 h-12 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white text-base font-semibold hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors">
+Save Draft
+</button>
+<button onclick="goToStep2()" type="button" class="flex-1 h-12 rounded-lg bg-primary text-white text-base font-semibold hover:bg-primary/90 transition-colors">
+Next: Schedule
+</button>
+</div>
+
+<div id="step2Footer" class="section-hidden flex items-center gap-3">
+<button onclick="goToStep1()" type="button" class="flex-1 h-12 rounded-lg text-primary bg-primary/20 text-base font-semibold">
+Back
+</button>
+<button onclick="goToStep3()" type="button" class="flex-1 h-12 rounded-lg text-white bg-primary text-base font-semibold">
+Next: Publish
+</button>
+</div>
+
+<div id="step3Footer" class="section-hidden flex flex-col gap-3">
+<div class="flex gap-3">
+<button onclick="goToStep2()" type="button" class="flex-1 h-12 rounded-lg text-primary bg-primary/20 text-base font-semibold">
+Back
+</button>
+<button onclick="publishNews()" type="button" id="publishBtn" class="flex-1 h-12 rounded-lg text-white bg-green-500 text-base font-semibold hover:bg-green-600">
+Publish Now
+</button>
+</div>
+</div>
+</footer>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://srmipiwjzcbddlanmipt.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNybWlwaXdqemNiZGRsYW5taXB0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQ5NDU5ODEsImV4cCI6MjA4MDUyMTk4MX0.K69qmwxVhri_HtAbGXOKnSq1zx_50om3Nb5CMSf4pDM';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let currentStep = 1;
+let currentImageUrl = '';
+let editingNewsId = null;
+
+// Initialize
+(function init() {
+  const urlParams = new URLSearchParams(window.location.search);
+  editingNewsId = urlParams.get('id');
+  
+  if (editingNewsId) {
+    document.getElementById('pageTitle').textContent = 'Edit News';
+    loadNewsForEdit(editingNewsId);
+  }
+  
+  setCurrentDate();
+})();
+
+function setCurrentDate() {
+  const now = new Date();
+  const date = now.toISOString().split('T')[0];
+  const time = now.toTimeString().slice(0,5);
+  document.getElementById('startDate').value = date;
+  document.getElementById('startTime').value = time;
+}
+
+async function loadNewsForEdit(id) {
+  try {
+    const { data, error } = await supabase.from('news').select('*').eq('id', id).single();
+    if (error) throw error;
+    
+    document.getElementById('newsTitle').value = data.title;
+    document.getElementById('newsDescription').value = data.description || '';
+    document.getElementById('newsCategory').value = data.category;
+    document.getElementById('newsContent').value = data.content;
+    document.getElementById('newsStatus').value = data.status;
+    
+    if (data.image_url) {
+      currentImageUrl = data.image_url;
+      showImagePreview(data.image_url);
+    }
+    
+    if (data.external_link) {
+      document.getElementById('linkToggle').checked = true;
+      toggleExternalLink();
+      document.getElementById('externalLink').value = data.external_link;
+    }
+    
+    if (data.schedule_data) {
+      const schedule = JSON.parse(data.schedule_data);
+      if (schedule.type === 'one-time') {
+        if (schedule.start_date) document.getElementById('startDate').value = schedule.start_date;
+        if (schedule.start_time) document.getElementById('startTime').value = schedule.start_time;
+        if (schedule.end_date && schedule.end_time) {
+          document.getElementById('hasEndDate').checked = true;
+          toggleEndDate();
+          document.getElementById('endDate').value = schedule.end_date;
+          document.getElementById('endTime').value = schedule.end_time;
+        }
+      } else if (schedule.type === 'recurring') {
+        document.querySelector('input[name="schedule_type"][value="recurring"]').checked = true;
+        toggleScheduleType('recurring');
+        if (schedule.days) {
+          schedule.days.forEach(day => {
+            const checkbox = document.querySelector(`input[name="days"][value="${day}"]`);
+            if (checkbox) checkbox.checked = true;
+          });
+        }
+        if (schedule.hide_on_days) document.getElementById('hideOnDays').checked = true;
+        if (schedule.start_time) document.getElementById('recurringStartTime').value = schedule.start_time;
+        if (schedule.end_time) document.getElementById('recurringEndTime').value = schedule.end_time;
+      }
+      if (schedule.priority) document.getElementById('priority').value = schedule.priority;
+    }
+    
+    updateDescCounter();
+  } catch (error) {
+    console.error('Error loading news:', error);
+    showToast('Error loading article', 'error');
+  }
+}
+
+// Step Navigation
+function goToStep1() {
+  currentStep = 1;
+  updateStepDisplay();
+}
+
+function goToStep2() {
+  if (!validateStep1()) return;
+  currentStep = 2;
+  updateStepDisplay();
+  window.scrollTo(0, 0);
+}
+
+function goToStep3() {
+  if (!validateStep2()) return;
+  currentStep = 3;
+  updateStepDisplay();
+  updateSummaryPreview();
+  window.scrollTo(0, 0);
+}
+
+function updateStepDisplay() {
+  // Hide all steps
+  document.getElementById('step1Content').classList.add('section-hidden');
+  document.getElementById('step2Content').classList.add('section-hidden');
+  document.getElementById('step3Content').classList.add('section-hidden');
+  document.getElementById('step1Footer').classList.add('section-hidden');
+  document.getElementById('step2Footer').classList.add('section-hidden');
+  document.getElementById('step3Footer').classList.add('section-hidden');
+  
+  // Show current step
+  document.getElementById(`step${currentStep}Content`).classList.remove('section-hidden');
+  document.getElementById(`step${currentStep}Content`).classList.add('fade-in');
+  document.getElementById(`step${currentStep}Footer`).classList.remove('section-hidden');
+  
+  // Update indicators
+  for (let i = 1; i <= 3; i++) {
+    const indicator = document.getElementById(`step${i}Indicator`);
+    const label = document.getElementById(`step${i}Label`);
+    
+    indicator.classList.remove('active', 'completed');
+    label.classList.remove('text-gray-900', 'dark:text-white', 'text-gray-600', 'dark:text-gray-400');
+    
+    if (i < currentStep) {
+      indicator.classList.add('completed');
+      label.classList.add('text-gray-900', 'dark:text-white');
+    } else if (i === currentStep) {
+      indicator.classList.add('active');
+      label.classList.add('text-gray-900', 'dark:text-white');
+    } else {
+      label.classList.add('text-gray-600', 'dark:text-gray-400');
+    }
+  }
+}
+
+function validateStep1() {
+  const title = document.getElementById('newsTitle').value.trim();
+  const category = document.getElementById('newsCategory').value;
+  const content = document.getElementById('newsContent').value.trim();
+  
+  if (!title) {
+    showToast('Please enter a title', 'error');
+    return false;
+  }
+  if (!category) {
+    showToast('Please select a category', 'error');
+    return false;
+  }
+  if (!content) {
+    showToast('Please write the article content', 'error');
+    return false;
+  }
+  return true;
+}
+
+function validateStep2() {
+  const scheduleType = document.querySelector('input[name="schedule_type"]:checked').value;
+  
+  if (scheduleType === 'one-time') {
+    const startDate = document.getElementById('startDate').value;
+    const startTime = document.getElementById('startTime').value;
+    
+    if (!startDate || !startTime) {
+      showToast('Please set start date and time', 'error');
+      return false;
+    }
+    
+    if (document.getElementById('hasEndDate').checked) {
+      const endDate = document.getElementById('endDate').value;
+      const endTime = document.getElementById('endTime').value;
+      
+      if (!endDate || !endTime) {
+        showToast('Please set end date and time', 'error');
+        return false;
+      }
+    }
+  } else if (scheduleType === 'recurring') {
+    const selectedDays = document.querySelectorAll('input[name="days"]:checked');
+    
+    if (selectedDays.length === 0) {
+      showToast('Please select at least one day', 'error');
+      return false;
+    }
+  }
+  
+  return true;
+}
+
+function updateSummaryPreview() {
+  const title = document.getElementById('newsTitle').value || '-';
+  const category = document.getElementById('newsCategory').value || '-';
+  const scheduleType = document.querySelector('input[name="schedule_type"]:checked').value;
+  
+  let scheduleText = '';
+  if (scheduleType === 'one-time') {
+    const startDate = document.getElementById('startDate').value;
+    const startTime = document.getElementById('startTime').value;
+    scheduleText = `One-time: ${startDate} at ${startTime}`;
+    
+    if (document.getElementById('hasEndDate').checked) {
+      const endDate = document.getElementById('endDate').value;
+      const endTime = document.getElementById('endTime').value;
+      scheduleText += ` to ${endDate} at ${endTime}`;
+    }
+  } else {
+    const selectedDays = Array.from(document.querySelectorAll('input[name="days"]:checked'));
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const days = selectedDays.map(cb => dayNames[parseInt(cb.value)]).join(', ');
+    const startTime = document.getElementById('recurringStartTime').value;
+    const endTime = document.getElementById('recurringEndTime').value;
+    scheduleText = `Recurring: ${days} from ${startTime} to ${endTime}`;
+  }
+  
+  document.getElementById('summaryTitle').textContent = title;
+  document.getElementById('summaryCategory').textContent = category;
+  document.getElementById('summarySchedule').textContent = scheduleText;
+  document.getElementById('summaryImage').textContent = currentImageUrl ? 'Yes' : 'No';
+}
+
+// Helper Functions
+function updateDescCounter() {
+  const desc = document.getElementById('newsDescription').value;
+  document.getElementById('descCounter').textContent = `${desc.length}/150`;
+}
+
+function toggleExternalLink() {
+  const field = document.getElementById('externalLinkField');
+  const toggle = document.getElementById('linkToggle');
+  field.classList.toggle('hidden', !toggle.checked);
+}
+
+function toggleScheduleType(type) {
+  if (type === 'one-time') {
+    document.getElementById('oneTimeSchedule').classList.remove('section-hidden');
+    document.getElementById('recurringSchedule').classList.add('section-hidden');
+  } else {
+    document.getElementById('oneTimeSchedule').classList.add('section-hidden');
+    document.getElementById('recurringSchedule').classList.remove('section-hidden');
+  }
+}
+
+function toggleEndDate() {
+  const fields = document.getElementById('endDateFields');
+  const toggle = document.getElementById('hasEndDate');
+  fields.classList.toggle('hidden', !toggle.checked);
+  fields.classList.toggle('flex', toggle.checked);
+}
+
+function handleImageUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  if (file.size > 10 * 1024 * 1024) {
+    showToast('Image must be less than 10MB', 'error');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentImageUrl = e.target.result;
+    showImagePreview(e.target.result);
+  };
+  reader.readAsDataURL(file);
+}
+
+function showImagePreview(url) {
+  document.getElementById('previewImg').src = url;
+  document.getElementById('uploadArea').classList.add('hidden');
+  document.getElementById('imagePreview').classList.remove('hidden');
+}
+
+function removeImage() {
+  currentImageUrl = '';
+  document.getElementById('uploadArea').classList.remove('hidden');
+  document.getElementById('imagePreview').classList.add('hidden');
+  document.getElementById('imageInput').value = '';
+}
+
+async function saveDraft() {
+  if (!validateStep1()) return;
+  
+  const newsData = collectFormData();
+  newsData.status = 'draft';
+  
+  try {
+    if (editingNewsId) {
+      const { error } = await supabase.from('news').update(newsData).eq('id', editingNewsId);
+      if (error) throw error;
+      showToast('Draft saved successfully', 'success');
+    } else {
+      const { error } = await supabase.from('news').insert([newsData]);
+      if (error) throw error;
+      showToast('Draft saved successfully', 'success');
+      setTimeout(() => window.location.href = 'managenews.html', 1500);
+    }
+  } catch (error) {
+    console.error('Error saving draft:', error);
+    showToast('Error saving draft', 'error');
+  }
+}
+
+async function publishNews() {
+  const newsData = collectFormData();
+  newsData.status = document.getElementById('newsStatus').value;
+  
+  try {
+    const publishBtn = document.getElementById('publishBtn');
+    publishBtn.disabled = true;
+    publishBtn.innerHTML = '<div class="spinner mx-auto"></div>';
+    
+    if (editingNewsId) {
+      const { error } = await supabase.from('news').update(newsData).eq('id', editingNewsId);
+      if (error) throw error;
+      showToast('News updated successfully', 'success');
+    } else {
+      const { error } = await supabase.from('news').insert([newsData]);
+      if (error) throw error;
+      showToast('News published successfully', 'success');
+    }
+    
+    setTimeout(() => window.location.href = 'managenews.html', 1500);
+  } catch (error) {
+    console.error('Error publishing news:', error);
+    showToast('Error publishing news', 'error');
+    publishBtn.disabled = false;
+    publishBtn.textContent = 'Publish Now';
+  }
+}
+
+function collectFormData() {
+  const scheduleType = document.querySelector('input[name="schedule_type"]:checked').value;
+  let scheduleData = { type: scheduleType };
+  
+  if (scheduleType === 'one-time') {
+    scheduleData.start_date = document.getElementById('startDate').value;
+    scheduleData.start_time = document.getElementById('startTime').value;
+    
+    if (document.getElementById('hasEndDate').checked) {
+      scheduleData.end_date = document.getElementById('endDate').value;
+      scheduleData.end_time = document.getElementById('endTime').value;
+    }
+  } else {
+    const selectedDays = Array.from(document.querySelectorAll('input[name="days"]:checked'));
+    scheduleData.days = selectedDays.map(cb => parseInt(cb.value));
+    scheduleData.hide_on_days = document.getElementById('hideOnDays').checked;
+    scheduleData.start_time = document.getElementById('recurringStartTime').value;
+    scheduleData.end_time = document.getElementById('recurringEndTime').value;
+  }
+  
+  scheduleData.priority = parseInt(document.getElementById('priority').value) || 0;
+  
+  return {
+    title: document.getElementById('newsTitle').value.trim(),
+    description: document.getElementById('newsDescription').value.trim(),
+    category: document.getElementById('newsCategory').value,
+    content: document.getElementById('newsContent').value.trim(),
+    image_url: currentImageUrl || null,
+    external_link: document.getElementById('linkToggle').checked ? document.getElementById('externalLink').value : null,
+    schedule_data: JSON.stringify(scheduleData),
+    updated_at: new Date().toISOString()
+  };
+}
+
+function showToast(message, type = 'info') {
+  const toast = document.createElement('div');
+  toast.className = `toast px-6 py-4 rounded-lg shadow-lg ${
+    type === 'success' ? 'bg-green-500' : 
+    type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+  } text-white font-medium`;
+  toast.textContent = message;
+  
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function handleBack() {
+  if (currentStep > 1) {
+    // If not on step 1, go back to previous step
+    currentStep--;
+    updateStepDisplay();
+  } else {
+    // ✅ FIX: Check if we came from managenews.html
+    const urlParams = new URLSearchParams(window.location.search);
+    const isEditing = urlParams.get('id');
+    
+    if (isEditing) {
+      // If editing an existing article, go back to managenews.html
+      window.location.href = 'managenews.html';
+    } else {
+      // If creating a new article, go to managenews.html
+      window.location.href = 'managenews.html';
+    }
+  }
+}
+
+function cancelEdit() {
+  if (confirm('Are you sure you want to cancel? Any unsaved changes will be lost.')) {
+    // ✅ FIX: Go back to where we came from
+    const urlParams = new URLSearchParams(window.location.search);
+    const isEditing = urlParams.get('id');
+    
+    if (isEditing) {
+      window.location.href = 'managenews.html';
+    } else {
+      window.location.href = 'managenews.html';
+    }
+  }
+}
+</script>
+<script src="js/copyright-protection.js"></script>
+
+</body>
+</html>

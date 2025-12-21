@@ -1,0 +1,52 @@
+[debug] [2025-11-22T10:58:34.924Z] ----------------------------------------------------------------------
+[debug] [2025-11-22T10:58:34.930Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\EMEASO PROSPER\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js login
+[debug] [2025-11-22T10:58:34.931Z] CLI Version:   14.26.0
+[debug] [2025-11-22T10:58:34.931Z] Platform:      win32
+[debug] [2025-11-22T10:58:34.931Z] Node Version:  v22.15.1
+[debug] [2025-11-22T10:58:34.933Z] Time:          Sat Nov 22 2025 11:58:34 GMT+0100 (West Africa Standard Time)
+[debug] [2025-11-22T10:58:34.934Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2025-11-22T10:58:34.939Z] >>> [apiv2][query] GET https://firebase-public.firebaseio.com/cli.json [none]
+[info] i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data 
+[debug] [2025-11-22T10:58:38.140Z] <<< [apiv2][status] GET https://firebase-public.firebaseio.com/cli.json 200
+[debug] [2025-11-22T10:58:38.141Z] <<< [apiv2][body] GET https://firebase-public.firebaseio.com/cli.json {"cloudBuildErrorAfter":1594252800000,"cloudBuildWarnAfter":1590019200000,"defaultNode10After":1594252800000,"minVersion":"3.0.5","node8DeploysDisabledAfter":1613390400000,"node8RuntimeDisabledAfter":1615809600000,"node8WarnAfter":1600128000000}
+[info] 
+[info] i  Firebase optionally collects CLI and Emulator Suite usage and error reporting information to help improve our products. Data is collected in accordance with Google's privacy policy (https://policies.google.com/privacy) and is not used to identify you. 
+[info] 
+[info] i  To change your preferences at any time, run `firebase logout` and `firebase login` again. 
+[info] 
+[info] Visit this URL on this device to log in:
+[info] https://accounts.google.com/o/oauth2/auth?client_id=563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com&scope=email%20openid%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloudplatformprojects.readonly%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Ffirebase%20https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fcloud-platform&response_type=code&state=288394912&redirect_uri=http%3A%2F%2Flocalhost%3A9005
+[info] 
+[info] Waiting for authentication...
+[debug] [2025-11-22T10:59:17.122Z] >>> [apiv2][query] POST https://accounts.google.com/o/oauth2/token [none]
+[debug] [2025-11-22T10:59:17.123Z] >>> [apiv2][body] POST https://accounts.google.com/o/oauth2/token [omitted]
+[debug] [2025-11-22T10:59:17.943Z] <<< [apiv2][status] POST https://accounts.google.com/o/oauth2/token 200
+[debug] [2025-11-22T10:59:17.943Z] <<< [apiv2][body] POST https://accounts.google.com/o/oauth2/token [omitted]
+[info] 
+[info] +  Success! Logged in as emeasoprosper@gmail.com 
+[debug] [2025-11-22T10:59:28.018Z] Error: Timed out.
+    at Timeout._onTimeout (C:\Users\EMEASO PROSPER\AppData\Roaming\npm\node_modules\firebase-tools\lib\utils.js:275:49)
+    at listOnTimeout (node:internal/timers:588:17)
+    at process.processTimers (node:internal/timers:523:7)
+[error] 
+[error] Error: An unexpected error has occurred.
+[debug] [2025-11-22T10:59:57.725Z] ----------------------------------------------------------------------
+[debug] [2025-11-22T10:59:57.729Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\EMEASO PROSPER\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js init
+[debug] [2025-11-22T10:59:57.730Z] CLI Version:   14.26.0
+[debug] [2025-11-22T10:59:57.730Z] Platform:      win32
+[debug] [2025-11-22T10:59:57.730Z] Node Version:  v22.15.1
+[debug] [2025-11-22T10:59:57.730Z] Time:          Sat Nov 22 2025 11:59:57 GMT+0100 (West Africa Standard Time)
+[debug] [2025-11-22T10:59:57.731Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  C:\Users\EMEASO PROSPER\OneDrive\Desktop\projects\student-dashboard
+

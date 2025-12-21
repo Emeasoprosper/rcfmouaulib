@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Audio | RCFMOUAU Digital Library</title>
   <link rel="icon" type="image/png" href="IMG/LOGO.png" />
-  <link rel="preconnect" href="https://cdn.tailwindcss.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <script defer src="/sw-unregister.js"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"/>
@@ -16,29 +12,21 @@
     .material-symbols-outlined {
       font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
     }
-    body {
-      min-height: max(884px, 100dvh);
-    }
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
     @keyframes scaleIn {
-      from { 
-        opacity: 0;
-        transform: scale(0.9);
-      }
-      to { 
-        opacity: 1;
-        transform: scale(1);
-      }
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
     }
-    .animate-fade-in {
-      animation: fadeIn 0.3s ease-out;
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .animate-scale-in {
-      animation: scaleIn 0.4s ease-out;
-    }
+    .animate-fade-in { animation: fadeIn 0.3s ease-out; }
+    .animate-scale-in { animation: scaleIn 0.4s ease-out; }
+    .animate-slide-up { animation: slideUp 0.4s ease-out; }
   </style>
   <script>
     tailwind.config = {
@@ -50,20 +38,11 @@
             "background-light": "#f6f8f6",
             "background-dark": "#102213",
           },
-          fontFamily: {
-            "display": ["Lexend", "sans-serif"]
-          },
-          borderRadius: {
-            "DEFAULT": "0.5rem",
-            "lg": "1rem",
-            "xl": "1.5rem",
-            "full": "9999px"
-          },
-        },
-      },
+          fontFamily: { "display": ["Lexend", "sans-serif"] }
+        }
+      }
     }
   </script>
-  <script src="/app-ready.js" defer></script>
 </head>
 <body class="bg-background-light dark:bg-background-dark font-display">
   <div class="relative flex min-h-screen w-full flex-col">
@@ -73,13 +52,14 @@
         <span class="material-symbols-outlined">arrow_back</span>
       </button>
       <h1 class="text-slate-800 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center">Upload Audio</h1>
-      <div class="size-12 shrink-0"></div>
+      <button onclick="window.location.href='MyUploads.html'" class="text-slate-800 dark:text-white flex size-12 items-center justify-center" title="View My Uploads">
+        <span class="material-symbols-outlined">history</span>
+      </button>
     </header>
 
     <!-- Main Content -->
     <main class="flex-1 px-4 py-2 space-y-6 pb-44">
       <form id="uploadForm">
-        <!-- File Input Area -->
         <div id="fileUploadArea" class="flex flex-col items-center gap-6 rounded-xl border-2 border-dashed border-primary/50 dark:border-primary/30 px-6 py-10 cursor-pointer hover:border-primary/70 transition-colors">
           <div class="flex size-16 items-center justify-center rounded-full bg-primary/20 text-primary">
             <span class="material-symbols-outlined text-4xl">audiotrack</span>
@@ -88,35 +68,30 @@
             <p class="text-slate-800 dark:text-white text-lg font-bold">Select your audio files</p>
             <p class="text-slate-500 dark:text-slate-400 text-sm font-normal">MP3, WAV, or M4A - Max 100MB per file</p>
           </div>
-          <button type="button" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-sm font-bold tracking-wide">
+          <button type="button" class="flex min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-10 px-4 bg-primary/20 text-primary text-sm font-bold tracking-wide">
             <span>Browse Files</span>
           </button>
         </div>
-        <input type="file" id="fileInput" accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/x-m4a" multiple required class="hidden" />
+        <input type="file" id="fileInput" accept=".mp3,.wav,.m4a,audio/*" multiple required class="hidden" />
 
-        <!-- Selected Files List -->
         <div id="selectedFiles" class="space-y-3 hidden"></div>
 
-        <!-- Form Fields -->
         <div class="space-y-4 mt-6">
-          <!-- Audio Title -->
           <label class="flex flex-col">
             <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Audio Title <span class="text-red-500">*</span></p>
-            <input type="text" id="audioTitle" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal disabled:opacity-50 disabled:cursor-not-allowed" placeholder="e.g., How To Plan Your Year" required />
+            <input type="text" id="audioTitle" class="form-input flex w-full rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 p-4 disabled:opacity-50" required />
           </label>
 
-          <!-- Author/Speaker Name -->
           <label class="flex flex-col">
-            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Author/Speaker Name <span class="text-red-500">*</span></p>
-            <input type="text" id="authorName" class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 placeholder:text-slate-400 dark:placeholder:text-slate-500 p-4 text-base font-normal leading-normal disabled:opacity-50 disabled:cursor-not-allowed" placeholder="e.g., Myles Munroe" required />
+            <p class="text-base font-medium leading-normal pb-2 text-slate-800 dark:text-white">Author/Speaker <span class="text-red-500">*</span></p>
+            <input type="text" id="authorName" class="form-input flex w-full rounded-xl text-slate-800 dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 h-14 p-4 disabled:opacity-50" required />
           </label>
         </div>
 
-        <!-- Upload Progress -->
         <div id="uploadProgress" class="space-y-3 mt-6 hidden">
           <div class="flex justify-between text-sm">
-            <span id="progressFileName" class="font-medium text-slate-800 dark:text-white">Preparing...</span>
-            <span id="progressPercent" class="text-slate-500 dark:text-slate-400">0%</span>
+            <span id="progressFileName" class="font-medium text-slate-800 dark:text-white truncate mr-2">Preparing...</span>
+            <span id="progressPercent" class="text-slate-500 dark:text-slate-400 shrink-0">0%</span>
           </div>
           <div class="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-2">
             <div id="progressBar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -126,43 +101,18 @@
           </p>
         </div>
 
-        <!-- Upload Status -->
         <div id="uploadStatus" class="hidden mt-4 p-4 rounded-xl text-center text-sm font-medium"></div>
       </form>
     </main>
 
-    <!-- Footer with CTA Buttons -->
     <footer class="fixed bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800 z-40">
-      <button type="submit" form="uploadForm" id="uploadBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide disabled:opacity-50 disabled:cursor-not-allowed">
+      <button type="submit" form="uploadForm" id="uploadBtn" class="flex w-full items-center justify-center rounded-xl h-14 px-4 bg-primary text-black text-base font-bold disabled:opacity-50">
         <span>Upload Audio</span>
       </button>
-      <button type="button" onclick="window.location.href='Audios.html'" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide">
+      <button type="button" onclick="window.location.href='Audios.html'" class="flex w-full items-center justify-center rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold">
         <span>Cancel</span>
       </button>
     </footer>
-
-    <!-- Multi-File Mode Selection Modal -->
-    <div id="multiFileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div class="bg-background-light dark:bg-background-dark rounded-xl p-8 max-w-md w-full mx-4 animate-scale-in">
-        <div class="text-center mb-6">
-          <div class="text-6xl mb-4">🎵</div>
-          <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">Multiple Files Detected</h2>
-          <p class="text-slate-600 dark:text-slate-400">
-            You've selected <strong id="fileCount" class="text-primary">0</strong> audio files. How would you like to upload them?
-          </p>
-        </div>
-        <div class="space-y-3">
-          <button id="autoModeBtn" class="w-full p-4 bg-primary/20 hover:bg-primary/30 border-2 border-primary/50 rounded-xl text-left transition-colors">
-            <div class="font-bold text-slate-800 dark:text-white mb-1">Use Filenames</div>
-            <div class="text-sm text-slate-600 dark:text-slate-400">Each file as separate audio</div>
-          </button>
-          <button id="manualModeBtn" class="w-full p-4 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 rounded-xl text-left transition-colors">
-            <div class="font-bold text-slate-800 dark:text-white mb-1">Fill Details</div>
-            <div class="text-sm text-slate-600 dark:text-slate-400">Same series, multiple parts</div>
-          </button>
-        </div>
-      </div>
-    </div>
 
     <!-- Success Modal -->
     <div id="successModal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm">
@@ -172,500 +122,626 @@
             <div class="flex size-24 items-center justify-center rounded-full bg-primary/20 text-primary">
               <span class="material-symbols-outlined !text-6xl" style="font-variation-settings: 'FILL' 1">check_circle</span>
             </div>
-            <div class="flex flex-col items-center gap-2">
+            <div class="flex flex-col items-center gap-2 px-4">
               <h1 class="text-2xl font-bold text-slate-800 dark:text-white">Upload Successful!</h1>
-              <p id="successMessage" class="max-w-xs text-base font-normal text-slate-500 dark:text-slate-400">Your audio files have been added to the library.</p>
+              <p id="successMessage" class="max-w-xs text-base font-normal text-slate-500 dark:text-slate-400"></p>
             </div>
           </div>
         </main>
         <footer class="sticky bottom-0 w-full bg-background-light dark:bg-background-dark p-4 space-y-3 border-t border-slate-200 dark:border-slate-800">
-          <button id="viewDocumentBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary text-black text-base font-bold leading-normal tracking-wide hover:bg-primary/90 transition-colors">
+          <button id="viewLibraryBtn" class="flex w-full items-center justify-center rounded-xl h-14 px-4 bg-primary text-black text-base font-bold">
             <span>View Audio Library</span>
           </button>
-          <button id="uploadAnotherBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-primary/20 dark:bg-primary/20 text-primary dark:text-primary text-base font-bold leading-normal tracking-wide hover:bg-primary/30 transition-colors">
+          <button id="viewMyUploadsBtn" class="flex w-full items-center justify-center gap-2 rounded-xl h-14 px-4 bg-primary/20 text-primary text-base font-bold">
+            <span class="material-symbols-outlined">history</span>
+            <span>View My Uploads</span>
+          </button>
+          <button id="uploadAnotherBtn" class="flex w-full items-center justify-center rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold">
             <span>Upload Another</span>
           </button>
-          <button id="goToLibraryBtn" class="flex w-full min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-14 px-4 bg-transparent text-slate-600 dark:text-slate-300 text-base font-bold leading-normal tracking-wide hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <span>Go to Library</span>
-          </button>
         </footer>
+      </div>
+    </div>
+
+    <!-- File Size Warning Modal -->
+    <div id="fileSizeModal" class="hidden fixed inset-0 z-[100] flex items-end justify-center bg-black/60 backdrop-blur-sm">
+      <div class="w-full bg-background-light dark:bg-background-dark rounded-t-3xl shadow-2xl animate-slide-up max-h-[90vh] overflow-y-auto">
+        <div class="p-6 space-y-4">
+          <!-- Drag Handle -->
+          <div class="flex justify-center -mt-2 mb-2">
+            <div class="w-12 h-1 bg-slate-300 dark:bg-slate-700 rounded-full"></div>
+          </div>
+          
+          <!-- Icon -->
+          <div class="flex justify-center">
+            <div id="fileSizeIconBg" class="flex size-20 items-center justify-center rounded-full">
+              <span id="fileSizeIcon" class="material-symbols-outlined text-5xl"></span>
+            </div>
+          </div>
+          
+          <!-- Title -->
+          <h2 id="modalTitle" class="text-xl font-bold text-center text-slate-800 dark:text-white"></h2>
+          
+          <!-- Message -->
+          <div id="fileSizeMessage" class="space-y-3 text-sm text-slate-600 dark:text-slate-300"></div>
+          
+          <!-- Buttons -->
+          <div id="modalButtons" class="space-y-2 pt-2"></div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxg3dxqNsV5K79HY_j-CYdchGIGJNeU9fhUswrEHQ1Ge0h8dAuHIV33pqJFIGf_EkXs/exec';
-    
-    let uploadMode = 'manual';
-    let selectedFiles = [];
-    let displayLimit = 15;
+const APPROVAL_SYSTEM_URL = 'https://script.google.com/macros/s/AKfycbzodXA0uEhsZ1b8G3MF6lV8wyOqAJL3CiFaghK_oaCD-txgmiGqUaS-izw1cyb1O7pB/exec';
 
-    const multiFileModal = document.getElementById('multiFileModal');
-    const fileCountSpan = document.getElementById('fileCount');
-    const autoModeBtn = document.getElementById('autoModeBtn');
-    const manualModeBtn = document.getElementById('manualModeBtn');
-    
-    const fileUploadArea = document.getElementById('fileUploadArea');
-    const fileInput = document.getElementById('fileInput');
+const RECOMMENDED_MAX_SIZE = 40 * 1024 * 1024; // 40MB
+const ABSOLUTE_MAX_SIZE = 100 * 1024 * 1024; // 100MB
 
-    // Buffer uploads until the app is fully ready
-    const uploadBtnEl = document.getElementById('uploadBtn');
-    if (uploadBtnEl) uploadBtnEl.disabled = true;
-    if (fileUploadArea) fileUploadArea.classList.add('opacity-60', 'pointer-events-none');
-    if (fileInput) fileInput.disabled = true;
-    if (window.waitForAppReady) {
-      waitForAppReady().then(() => {
-        if (uploadBtnEl) uploadBtnEl.disabled = false;
-        if (fileUploadArea) fileUploadArea.classList.remove('opacity-60', 'pointer-events-none');
-        if (fileInput) fileInput.disabled = false;
-        console.log('✅ App ready — audio uploads enabled');
-      });
-    } else {
-      setTimeout(() => {
-        if (uploadBtnEl) uploadBtnEl.disabled = false;
-        if (fileUploadArea) fileUploadArea.classList.remove('opacity-60', 'pointer-events-none');
-        if (fileInput) fileInput.disabled = false;
-      }, 10000);
-    }
-    const selectedFilesContainer = document.getElementById('selectedFiles');
-    const audioTitleInput = document.getElementById('audioTitle');
-    const authorNameInput = document.getElementById('authorName');
+let selectedFiles = [];
+let userConfirmedUpload = false;
 
-    function formatFileSize(bytes) {
-      if (bytes < 1024) return bytes + ' B';
-      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
-    }
+const fileUploadArea = document.getElementById('fileUploadArea');
+const fileInput = document.getElementById('fileInput');
+const audioTitleInput = document.getElementById('audioTitle');
+const authorNameInput = document.getElementById('authorName');
 
-    function showModal(fileCount) {
-      fileCountSpan.textContent = fileCount;
-      multiFileModal.classList.remove('hidden');
-    }
-    
-    function hideModal() {
-      multiFileModal.classList.add('hidden');
-    }
-    
-    autoModeBtn.addEventListener('click', () => {
-      uploadMode = 'auto';
-      audioTitleInput.removeAttribute('required');
-      authorNameInput.removeAttribute('required');
-      audioTitleInput.value = '';
-      authorNameInput.value = '';
-      audioTitleInput.disabled = true;
-      authorNameInput.disabled = true;
-      hideModal();
-      displaySelectedFiles();
-    });
-    
-    manualModeBtn.addEventListener('click', () => {
-      uploadMode = 'manual';
-      audioTitleInput.setAttribute('required', 'required');
-      authorNameInput.setAttribute('required', 'required');
-      audioTitleInput.disabled = false;
-      authorNameInput.disabled = false;
-      hideModal();
-      displaySelectedFiles();
-    });
+fileUploadArea.addEventListener('click', () => fileInput.click());
 
-    function displaySelectedFiles() {
-      selectedFilesContainer.innerHTML = '';
-      
-      if (selectedFiles.length === 0) {
-        selectedFilesContainer.classList.add('hidden');
-        return;
-      }
-      
-      selectedFilesContainer.classList.remove('hidden');
-      
-      // Add summary
-      const summary = document.createElement('div');
-      summary.className = 'p-3 bg-primary/10 rounded-xl text-center font-semibold text-slate-800 dark:text-white';
-      summary.textContent = `${selectedFiles.length} audio file${selectedFiles.length > 1 ? 's' : ''} selected`;
-      selectedFilesContainer.appendChild(summary);
-      
-      // Display files (limited by displayLimit)
-      const filesToShow = selectedFiles.slice(0, displayLimit);
-      
-      filesToShow.forEach((file, index) => {
-        let displayTitle;
-        
-        if (uploadMode === 'auto') {
-          displayTitle = file.name.replace(/\.(mp3|wav|m4a)$/i, '');
-        } else {
-          const audioTitle = audioTitleInput.value.trim();
-          displayTitle = audioTitle || '[Audio Title]';
-          if (selectedFiles.length > 1) {
-            displayTitle += ` - Part ${index + 1}`;
-          }
-        }
-        
-        const fileItem = document.createElement('div');
-        fileItem.className = 'flex items-center gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-4';
-        fileItem.innerHTML = `
-          <div class="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary">
-            <span class="material-symbols-outlined">audiotrack</span>
+fileInput.addEventListener('change', (e) => {
+  selectedFiles = Array.from(e.target.files);
+  userConfirmedUpload = false;
+  
+  displaySelectedFiles();
+  checkFileSizes();
+  
+  if (selectedFiles.length === 1) {
+    audioTitleInput.value = selectedFiles[0].name.replace(/\.(mp3|wav|m4a)$/i, '');
+  } else if (selectedFiles.length > 1) {
+    audioTitleInput.value = 'Multiple Audio Files';
+  }
+});
+
+function displaySelectedFiles() {
+  const container = document.getElementById('selectedFiles');
+  
+  if (selectedFiles.length === 0) {
+    container.classList.add('hidden');
+    return;
+  }
+  
+  container.classList.remove('hidden');
+  container.innerHTML = `
+    <div class="mt-4 space-y-2">
+      <p class="text-sm font-semibold text-slate-800 dark:text-white">Selected Files (${selectedFiles.length}):</p>
+      ${selectedFiles.map((file, index) => `
+        <div class="flex items-center gap-3 p-3 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <div class="flex size-10 items-center justify-center rounded-full bg-primary/20 text-primary shrink-0">
+            <span class="material-symbols-outlined text-xl">audiotrack</span>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="font-medium text-slate-800 dark:text-white truncate">${file.name}</p>
-            <p class="text-sm text-slate-500 dark:text-slate-400">${formatFileSize(file.size)}</p>
-            <p class="text-xs text-primary mt-1">→ ${displayTitle}</p>
+            <p class="text-sm font-medium text-slate-800 dark:text-white truncate">${file.name}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${formatFileSize(file.size)}</p>
           </div>
-          <button type="button" class="text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors" data-index="${index}">
-            <span class="material-symbols-outlined">close</span>
+          <button type="button" onclick="removeFile(${index})" class="flex size-8 items-center justify-center text-red-500 hover:bg-red-500/10 rounded-full shrink-0">
+            <span class="material-symbols-outlined text-xl">close</span>
           </button>
-        `;
-        selectedFilesContainer.appendChild(fileItem);
-      });
-      
-      // Show More button
-      if (selectedFiles.length > displayLimit) {
-        const showMoreBtn = document.createElement('button');
-        showMoreBtn.type = 'button';
-        showMoreBtn.className = 'w-full p-3 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold transition-colors';
-        showMoreBtn.textContent = `Show More (${selectedFiles.length - displayLimit} remaining)`;
-        showMoreBtn.addEventListener('click', () => {
-          displayLimit += 15;
-          displaySelectedFiles();
-        });
-        selectedFilesContainer.appendChild(showMoreBtn);
-      }
-      
-      // Add event listeners to remove buttons
-      document.querySelectorAll('[data-index]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const index = parseInt(e.currentTarget.getAttribute('data-index'));
-          selectedFiles.splice(index, 1);
-          
-          const dt = new DataTransfer();
-          selectedFiles.forEach(file => dt.items.add(file));
-          fileInput.files = dt.files;
-          
-          if (selectedFiles.length === 1) {
-            uploadMode = 'manual';
-            audioTitleInput.disabled = false;
-            authorNameInput.disabled = false;
-            audioTitleInput.setAttribute('required', 'required');
-            authorNameInput.setAttribute('required', 'required');
-          }
-          
-          displayLimit = Math.min(displayLimit, selectedFiles.length);
-          displaySelectedFiles();
-        });
-      });
-    }
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
 
-    audioTitleInput.addEventListener('input', () => {
-      if (selectedFiles.length > 0 && uploadMode === 'manual') {
-        displaySelectedFiles();
-      }
-    });
+function removeFile(index) {
+  selectedFiles.splice(index, 1);
+  userConfirmedUpload = false;
+  displaySelectedFiles();
+  checkFileSizes();
+  
+  if (selectedFiles.length === 0) {
+    audioTitleInput.value = '';
+  } else if (selectedFiles.length === 1) {
+    audioTitleInput.value = selectedFiles[0].name.replace(/\.(mp3|wav|m4a)$/i, '');
+  }
+}
 
-    fileUploadArea.addEventListener('click', () => {
-      fileInput.click();
-    });
-    
-    fileInput.addEventListener('change', (e) => {
-      selectedFiles = Array.from(e.target.files);
-      displayLimit = 15;
-      
-      if (selectedFiles.length === 1) {
-        const fileName = selectedFiles[0].name.replace(/\.(mp3|wav|m4a)$/i, '');
-        audioTitleInput.value = fileName;
-      }
-      
-      if (selectedFiles.length > 1) {
-        showModal(selectedFiles.length);
-      } else {
-        uploadMode = 'manual';
-        audioTitleInput.disabled = false;
-        authorNameInput.disabled = false;
-        displaySelectedFiles();
-      }
-    });
+function checkFileSizes() {
+  const tooLargeFiles = selectedFiles.filter(f => f.size > ABSOLUTE_MAX_SIZE);
+  const largeFiles = selectedFiles.filter(f => f.size > RECOMMENDED_MAX_SIZE && f.size <= ABSOLUTE_MAX_SIZE);
+  
+  if (tooLargeFiles.length > 0) {
+    showFileSizeModal('error', tooLargeFiles);
+    selectedFiles = selectedFiles.filter(f => f.size <= ABSOLUTE_MAX_SIZE);
+    displaySelectedFiles();
+    return;
+  }
+  
+  if (largeFiles.length > 0 && !userConfirmedUpload) {
+    // Don't show automatically, will show when user tries to upload
+  }
+}
 
-    fileUploadArea.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      fileUploadArea.classList.add('border-primary');
-    });
+function showFileSizeModal(type, files) {
+  const modal = document.getElementById('fileSizeModal');
+  const icon = document.getElementById('fileSizeIcon');
+  const iconBg = document.getElementById('fileSizeIconBg');
+  const title = document.getElementById('modalTitle');
+  const message = document.getElementById('fileSizeMessage');
+  const buttons = document.getElementById('modalButtons');
+  
+  if (type === 'error') {
+    icon.className = 'material-symbols-outlined text-5xl text-red-500';
+    iconBg.className = 'flex size-20 items-center justify-center rounded-full bg-red-500/20';
+    icon.textContent = 'error';
+    title.textContent = 'Files Too Large';
     
-    fileUploadArea.addEventListener('dragleave', () => {
-      fileUploadArea.classList.remove('border-primary');
-    });
+    message.innerHTML = `
+      <p class="font-semibold text-red-500 mb-3">Cannot upload ${files.length} file(s) exceeding ${formatFileSize(ABSOLUTE_MAX_SIZE)}:</p>
+      <ul class="space-y-2 mb-4">
+        ${files.map(f => `
+          <li class="flex items-start gap-2 bg-red-500/5 p-2 rounded-lg">
+            <span class="material-symbols-outlined text-lg text-red-500 mt-0.5 shrink-0">close</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-slate-800 dark:text-white truncate">${f.name}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${formatFileSize(f.size)}</p>
+            </div>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="bg-slate-100 dark:bg-slate-800 rounded-lg p-3">
+        <p class="font-semibold mb-2 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">lightbulb</span>
+          <span>Solution:</span>
+        </p>
+        <p class="text-xs">Compress these files to under 100MB before uploading. Use audio compression tools or reduce bitrate.</p>
+      </div>
+    `;
     
-    fileUploadArea.addEventListener('drop', (e) => {
-      e.preventDefault();
-      fileUploadArea.classList.remove('border-primary');
+    buttons.innerHTML = `
+      <button onclick="closeFileSizeModal()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-primary text-black text-base font-bold">
+        Got It
+      </button>
+    `;
+  } else if (type === 'warning') {
+    icon.className = 'material-symbols-outlined text-5xl text-yellow-500';
+    iconBg.className = 'flex size-20 items-center justify-center rounded-full bg-yellow-500/20';
+    icon.textContent = 'warning';
+    title.textContent = 'Large Files Warning';
+    
+    message.innerHTML = `
+      <p class="font-semibold text-yellow-500 mb-3">⚠️ ${files.length} file(s) exceed recommended size (${formatFileSize(RECOMMENDED_MAX_SIZE)}):</p>
+      <ul class="space-y-2 mb-4">
+        ${files.map(f => `
+          <li class="flex items-start gap-2 bg-yellow-500/5 p-2 rounded-lg">
+            <span class="material-symbols-outlined text-lg text-yellow-500 mt-0.5 shrink-0">warning</span>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-medium text-slate-800 dark:text-white truncate">${f.name}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${formatFileSize(f.size)}</p>
+            </div>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="bg-red-500/10 border border-red-500/30 rounded-lg p-3 mb-3">
+        <p class="font-semibold text-red-400 mb-2 flex items-center gap-2">
+          <span class="material-symbols-outlined">info</span>
+          <span>Upload Risks:</span>
+        </p>
+        <ul class="text-xs space-y-1 text-slate-300">
+          <li>• Network timeouts</li>
+          <li>• Connection drops</li>
+          <li>• Slower upload speeds</li>
+          <li>• Higher chance of failure</li>
+        </ul>
+      </div>
+      <p class="text-xs text-center text-slate-500 dark:text-slate-400">
+        Do you want to continue with the upload?
+      </p>
+    `;
+    
+    buttons.innerHTML = `
+      <button onclick="proceedWithUpload()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-primary text-black text-base font-bold">
+        Continue Upload
+      </button>
+      <button onclick="closeFileSizeModal()" class="flex w-full items-center justify-center rounded-xl h-12 px-4 bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-white text-base font-bold">
+        Cancel
+      </button>
+    `;
+  }
+  
+  modal.classList.remove('hidden');
+}
+
+function closeFileSizeModal() {
+  document.getElementById('fileSizeModal').classList.add('hidden');
+}
+
+function proceedWithUpload() {
+  userConfirmedUpload = true;
+  closeFileSizeModal();
+  document.getElementById('uploadForm').requestSubmit();
+}
+
+function showStatus(type, message) {
+  const styles = {
+    loading: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+    success: 'bg-green-500/20 text-green-400 border border-green-500/30',
+    error: 'bg-red-500/20 text-red-400 border border-red-500/30',
+    warning: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30'
+  };
+  const status = document.getElementById('uploadStatus');
+  status.className = `block mt-4 p-4 rounded-xl text-center text-sm font-medium whitespace-pre-line ${styles[type]}`;
+  status.innerHTML = message;
+}
+
+function showSuccessModal(message) {
+  document.getElementById('successMessage').textContent = message;
+  document.getElementById('successModal').classList.remove('hidden');
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+// Modal buttons
+document.getElementById('viewLibraryBtn').addEventListener('click', () => {
+  window.location.href = 'Audios.html';
+});
+
+document.getElementById('viewMyUploadsBtn').addEventListener('click', () => {
+  window.location.href = 'MyUploads.html';
+});
+
+document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
+  document.getElementById('successModal').classList.add('hidden');
+  document.getElementById('uploadForm').reset();
+  selectedFiles = [];
+  userConfirmedUpload = false;
+  displaySelectedFiles();
+  document.getElementById('uploadProgress').classList.add('hidden');
+  document.getElementById('uploadStatus').classList.add('hidden');
+});
+
+// Main upload handler
+document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const userEmail = localStorage.getItem('rcfLibraryEmail') || sessionStorage.getItem('rcfLibraryEmail');
+  if (!userEmail) {
+    showStatus('error', '❌ Please sign in first');
+    return;
+  }
+
+  const audioTitle = audioTitleInput.value.trim();
+  const authorName = authorNameInput.value.trim();
+  const files = selectedFiles;
+
+  if (!audioTitle || !authorName || files.length === 0) {
+    showStatus('error', '❌ Please fill all fields and select files');
+    return;
+  }
+
+  // Check file sizes
+  const tooLargeFiles = files.filter(f => f.size > ABSOLUTE_MAX_SIZE);
+  if (tooLargeFiles.length > 0) {
+    showFileSizeModal('error', tooLargeFiles);
+    return;
+  }
+
+  const largeFiles = files.filter(f => f.size > RECOMMENDED_MAX_SIZE);
+  if (largeFiles.length > 0 && !userConfirmedUpload) {
+    showFileSizeModal('warning', largeFiles);
+    return;
+  }
+
+  const uploadBtn = document.getElementById('uploadBtn');
+  uploadBtn.disabled = true;
+  document.getElementById('uploadProgress').classList.remove('hidden');
+
+  const progressBar = document.getElementById('progressBar');
+  const progressPercent = document.getElementById('progressPercent');
+  const progressFileName = document.getElementById('progressFileName');
+  const uploadedCount = document.getElementById('uploadedCount');
+  const totalCount = document.getElementById('totalCount');
+  
+  totalCount.textContent = files.length;
+  let successCount = 0;
+
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
       
-      if (e.dataTransfer.files.length > 0) {
-        const allowedTypes = ['audio/mpeg', 'audio/wav', 'audio/x-m4a', 'audio/mp3'];
-        const validExtensions = /\.(mp3|wav|m4a)$/i;
-        const droppedFiles = Array.from(e.dataTransfer.files).filter(file => 
-          allowedTypes.includes(file.type) || validExtensions.test(file.name)
+      progressFileName.textContent = file.name;
+      
+      if (file.size > RECOMMENDED_MAX_SIZE) {
+        showStatus('warning', 
+          `⚠️ Uploading large file ${i + 1} of ${files.length}...\n` +
+          `This may take several minutes. Please keep this page open.`
         );
-        
-        if (droppedFiles.length > 0) {
-          selectedFiles = droppedFiles;
-          displayLimit = 15;
-          const dt = new DataTransfer();
-          droppedFiles.forEach(file => dt.items.add(file));
-          fileInput.files = dt.files;
-          
-          if (selectedFiles.length === 1) {
-            const fileName = selectedFiles[0].name.replace(/\.(mp3|wav|m4a)$/i, '');
-            audioTitleInput.value = fileName;
-          }
-          
-          if (selectedFiles.length > 1) {
-            showModal(selectedFiles.length);
-          } else {
-            uploadMode = 'manual';
-            displaySelectedFiles();
-          }
-        } else {
-          showStatus('error', '❌ Please upload MP3, WAV, or M4A files only');
-        }
-      }
-    });
-
-    // Success Modal Functions
-    function showSuccessModal(uploadedFiles) {
-      const modal = document.getElementById('successModal');
-      const message = document.getElementById('successMessage');
-      
-      if (uploadedFiles.length === 1) {
-        message.textContent = `Your audio "${uploadedFiles[0]}" has been added to the library.`;
       } else {
-        message.textContent = `${uploadedFiles.length} audio files have been successfully added to the library.`;
+        showStatus('loading', `Uploading ${i + 1} of ${files.length}...`);
       }
       
-      modal.classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function hideSuccessModal() {
-      const modal = document.getElementById('successModal');
-      modal.classList.add('hidden');
-      document.body.style.overflow = 'auto';
-    }
-
-    // Modal Button Actions
-    document.getElementById('viewDocumentBtn').addEventListener('click', () => {
-      window.location.href = 'Audios.html';
-    });
-
-    document.getElementById('uploadAnotherBtn').addEventListener('click', () => {
-      hideSuccessModal();
-      // Reset form
-      document.getElementById('uploadForm').reset();
-      selectedFiles = [];
-      displaySelectedFiles();
-      document.getElementById('uploadProgress').classList.add('hidden');
-      document.getElementById('uploadStatus').classList.add('hidden');
-      document.getElementById('uploadBtn').disabled = false;
-      audioTitleInput.disabled = false;
-      authorNameInput.disabled = false;
-      uploadMode = 'manual';
-    });
-
-    document.getElementById('goToLibraryBtn').addEventListener('click', () => {
-      window.location.href = 'Audios.html';
-    });
-
-    const uploadForm = document.getElementById('uploadForm');
-    const uploadBtn = document.getElementById('uploadBtn');
-    const uploadStatus = document.getElementById('uploadStatus');
-    const uploadProgress = document.getElementById('uploadProgress');
-    
-    function showStatus(type, message) {
-      const styles = {
-        loading: 'bg-blue-500/20 text-blue-400 border border-blue-500/30',
-        success: 'bg-green-500/20 text-green-400 border border-green-500/30',
-        error: 'bg-red-500/20 text-red-400 border border-red-500/30'
-      };
-      uploadStatus.className = `block mt-4 p-4 rounded-xl text-center text-sm font-medium ${styles[type]}`;
-      uploadStatus.innerHTML = type === 'loading' 
-        ? `<span class="inline-block animate-spin mr-2">⏳</span>${message}`
-        : message;
-    }
-
-    uploadForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+      progressPercent.textContent = 'Reading file...';
       
-      const audioTitle = audioTitleInput.value.trim();
-      const authorName = authorNameInput.value.trim();
-      const files = Array.from(fileInput.files);
-      
-      if (uploadMode === 'manual' && (!audioTitle || !authorName)) {
-        showStatus('error', '❌ Please fill in all required fields');
-        return;
-      }
-      
-      if (files.length === 0) {
-        showStatus('error', '❌ Please select at least one audio file');
-        return;
-      }
-      
-      for (const file of files) {
-        if (file.size > 100 * 1024 * 1024) {
-          showStatus('error', `❌ File "${file.name}" exceeds 100MB limit`);
-          return;
-        }
-      }
-      
-      uploadBtn.disabled = true;
-      uploadProgress.classList.remove('hidden');
-      
-      const progressBar = document.getElementById('progressBar');
-      const progressPercent = document.getElementById('progressPercent');
-      const progressFileName = document.getElementById('progressFileName');
-      const uploadedCount = document.getElementById('uploadedCount');
-      const totalCount = document.getElementById('totalCount');
-      
-      totalCount.textContent = files.length;
-      
-      let successfulUploads = 0;
-      let failedUploads = 0;
-      const uploadResults = [];
-      
-      try {
-        for (let i = 0; i < files.length; i++) {
-          const file = files[i];
-          const fileNumber = i + 1;
-          
-          progressFileName.textContent = `${file.name}`;
-          showStatus('loading', `Uploading ${fileNumber} of ${files.length}...`);
-          
-          const base64Data = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onerror = () => reject(new Error('Failed to read file'));
-            reader.onload = () => resolve(reader.result.split(',')[1]);
-            reader.readAsDataURL(file);
-          });
-          
-          let finalTitle, finalAuthor;
-          
-          if (uploadMode === 'auto') {
-            finalTitle = file.name.replace(/\.(mp3|wav|m4a)$/i, '');
-            finalAuthor = "Unknown Speaker";
-          } else {
-            finalTitle = audioTitle;
-            if (files.length > 1) {
-              finalTitle = `${audioTitle} - Part ${fileNumber}`;
-            }
-            finalAuthor = authorName;
-          }
-          
-          const formData = {
-            title: finalTitle,
-            author: finalAuthor,
-            fileName: file.name,
-            fileData: base64Data,
-            uploadDate: new Date().toISOString().split('T')[0]
-          };
-          
-          console.log(`📤 Uploading: ${finalTitle} by ${finalAuthor}`);
-          
-          try {
-            await fetch(GOOGLE_APPS_SCRIPT_URL, {
-              method: 'POST',
-              mode: 'no-cors',
-              body: JSON.stringify(formData)
-            });
-            
-            successfulUploads++;
-            uploadedCount.textContent = successfulUploads;
-            uploadResults.push({ file: file.name, title: finalTitle, success: true });
-            
-            console.log(`✅ Success: ${finalTitle}`);
-            
-            const percentComplete = Math.round((fileNumber / files.length) * 100);
-            progressBar.style.width = percentComplete + '%';
-            progressPercent.textContent = percentComplete + '%';
-            
-          } catch (uploadError) {
-            console.error('Upload error for file:', file.name, uploadError);
-            failedUploads++;
-            uploadResults.push({ file: file.name, title: finalTitle, success: false });
-          }
-          
-          if (i < files.length - 1) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-          }
-        }
-        
-        progressBar.style.width = '100%';
-        progressPercent.textContent = '100%';
-        progressFileName.textContent = 'Upload Complete!';
-        
-        console.log('\n📊 Upload Summary:');
-        uploadResults.forEach(result => {
-          console.log(`${result.success ? '✅' : '❌'} ${result.title} (${result.file})`);
-        });
-        
-        if (failedUploads === 0) {
-          // Collect uploaded file names
-          const uploadedFileNames = uploadResults
-            .filter(r => r.success)
-            .map(r => r.title);
-          
-          // Show success modal immediately - NO redirect
-          setTimeout(() => {
-            document.getElementById('uploadProgress').classList.add('hidden');
-            document.getElementById('uploadStatus').classList.add('hidden');
-            showSuccessModal(uploadedFileNames);
-          }, 800);
-        } else {
-          showStatus('error', `⚠️ ${successfulUploads} succeeded, ${failedUploads} failed. Check console for details.`);
-          uploadBtn.disabled = false;
-        }
-        
-      } catch (error) {
-        console.error('Upload error:', error);
-        showStatus('error', '❌ Upload failed: ' + error.message);
-        uploadProgress.classList.remove('hidden');
-        uploadBtn.disabled = false;
-      }
-    });
-
-    // Admin control system
-    (function() {
-      'use strict';
-      const ADMIN_EMAIL = 'emeasoprosper@gmail.com';
-      
-      function isUserAdmin() {
-        const userEmail = sessionStorage.getItem('rcfLibraryEmail');
-        const isAdmin = sessionStorage.getItem('isAdmin');
-        const adminVerified = sessionStorage.getItem('adminVerified');
-        
-        if (!userEmail || !isAdmin || !adminVerified) return false;
-        if (userEmail.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return false;
-        
-        const verifiedTime = parseInt(adminVerified);
-        const hoursSinceVerification = (Date.now() - verifiedTime) / (1000 * 60 * 60);
-        
-        if (hoursSinceVerification > 24) {
-          sessionStorage.removeItem('isAdmin');
-          sessionStorage.removeItem('adminVerified');
-          return false;
-        }
-        return true;
-      }
-      
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => {
-          if (!isUserAdmin()) {
-            console.log('Admin verification check');
-          }
-        });
-      }
-      
-      window.addEventListener('storage', (e) => {
-        if (e.key === 'isAdmin' || e.key === 'rcfLibraryEmail' || e.key === 'adminVerified') {
-          console.log('Storage updated');
-        }
+      const base64Data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.onload = () => resolve(reader.result.split(',')[1]);
+        reader.readAsDataURL(file);
       });
-    })();
+
+      const finalTitle = files.length > 1 ? `${audioTitle} - Part ${i + 1}` : audioTitle;
+
+      progressPercent.textContent = 'Uploading...';
+      
+      const response = await fetch(APPROVAL_SYSTEM_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({
+          action: 'uploadForApproval',
+          uploadType: 'audio',
+          uploaderEmail: userEmail,
+          fileData: base64Data,
+          fileName: file.name,
+          mimeType: file.type || 'audio/mpeg',
+          title: finalTitle,
+          author: authorName,
+          uploadDate: new Date().toISOString().split('T')[0]
+        })
+      });
+
+      const result = await response.json();
+
+      if (!result.success) {
+        throw new Error(result.message || result.error || 'Upload failed');
+      }
+
+      successCount++;
+      uploadedCount.textContent = successCount;
+      
+      const percent = Math.round(((i + 1) / files.length) * 100);
+      progressBar.style.width = percent + '%';
+      progressPercent.textContent = percent + '%';
+      
+      if (i < files.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+    }
+
+    // Check if admin
+    const adminCheckResponse = await fetch(APPROVAL_SYSTEM_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'checkIfAdmin',
+        email: userEmail
+      })
+    });
+    const adminCheck = await adminCheckResponse.json();
+
+    document.getElementById('uploadProgress').classList.add('hidden');
+    document.getElementById('uploadStatus').classList.add('hidden');
+
+    if (adminCheck.isAdmin) {
+      showSuccessModal(`${files.length} audio file(s) uploaded and published successfully!`);
+    } else {
+      showSuccessModal(`${files.length} audio file(s) submitted for approval. You'll be notified via email once reviewed.`);
+    }
+
+    userConfirmedUpload = false;
+
+  } catch (error) {
+    console.error('❌ Upload error:', error);
+    
+    let errorMsg = '❌ Upload failed: ';
+    if (error.message.includes('timeout') || error.message.includes('network')) {
+      errorMsg += 'Connection timeout or network issue.\n\n' +
+                  '💡 Try:\n' +
+                  '• Compressing the audio to under 40MB\n' +
+                  '• Using a more stable network\n' +
+                  '• Uploading during off-peak hours';
+    } else if (error.message.includes('payload') || error.message.includes('too large')) {
+      errorMsg += 'File is too large.\n\n' +
+                  '💡 Please compress the audio to under 40MB.';
+    } else if (error.message.includes('Failed to fetch')) {
+      errorMsg += 'Network connection lost.\n\n' +
+                  '💡 Check your internet and try again.';
+    } else {
+      errorMsg += error.message;
+    }
+    
+    showStatus('error', errorMsg);
+    uploadBtn.disabled = false;
+    document.getElementById('uploadProgress').classList.add('hidden');
+  }
+});
   </script>
+  <script>
+// ===== COPYRIGHT PROTECTION SYSTEM =====
+(function() {
+  // Disable right-click
+  document.addEventListener('contextmenu', function(e) {
+    e.preventDefault();
+    showCopyrightAlert();
+  });
+
+  // Disable text selection on sensitive content
+  document.addEventListener('selectstart', function(e) {
+    const target = e.target;
+    const protectedElements = ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'SPAN', 'DIV'];
+    
+    if (protectedElements.includes(target.tagName)) {
+      if (!target.classList.contains('contact-input') && 
+          !target.classList.contains('contact-textarea') &&
+          !target.classList.contains('testimonial-form-input') &&
+          !target.classList.contains('testimonial-form-textarea') &&
+          !target.id.includes('input') &&
+          !target.id.includes('textarea')) {
+        e.preventDefault();
+      }
+    }
+  });
+
+  // Disable keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    // Ctrl+C, Cmd+C (Copy)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'c') {
+      const selection = window.getSelection();
+      if (selection && selection.toString().trim().length > 0) {
+        e.preventDefault();
+        showCopyrightAlert();
+      }
+    }
+    
+    // Ctrl+U (View Source)
+    if ((e.ctrlKey || e.metaKey) && e.key === 'u') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+S (Save Page)
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // F12 (Developer Tools)
+    if (e.key === 'F12') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+I (Inspect)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'I') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+J (Console)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'J') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+    
+    // Ctrl+Shift+C (Inspect Element)
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+      e.preventDefault();
+      showCopyrightAlert();
+    }
+  });
+
+  // Disable drag and drop of images
+  document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+      e.preventDefault();
+    }
+  });
+
+  // Console warning
+  console.log('%c⚠️ COPYRIGHT NOTICE', 'color: #e74c3c; font-size: 20px; font-weight: bold;');
+  console.log('%cThis website and its contents are protected by copyright law.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cUnauthorized copying, distribution, or modification is strictly prohibited.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%c© 2025 RCF MOUAU Digital Library. All rights reserved.', 'color: #2c3e50; font-size: 14px;');
+  console.log('%cDeveloped by Emeaso Prosper', 'color: #3498db; font-size: 12px; font-style: italic;');
+
+  // Copyright alert modal
+  function showCopyrightAlert() {
+    const existingAlert = document.querySelector('.copyright-alert-overlay');
+    if (existingAlert) return;
+
+    const alertOverlay = document.createElement('div');
+    alertOverlay.className = 'copyright-alert-overlay';
+    alertOverlay.style.cssText = 'position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 10002; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.3s ease;';
+
+    const alertBox = document.createElement('div');
+    alertBox.style.cssText = 'background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%); border-radius: 16px; padding: 2rem; max-width: 400px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); text-align: center;';
+
+    const iconWrapper = document.createElement('div');
+    iconWrapper.style.cssText = 'width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 25px rgba(231, 76, 60, 0.3);';
+    iconWrapper.innerHTML = '<span class="material-symbols-outlined" style="font-size: 40px; color: white;">shield</span>';
+
+    const title = document.createElement('h3');
+    title.style.cssText = 'font-size: 1.5rem; font-weight: 700; color: #2c3e50; margin: 0 0 1rem 0;';
+    title.textContent = 'Content Protected';
+
+    const message = document.createElement('p');
+    message.style.cssText = 'color: #5a6c7d; font-size: 1rem; line-height: 1.6; margin: 0 0 1.5rem 0;';
+    message.textContent = 'This content is protected by copyright law. Unauthorized copying, reproduction, or distribution is prohibited.';
+
+    const copyright = document.createElement('p');
+    copyright.style.cssText = 'color: #7f8c8d; font-size: 0.875rem; margin: 0 0 1.5rem 0; font-weight: 500;';
+    copyright.innerHTML = '&copy; 2025 RCF MOUAU Digital Library<br>All rights reserved';
+
+    const closeBtn = document.createElement('button');
+    closeBtn.style.cssText = 'width: 100%; padding: 0.875rem 1.5rem; border-radius: 12px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3); transition: all 0.3s ease;';
+    closeBtn.textContent = 'I Understand';
+
+    closeBtn.onclick = function() {
+      alertOverlay.style.animation = 'fadeOut 0.3s ease';
+      setTimeout(() => alertOverlay.remove(), 300);
+    };
+
+    closeBtn.onmouseover = function() {
+      this.style.transform = 'translateY(-2px)';
+      this.style.boxShadow = '0 6px 20px rgba(52, 152, 219, 0.4)';
+    };
+
+    closeBtn.onmouseout = function() {
+      this.style.transform = 'translateY(0)';
+      this.style.boxShadow = '0 4px 15px rgba(52, 152, 219, 0.3)';
+    };
+
+    alertBox.appendChild(iconWrapper);
+    alertBox.appendChild(title);
+    alertBox.appendChild(message);
+    alertBox.appendChild(copyright);
+    alertBox.appendChild(closeBtn);
+    alertOverlay.appendChild(alertBox);
+    document.body.appendChild(alertOverlay);
+
+    alertOverlay.addEventListener('click', function(e) {
+      if (e.target === alertOverlay) {
+        alertOverlay.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => alertOverlay.remove(), 300);
+      }
+    });
+  }
+
+  // Add animations CSS
+  const style = document.createElement('style');
+  style.textContent = `
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    body.dark-mode .copyright-alert-overlay > div {
+      background: linear-gradient(135deg, #0A192F 0%, #152244 100%) !important;
+      border: 2px solid rgba(255, 215, 0, 0.3);
+    }
+    body.dark-mode .copyright-alert-overlay h3 {
+      color: #D4AF37 !important;
+    }
+    body.dark-mode .copyright-alert-overlay p {
+      color: rgba(255, 255, 255, 0.9) !important;
+    }
+    body.dark-mode .copyright-alert-overlay button {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%) !important;
+      color: #002366 !important;
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3) !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  window.showCopyrightAlert = showCopyrightAlert;
+})();
+</script>
+<script src="js/copyright-protection.js"></script>
+
 </body>
 </html>
