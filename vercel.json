@@ -1,4 +1,7 @@
 {
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "framework": null,
   "cleanUrls": true,
   "trailingSlash": false,
   "headers": [
@@ -11,22 +14,76 @@
     {
       "source": "/service-worker.js",
       "headers": [
-        { "key": "Service-Worker-Allowed", "value": "/" },
-        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
+        { "key": "Service-Worker-Allowed", "value": "/" }
       ]
     }
   ],
+  "routes": [
+    {
+      "src": "/",
+      "dest": "/index.html"
+    },
+    {
+      "src": "/Admin.html",
+      "dest": "/Admin.html"
+    },
+    {
+      "src": "/Audios.html",
+      "dest": "/Audios.html"
+    },
+    {
+      "src": "/OtherBooks.html",
+      "dest": "/OtherBooks.html"
+    },
+    {
+      "src": "/PastQuest.html",
+      "dest": "/PastQuest.html"
+    },
+    {
+      "src": "/photos.html",
+      "dest": "/photos.html"
+    },
+    {
+      "src": "/PrivacyPolicy.html",
+      "dest": "/PrivacyPolicy.html"
+    },
+    {
+      "src": "/registration.html",
+      "dest": "/registration.html"
+    },
+    {
+      "src": "/SignIn.html",
+      "dest": "/SignIn.html"
+    },
+    {
+      "src": "/Terms&Conditions.html",
+      "dest": "/Terms&Conditions.html"
+    },
+    {
+      "src": "/videos.html",
+      "dest": "/videos.html"
+    },
+    {
+      "src": "/Usernews.html",
+      "dest": "/Usernews.html"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
   "rewrites": [
-    { "source": "/Admin.html", "destination": "/Admin.html" },
-    { "source": "/Audios.html", "destination": "/Audios.html" },
-    { "source": "/OtherBooks.html", "destination": "/OtherBooks.html" },
-    { "source": "/PastQuest.html", "destination": "/PastQuest.html" },
-    { "source": "/photos.html", "destination": "/photos.html" },
-    { "source": "/PrivacyPolicy.html", "destination": "/PrivacyPolicy.html" },
-    { "source": "/registration.html", "destination": "/registration.html" },
-    { "source": "/SignIn.html", "destination": "/SignIn.html" },
-    { "source": "/Terms&Conditions.html", "destination": "/Terms&Conditions.html" },
-    { "source": "/videos.html", "destination": "/videos.html" },
-    { "source": "/", "destination": "/index.html" }
+    { "source": "/Admin", "destination": "/Admin.html" },
+    { "source": "/Audios", "destination": "/Audios.html" },
+    { "source": "/OtherBooks", "destination": "/OtherBooks.html" },
+    { "source": "/PastQuest", "destination": "/PastQuest.html" },
+    { "source": "/photos", "destination": "/photos.html" },
+    { "source": "/PrivacyPolicy", "destination": "/PrivacyPolicy.html" },
+    { "source": "/registration", "destination": "/registration.html" },
+    { "source": "/SignIn", "destination": "/SignIn.html" },
+    { "source": "/Terms&Conditions", "destination": "/Terms&Conditions.html" },
+    { "source": "/videos", "destination": "/videos.html" },
+    { "source": "/Usernews", "destination": "/Usernews.html" }
   ]
 }
