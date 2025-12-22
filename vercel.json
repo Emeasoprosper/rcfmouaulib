@@ -19,62 +19,10 @@
       ]
     }
   ],
-  "routes": [
-    {
-      "src": "/",
-      "dest": "/index.html"
-    },
-    {
-      "src": "/Admin.html",
-      "dest": "/Admin.html"
-    },
-    {
-      "src": "/Audios.html",
-      "dest": "/Audios.html"
-    },
-    {
-      "src": "/OtherBooks.html",
-      "dest": "/OtherBooks.html"
-    },
-    {
-      "src": "/PastQuest.html",
-      "dest": "/PastQuest.html"
-    },
-    {
-      "src": "/photos.html",
-      "dest": "/photos.html"
-    },
-    {
-      "src": "/PrivacyPolicy.html",
-      "dest": "/PrivacyPolicy.html"
-    },
-    {
-      "src": "/registration.html",
-      "dest": "/registration.html"
-    },
-    {
-      "src": "/SignIn.html",
-      "dest": "/SignIn.html"
-    },
-    {
-      "src": "/Terms&Conditions.html",
-      "dest": "/Terms&Conditions.html"
-    },
-    {
-      "src": "/videos.html",
-      "dest": "/videos.html"
-    },
-    {
-      "src": "/Usernews.html",
-      "dest": "/Usernews.html"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
-    }
-  ],
   "rewrites": [
+    { "source": "/", "destination": "/index.html" },
     { "source": "/Admin", "destination": "/Admin.html" },
+    { "source": "/admin", "destination": "/Admin.html" },
     { "source": "/Audios", "destination": "/Audios.html" },
     { "source": "/OtherBooks", "destination": "/OtherBooks.html" },
     { "source": "/PastQuest", "destination": "/PastQuest.html" },
